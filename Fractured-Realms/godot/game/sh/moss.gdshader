@@ -10,5 +10,5 @@ void fragment() {
 	float a = texture(wav, vec2(wp.x * .9 + wp.z * .8, wp.y * .05)).x, b = texture(wav, vec2(wp.x * 2.7 + wp.z * 2.3, wp.y * .22)).x;
 	float end = a * .95 + b * .45 - .22; if (UV.y > end || b < .36 + UV.y * .16) discard;
 	ALBEDO = mix(vec3(.10, .125, .045), vec3(.035, .05, .03), UV.y) * (.55 + b * 1.1); ROUGHNESS = .95; BACKLIGHT = vec3(.05, .09, .06);
-	if (!FRONT_FACING) NORMAL = -NORMAL;
+
 }

@@ -10,7 +10,7 @@ const W := {
 	spear = {tm = [[0.1, 0.3, 280], [0.1, 0.3, 280], [0.18, 0.62, 140]], n = "Pen Spear", c = Color(.84, .74, 1), k = "melee", hits = [[190, 0, 22, 190, 1.1], [190, 0, 22, 190, 1.1], [172, 7, 42, 380, 2.9]], sp = "Underline", spt = "One very long thrust through everyone.", scd = 3.2},
 	maul = {n = "Lead Maul", c = Color(.72, .64, 1), k = "maul", hold = .85, sp = "Gravity well", spt = "Pulls everyone to one place, then crushes it.", scd = 5.5},
 	bow = {n = "Shard Bow", c = Color(.62, .88, 1), k = "bow", hold = .62, sp = "Falling glass", spt = "Nine shards rain on where you aim.", scd = 5.0},
-	staff = {n = "Cinder Staff", c = Color(1, .48, .18), k = "gun", rate = 1.4, v = 560, d = 34, R = 92, life = 1.0, shot = "fire", sp = "Meteors", spt = "Three burning rocks fall where you aim.", scd = 5.5},
+	staff = {n = "Cinder Staff", c = Color(1, .48, .18), k = "gun", rate = 2.1, v = 860, d = 19, R = 92, life = .75, shot = "fire", sp = "Meteors", spt = "Three burning rocks fall where you aim.", scd = 5.5},
 	needle = {n = "Needle and Thread", c = Color(1, .5, .7), k = "gun", rate = 6.0, v = 980, d = 9, R = 0, life = .55, shot = "needle", sp = "Pull the thread", spt = "Rips every needle out again. More needles, more damage.", scd = .9},
 	bell = {n = "Handbell", c = Color(1, .82, .5), k = "gun", rate = 2.2, v = 560, d = 17, R = 235, life = 1.0, shot = "ring", sp = "Toll", spt = "A great ring that stuns.", scd = 5.0},
 	scythe = {n = "Drowned Scythe", c = Color(.55, .95, .8), k = "melee", life = 1, tm = [[.18, .5, 200], [.18, .5, 200], [.26, .74, 160]], an = [["atk2", 1.25], ["atk2", 1.25], ["atk2", .85]], hits = [[150, 3.3, 25, 150, 1.3], [150, 3.3, 25, 150, 1.3], [170, 7, 48, 330, 2.6]], sp = "Reap", spt = "Drags everyone near to you and cuts them all.", scd = 4.0},
@@ -49,8 +49,8 @@ var G: Node3D # the main scene: foes, realm, shots
 var cls := ""; var weapon := ""; var held: Array = []; var D := {}; var w := {}; var body: Node3D; var mesh: MeshInstance3D; var skel: Skeleton3D; var ap: AnimationPlayer; var tree: AnimationTree; var glow: OmniLight3D
 var hp := 100.0; var mhp := 100.0; var vel := Vector3.ZERO; var kick := Vector3.ZERO; var aim := Vector3.ZERO; var face := Vector3.BACK; var yaw := 0.0
 var dashes := 2; var dash_t := 0.0; var dash_d := Vector3.ZERO; var dash_cd := 0.0; var after_dash := 0.0; var buf_dash := 0.0; var buf_hit := 0.0; var inv := 0.0; var atk := {}; var last_i := -1; var last_t := -9.0; var charge := -1.0; var acd := 0.0; var scd := 0.0; var ecd := 0.0; var ult := 0.0; var parry := 0.0; var hidden_t := 0.0; var triple := false; var twin := 0.0; var twin_n: Node3D; var hits_n := 0; var flow := 0.0; var dead := false; var ghost_t := 0.0; var slot := 0; var T := 0.0; var step_t := 0.0; var idle_t := 0.0; var up := {dmg = 1.0, speed = 1.0, area = 1.0, cd = 1.0, leech = 0.0, crit = .04, dash = 0, flame = 0, take = 1.0, fuse = 1.0}
-var flung := 0.0; var toss_cd := 0.0; var armless := false; var fresh := 0.0; var fresh_cd := 0.0; var moon := false; var sure := false; var ran := 0.0; var trail_t := 0.0; var trail: MeshInstance3D; var tips: Array = []; var ward := 10.0; var spears_n: Array = []; var vy := 0.0; var foot := 0.0; var jumps := 0; var wall := 0.0; var rope := {}; var rope_cd := 0.0; var buf_jump := 0.0; var again := false; var mist := 0.0
-var form_n: Array = []; var drink := 0.0; var drunk := 0.0; var cape: Cape; var grip: Grip; var play := false # false on the choosing screen
+var flung := 0.0; var toss_cd := 0.0; var armless := false; var fresh := 0.0; var fresh_cd := 0.0; var moon := false; var sure := false; var ran := 0.0; var trail_t := 0.0; var trail: MeshInstance3D; var tips: Array = []; var ward := 10.0; var spears_n: Array = []; var vy := 0.0; var foot := 0.0; var jumps := 0; var wall := 0.0; var rope := {}; var rope_cd := 0.0; var rope_l := 0.0; var rope_n: MeshInstance3D; var prey: Foe; var lean_ := 0.0; var bumped := {}; var buf_jump := 0.0; var again := false; var mist := 0.0
+var lit := 0.0; var form_n: Array = []; var drink := 0.0; var drunk := 0.0; var cape: Cape; var grip: Grip; var play := false # false on the choosing screen
 # with more players: what is mine while somebody else has the turn (see G.OWN), my place, my controller (-2: whatever is used), my coat, how far they have helped me up
 var own := {}; var seat := 0; var dev := -2; var wear := ""; var held_keys := {}; var help := 0.0; var far_t := 0.0; var safe := Vector3.ZERO
 
@@ -62,6 +62,7 @@ func setup(c: String, game: Node3D, arm := "") -> Hero:
 	weapon = arm; cls = c; G = game; D = G.HEROES[c]; mhp = float(D.hp); hp = mhp; dashes = int(D.da)
 	body = load("res://hero/%s.glb" % c).instantiate(); body.scale = Vector3.ONE * 2.0; add_child(body); skel = body.find_children("*", "Skeleton3D", true, false)[0]; mesh = all_meshes(body)[0]
 	var m := toon(c, "hero"); var ink := ShaderMaterial.new(); ink.shader = load("res://sh/ink.gdshader"); m.next_pass = ink; mesh.material_override = m; var xr := ShaderMaterial.new(); xr.shader = load("res://sh/xray.gdshader"); ink.next_pass = xr if not G.side else null; mesh.extra_cull_margin = 2; mesh.lod_bias = 1.0 if G.state in ["choose", "title"] else .25
+	if G.touch and G.state not in ["choose", "title"]: mesh.mesh = Lite.of(mesh.mesh, 10000)
 	ap = own_player(body)
 	take(weapon if weapon else D.weapon)
 	blend(); glow = OmniLight3D.new(); glow.position = Vector3(0, 2.0, 0); glow.light_color = HERO_TINT; glow.light_energy = 2.6; glow.light_specular = .03; glow.omni_range = 8; glow.omni_attenuation = 1.1; glow.shadow_enabled = not G.touch and G.seats.is_empty(); glow.light_size = .12; glow.light_volumetric_fog_energy = .7; glow.light_cull_mask = 1; glow.shadow_caster_mask = 1; add_child(glow)
@@ -83,7 +84,7 @@ static func paint_mat(n: String, glow := 4.0) -> ShaderMaterial: # painted weapo
 static var mats := {}
 const HANDLE := {blade = Vector3(-.01, 0, 0), cutters = Vector3(.01, 0, 0), needle = Vector3(.05, 0, 0), prism = Vector3(.05, 0, 0), rapier = Vector3(.01, .04, 0)} # the middle of the handle
 static func hold(s: Skeleton3D, bone: String, n: String) -> Node3D:
-	var b := BoneAttachment3D.new(); b.bone_name = bone; s.add_child(b); var p: Node3D = load("res://prop/%s.glb" % n).instantiate(); b.add_child(p); p.position = -HANDLE.get(n, Vector3.ZERO)
+	var b := BoneAttachment3D.new(); b.bone_name = bone; s.add_child(b); var p: Node3D = load("res://prop/%s.glb" % n).instantiate(); b.add_child(p); p.position = -HANDLE.get(n, Vector3.ZERO); p.scale = Vector3.ONE * {staff = .8, kiln = .98}.get(n, 1.0)
 	for i in all_meshes(p): i.material_override = paint_mat(n)
 	return b
 # the bow's string is a stiff part of its model. In the hand it is taken out and drawn here, so that it bends, with an arrow on it
@@ -110,8 +111,10 @@ func take(n: String) -> void:
 	held = [hold(skel, "weapon", n)]; if n in ["kiln", "cutters"]: held.append(hold(skel, "weapon2", n))
 	strung = {}; if n == "bow": string()
 	grip = Grip.give(skel, n, cls); for h in held: for i in all_meshes(h): i.layers = 2
+	moves_()
+func moves_() -> void: # the movements for this weapon, and for how this realm is seen
 	for l in ap.get_animation_library_list(): ap.remove_animation_library(l)
-	ap.add_animation_library("", Moves.library(cls, n, skel, ap.get_node(ap.root_node)))
+	ap.add_animation_library("", Moves.library(cls, weapon, skel, ap.get_node(ap.root_node), G.side))
 	if tree: for s in 2: if not ap.has_animation(tree.tree_root.get_node("act%d" % s).animation): tree.tree_root.get_node("act%d" % s).animation = "idle"; tree.set("parameters/shot%d/request" % s, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT) # a movement only the old weapon had
 static func prop_mat() -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://sh/prop.gdshader"); var k := ShaderMaterial.new(); k.shader = load("res://sh/ink.gdshader"); m.next_pass = k; return m
 
@@ -142,19 +145,24 @@ func stir(n: float) -> void: n *= .5 if n > 0 and G.web.has("echo") else 1.0; fl
 func ahead(d: float) -> Vector3: return position + face * d * U
 func snap(k := 1.0) -> void: # turn toward the aim, and a little toward whoever stands there
 	face = flat(aim - position); var b: Foe = null; var bd := .5
-	for e in G.foes: if e.live() and e.position.distance_to(position) < 210 * U * k + e.r: var a := absf(face.signed_angle_to(flat(e.position - position), Vector3.UP)); if a < bd and (not G.side or absf(e.position.y - position.y) < 2.5): bd = a; b = e
-	if b: face = flat(b.position - position)
+	for e in G.foes: if e.live() and G.spot(e).distance_to(position) < 210 * U * k + e.r: var a := absf(face.signed_angle_to(flat(G.spot(e) - position), Vector3.UP)); if a < bd and (not G.side or absf(e.position.y - position.y) < 2.5): bd = a; b = e
+	if b: face = flat(G.spot(b) - position)
+
+# how far to slide so that this blow reaches whoever snap() turned to
+func reach_to(h: float) -> float:
+	var b := 9.0; for e in G.foes: if e.live() and absf(face.signed_angle_to(flat(G.spot(e) - position), Vector3.UP)) < .35 and (not G.side or absf(e.position.y + e.y - position.y) < 1.8): b = minf(b, G.spot(e).distance_to(position) - e.r)
+	var long: float = float(w.hits[0][0]) * U * .62; return clampf(b - long, 0, minf(2.4, h * 24)) if b < 4.4 else 0.0
 
 func tick(dt: float, inp: Dictionary) -> void:
 	T += dt; if dead: return
 	var side: bool = G.side
 	flow = maxf(0, flow - dt * (2.0 if vel.length() > 2 or dash_t > 0 else 16.0)); ward = maxf(0, ward - dt); mist -= dt; rope_cd -= dt; ran = minf(9, ran + vel.length() * dt)
 	if again and ecd < spell_cd() - .7: again = false; cast(G.spell)
-	fresh -= dt; fresh_cd -= dt; inv -= dt; parry -= dt; acd -= dt; buf_dash -= dt; buf_hit -= dt; after_dash -= dt; scd = maxf(0, scd - dt); ecd = maxf(0, ecd - dt); var quick: float = (1 + .22 * flow / 100 + G.better("quick")) * {heavy = .88, quick = 1.18}.get(G.facets.hit, 1.0)
+	stop_cd -= dt; fresh -= dt; fresh_cd -= dt; inv -= dt; parry -= dt; acd -= dt; buf_dash -= dt; buf_hit -= dt; after_dash -= dt; scd = maxf(0, scd - dt); ecd = maxf(0, ecd - dt); var quick: float = (1 + .22 * flow / 100 + G.better("quick")) * {heavy = .88, quick = 1.18}.get(G.facets.hit, 1.0)
 	if hidden_t > 0: hidden_t -= dt; mesh.set_instance_shader_parameter("gone", .55 if hidden_t > 0 else 0.0)
 	var most := maxi(1, int(D.da) + int(up.dash)); if dashes < most: dash_cd += dt; if dash_cd > .8: dash_cd = 0; dashes += 1
 	aim = inp.aim; var mv: Vector3 = inp.move; if inp.dash: buf_dash = .16
-	if inp.hit_now: buf_hit = .22
+	if inp.hit_now: buf_hit = .3
 	if side: mv = Vector3(mv.x, 0, 0)
 	# ---- run ----
 	var slow := 1.0
@@ -168,7 +176,9 @@ func tick(dt: float, inp: Dictionary) -> void:
 		else: position += dash_d * 1120 * U * (.5 + maxf(0, dash_t) / .17) * dt; vel = dash_d * RUN; ghost_t += dt; if ghost_t > .035: ghost_t = 0; G.ghost(self)
 		for e in G.foes.duplicate():
 			if not e.live() or G.gap(e, position) > e.r + .7: continue
-			if e.cracked > 0: G.finish(e)
+			if e.cracked > 0:
+				if e.get_meta("cut", 0.0) < G.clock + 5.6: G.finish(e) # not in the same dash that cut it loose
+			elif G.realm is Theatre and e.k == "marionette": G.realm.snip(e)
 			elif G.web.has("dancer") and e not in grazed: grazed.append(e); G.hit(e, 30, {po = 1.5, kn = 60}); Fx.slash(e.position, dash_d, 1.4, 3, Color(.7, .95, 1), false, .2)
 		if dash_t <= 0 and not side and G.realm.pit_at(position, .1): dash_t = .02 # never lands in a hole
 		if dash_t <= 0: after_dash = .2; inv = maxf(inv, .08)
@@ -183,6 +193,8 @@ func tick(dt: float, inp: Dictionary) -> void:
 	if inp.get("swap", false) and not armless: G.swap()
 	if armless: inp = inp.merged({hit = false, hit_now = false, special = false, ult = false}, true)
 	if atk:
+		if atk.t < atk.h and atk.get("far", 0.0) > 0: # it arrives exactly when the blow lands
+			var st := minf(atk.far, atk.far * dt * quick / maxf(atk.h - atk.t, dt)); atk.far -= st; position = G.realm.step(position, face * st) if side else G.realm.fit(position + face * st, .32); if st > dt * 9: ghost_t += dt; if ghost_t > .035: ghost_t = 0; G.ghost(self)
 		atk.t += dt * quick
 		if atk.push and atk.t >= atk.h - .06: kick += face * float(atk.push) * U * (1.15 if vel.length() > 1 else .8); atk.push = 0; trail_t = .16 + (atk.d - atk.h) * .45
 		if not atk.done and atk.t >= atk.h: atk.done = true; strike(atk.i)
@@ -190,10 +202,10 @@ func tick(dt: float, inp: Dictionary) -> void:
 	var ds := dash_t > 0 or after_dash > 0
 	if diving: pass
 	elif w.k == "melee":
-		if (buf_hit > 0 or inp.hit) and dash_t <= .03 and (not atk or (atk.done and atk.t > atk.d * .68)):
+		if (buf_hit > 0 or inp.hit) and dash_t <= .03 and (not atk or (atk.done and atk.t > atk.d * .55)):
 			var n: int = w.hits.size(); var i: int = 99 if ds else ((atk.i + 1) % n if atk and atk.i != 99 else ((last_i + 1) % n if last_i >= 0 and last_i != 99 and T - last_t < .5 else 0)); buf_hit = 0; after_dash = 0; snap()
 			var q: Array = [.05, .36, 380] if i == 99 else w.tm[i]; var close: bool = G.foes.any(func(e): return e.live() and G.gap(e, position) < e.r + 52 * U)
-			atk = {i = i, t = 0.0, h = q[0], d = q[1], push = 0.0 if close else float(q[2]), big = i == 99 or i == n - 1, done = false}; act("atk_dash" if i == 99 else "atk%d" % i, quick, vel.length() > 1.5 or side); if not side and i != 99: vel = vel.lerp(face * vel.length(), .35)
+			atk = {i = i, t = 0.0, h = q[0], d = q[1], push = 0.0 if close else float(q[2]), big = i == 99 or i == n - 1, done = false, far = reach_to(q[0])}; act("atk_dash" if i == 99 else "atk%d" % i, quick, vel.length() > 1.5 or side); if not side and i != 99: vel = vel.lerp(face * vel.length(), .35)
 	elif w.has("hold"):
 		if ds and buf_hit > 0 and dash_t <= .03 and acd <= 0: buf_hit = 0; after_dash = 0; snap(); acd = .35; atk = {i = 99, t = 0.0, h = .05, d = .34, push = 300.0 if w.k == "maul" else 0.0, big = true, done = false}; act("atk_dash" if w.k == "maul" else "shoot")
 		elif inp.hit and acd <= 0 and dash_t <= 0 and not atk:
@@ -215,7 +227,10 @@ func pose(dt: float, mv := Vector3.ZERO) -> void:
 	tree.set("parameters/go/blend_amount", lerpf(tree.get("parameters/go/blend_amount"), clampf(sp / 2.6, 0, 1), 1 - exp(-dt * 16))); tree.set("parameters/pace/scale", clampf(sp / 3.6, .5, 1.6))
 	if play and not atk and charge < 0 and dash_t <= 0 and sp > .6 and acd <= -.15: var a := lerp_angle(atan2(face.x, face.z), atan2(vel.x, vel.z), 1.0 if G.side else 1 - exp(-dt * 16)); face = Vector3(sin(a), 0, cos(a))
 	var want := atan2(face.x, face.z); yaw = lerp_angle(yaw, want, 1 - exp(-dt * (30 if atk else 18))); body.rotation = Vector3(0, yaw, 0); if mark: mark.visible = play and not dead and not G.side and G.fight
-	if G.side and play: body.rotation.z = lerpf(body.rotation.z, -clampf(vel.x * .02, -.12, .12), .3)
+	if G.side and play: # it leans in the picture, and hangs from the hand that holds the rope
+		var r := Vector3.ZERO; if rope: r = rope.p - position - Vector3(0, 1.7, 0)
+		lean_ = lerp_angle(lean_, clampf(-atan2(r.x, r.y), -1.3, 1.3) if rope else -clampf(vel.x * .02, -.16, .16), 1 - exp(-dt * 14)); body.basis = (Basis(Vector3.BACK, lean_) * Basis(Vector3.UP, yaw)).scaled(Vector3.ONE * 2); body.position = Vector3(0, 1.7, 0) - Basis(Vector3.BACK, lean_) * Vector3(0, 1.7, 0) if rope else body.position.lerp(Vector3.ZERO, minf(1, dt * 12))
+	elif body.position: body.position = Vector3.ZERO
 	if sp > 1 and not G.side: step_t += dt * sp; if step_t > 1.35: step_t = 0; Fx.sound("step", position); G.realm.ripple(position); if G.realm.wet(position): Fx.sparks(position + Vector3(0, .1, 0), 6, Color(.45, .75, .72, .5), 2.2, .07)
 	if weapon == "wheel" and held: grind += dt * (26 if atk else 4); (held[0].find_child("spin", true, false) as Node3D).transform = Transform3D(Basis(), Vector3(.36, 0, 0)) * Transform3D(Basis(Vector3.BACK, -grind), Vector3.ZERO) * Transform3D(Basis(), Vector3(-.36, 0, 0))
 	draw_trail(dt); if strung: draw_string(dt)
@@ -228,7 +243,7 @@ func draw_trail(dt: float) -> void:
 	tips = tips.filter(func(q): return q[2] < .16); var M: ImmediateMesh = trail.mesh; M.clear_surfaces()
 	if trail_t > 0 and held and held[0].visible and weapon != "rapier": var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16, pole = .62, censer = .72, brush = .74, greatpane = .74, clapper = .66, whip = .8, pavise = .25}.get(weapon, .5); var o := position + Vector3(0, 1.1, 0); tips.append([X.global_transform * Vector3(len * .3, 0, 0) - o, X.global_transform * Vector3(len, 0, 0) - o, 0.0, o])
 	if tips.size() < 3: return
-	trail.material_override.set_shader_parameter("col", w.c); M.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	trail.material_override.set_shader_parameter("col", w.c if lit <= 0 else Library.HOT); M.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in tips.size() - 1:
 		var b: Array = tips[i]; var c: Array = tips[i + 1] # round the shoulder, not straight: a fast blow turns a quarter in one frame
 		for k in 6:
@@ -262,13 +277,14 @@ func land(v: float) -> void: diving = false; vy = v; foot = 0; atk = {}; Fx.ring
 var grazed := []
 func go_dash(d: Vector3) -> void:
 	grazed = []
-	for e in G.foes: if e.live() and e.cracked > 0 and e.position.distance_to(position) < 270 * U and d.angle_to(flat(e.position - position)) < .7: d = flat(e.position - position); break
+	for e in G.foes: if e.live() and e.cracked > 0 and G.spot(e).distance_to(position) < 270 * U and d.angle_to(flat(G.spot(e) - position)) < .7: d = flat(G.spot(e) - position); break
 	dash_d = d; face = d; dash_t = .17; dashes -= 1; dash_cd = 0; buf_dash = 0; diving = false; atk = {}; charge = -1; rope = {}; moon = true; stir(4); act("dash"); Fx.sound("dash", position); Fx.sparks(position + Vector3(0, .3, 0), 10, Color(.4, .85, .8, .6), 5, .16, -d); for i in 3 if not G.side else 0: G.realm.ripple(position + d * i, 1.4)
 	if up.flame: for i in 4: G.fire(position + d * i * .8, 1.6)
 
+func tip() -> Vector3: return ((held[0] as Node3D).get_child(0) as Node3D).global_transform * Vector3(.42, 0, 0) if held and held[0].visible else position + face * .6 + Vector3(0, 1.1, 0) # where the weapon ends
 func strike(i: int, part := 0.0) -> void:
 	G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.2, func(): if not dead: strike(i, .35))
-	var c: Color = w.c; hits_n += 1; if i == 99 and not part and G.skill > 0: G.later(.17, func(): if not dead: act("atk_dash", 1.6, true); strike(99, .6))
+	var c: Color = w.c if lit <= 0 else Library.HOT; hits_n += 1; if i == 99 and not part and G.skill > 0: G.later(.17, func(): if not dead: act("atk_dash", 1.6, true); strike(99, .6))
 	if w.k == "maul" or w.k == "bow": # dash strike of the two you hold
 		if w.k == "maul": G.blast(ahead(70), 135, 62, {kn = 560, po = 4, c = c}); Fx.slash(position, face, 2.4, 2.8, c); G.realm.wave(ahead(70), c, 1.4)
 		else: for q in [-.2, 0, .2]: arrow(fan(way(), q), .8, false)
@@ -320,13 +336,17 @@ func release(ch: float, perfect: bool) -> void:
 		tree.set("parameters/ts%d/scale" % slot, 1.0); act("atk0", 1.4); kick += face * 260 * ch * U; atk = {i = 0, t = 0.0, h = 9.0, d = .4, push = 0, big = true, done = true}; Fx.sound("heavy", position); trail_t = .3; Fx.slash(position, face, 2.3, 2.7, Color(w.c, .5), false, .5); G.arc(self, 120, 2.5, 22 + 48 * ch, 300 + 620 * ch, 2 + 4 * ch); G.shake(.15 + .3 * ch)
 		if ch > .95: G.blast(ahead(85), 105, 20, {kn = 300, po = 2, c = w.c}); G.realm.wave(ahead(85), w.c, 1.5)
 	else: act("shoot", 1.0, true); arrow(way(), ch, perfect); kick -= face * 120 * ch * U; Fx.sound("bow", position); G.realm.wave(position, w.c, .3)
+var nth := 0
 func gun(ds: bool, part := 0.0) -> void:
 	var o := w; G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.5 / w.rate, func(): if not dead and is_same(w, o): gun(ds, .35)) # unless he changed weapons in between
 	act("shoot", 1.0 if w.rate < 3 else 2.0, true); var fw := way(); var p := position + fw * .7
 	for q in (w.get("fan", [0]) if not ds or w.shot in ["beam", "ray", "disc"] else ([-.24, 0, .24] if not w.has("fan") else [-.6, -.3, 0, .3, .6])):
 		var d := fan(fw, q)
 		match w.shot:
-			"fire": Fx.sound("bow", p); G.shoot({p = p, v = d * w.v * U, r = .22, d = w.d, R = w.R, life = w.life, k = "fire", c = w.c, burn = 1})
+			"fire": # two quick ones, then a heavy one; the staff kicks back
+				nth += 1; var h := 1.0 if nth % 3 == 0 else 0.0; Fx.sound("whoof", p, -7 + 4 * h, 1.15 - .3 * h)
+				Fx.flip("jet", p + Vector3(0, 1.05, 0), 1.0 + .5 * h, w.c, .34, d, .3); Fx.light(p + Vector3(0, 1.2, 0), w.c, 5 + 4 * h, 5, .16); kick -= d * (1.6 + 2.6 * h); G.shake(.05 + .1 * h); if h: Fx.punch = maxf(Fx.punch, .5)
+				G.shoot({p = p, v = d * w.v * U * (1 - .12 * h), r = .22 + .12 * h, d = w.d * (1 + .9 * h), R = w.R * (1 + .4 * h), life = w.life, k = "fire", c = w.c, burn = 1, big = h})
 			"needle": Fx.sound("needle", p); G.shoot({p = p, v = fan(d, randf_range(-.05, .05)) * w.v * U, r = .12, d = w.d, life = w.life, k = "needle", c = w.c, po = .35, kn = 25, stick = 1})
 			"bolt": Fx.sound("bow", p); G.shoot({p = p, v = d * w.v * U, r = .16, d = w.d, life = w.life, pierce = true, k = "arrow", c = w.c, po = .8, kn = 60})
 			"ring": Fx.sound("bell", p, -9, 1.6); G.ring(position, w.R * up.area, w.v, w.d, {c = w.c, kn = 160, po = .8, w = 1})
@@ -411,22 +431,23 @@ func ability() -> void: ecd = spell_cd(); again = G.has("twice"); cast(G.spell)
 func cast(n: String, part := 0.0) -> void:
 	G.src = G.use("spell", part); if not part and G.facets.spell == "twice": G.later(.5, func(): if not dead: cast(n, .55))
 	act("cast", 1.2, true); snap(1); var a := aim; if a.distance_to(position) > 8: a = position + (way() if G.side else flat(a - position)) * 8
-	Fx.sound("power", position); Fx.ring(position, 1.8, w.c, .45)
+	Fx.sound("power", position); if not Fx.dots: Magic.sigil(position, 1.7, w.c, {frost = 6, tilt = 3, float = 3, snuff = 4, toll = 8, flare = 8}.get(n, 5), .75)
+	else: Fx.ring(position, 1.8, w.c, .45)
 	if G.has("venom"): for e in G.foes: if e.live() and G.gap(e, position) < 7: e.venom_t = 5
 	match n:
 		"boot": G.fall(a, 150, 110, Color(1, .7, .35), .45, 1)
-		"flare": G.blast(position, 330, 20, {kn = 200, po = 1.5, stun = 1.6, c = Color(1, .82, .5)}); Fx.light(position + Vector3(0, 3, 0), Color(1, .8, .5), 14, 16, .9); G.clear_shots(); G.light_lamps(position, 8)
-		"pyre": for i in 3: G.later(i * .28, func(): G.ring(position, 330, 520, 18, {c = w.c, kn = 160, po = 1, burn = 1}))
+		"flare": Fx.efk("holy", position, 3.4, Color(1, .86, .6), 1.2); G.blast(position, 330, 20, {kn = 200, po = 1.5, stun = 1.6, c = Color(1, .82, .5)}); Fx.light(position + Vector3(0, 3, 0), Color(1, .8, .5), 14, 16, .9); G.clear_shots(); G.light_lamps(position, 8)
+		"pyre": Fx.efk("pyre", position, 3.4, Color(1, .8, .6)); for i in 3: G.later(i * .28, func(): Fx.roll(position, 330 * U, w.c, 330.0 / 520); Fx.sound("fire", position, -6); G.ring(position, 330, 520, 18, {c = w.c, kn = 160, po = 1, burn = 1}))
 		"snuff": hidden_t = 3.0; triple = true
-		"tilt": G.shake(.5); for e in G.foes: if e.live(): e.kick += face * (190 if e.big else 900) * U; e.stun = maxf(e.stun, .5)
-		"float": for e in G.foes: if e.live() and e.position.distance_to(a) < 230 * U: e.lift = 3.0 if not e.big else .8
+		"tilt": Fx.efk("whirl", position + face * 2, 2.6); G.shake(.5); for e in G.foes: if e.live(): e.kick += face * (190 if e.big else 900) * U; e.stun = maxf(e.stun, .5)
+		"float": Fx.efk("venom", a, 2.6, Color(.75, .8, 1)); for e in G.foes: if e.live() and e.position.distance_to(a) < 230 * U: e.lift = 3.0 if not e.big else .8
 		"leash": for e in G.foes: if e.live() and e.position.distance_to(position) < 400 * U: Fx.beam(e.position + Vector3(0, 1, 0), a + Vector3(0, .5, 0), .07, w.c, .5); if not e.big: e.kick = (a - e.position) * 3; G.hit(e, 20, {kn = 0, po = 2}); e.stun = maxf(e.stun, .4 if e.big else 1.2)
-		"toll": G.blast(position, 290, 25, {kn = 620, po = 2, stun = 1.2, c = w.c}); Fx.sound("bell", position)
+		"toll": Fx.efk("holy", position, 4.4, Color(1, .8, .45), 1.2); G.blast(position, 290, 25, {kn = 620, po = 2, stun = 1.2, c = w.c}); Fx.sound("bell", position)
 		"ink": var p0 := position; var d := face; for i in 9: G.later(i * .05, func(): G.fire(p0 + d * (1 + i * .85), 3.2, Color(.55, .35, 1)); G.blast(p0 + d * (1 + i * .85), 50, 10, {kn = 40, po = .5, c = Color(.6, .4, 1), quiet = 1}))
 		"reflect":
 			twin = 7; if twin_n: twin_n.queue_free()
 			twin_n = load("res://hero/%s.glb" % cls).instantiate(); twin_n.scale = Vector3(-2, 2, 2); G.add_child(twin_n); for m in all_meshes(twin_n): m.material_override = G.spirit(cls); m.lod_bias = .2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		"frost": for i in 3: G.later(i * .3, func(): Fx.ring(position, 5, Color(.65, .92, 1), .5); Fx.sound("shatter", position, -8, 1.5); for e in G.foes.duplicate(): if e.live() and G.gap(e, position) < 5: G.hit(e, 12, {kn = 30, po = .8, soft = 1}); if e.live(): G.chill(e, 2))
+		"frost": Fx.efk("ice", position + face * 1.6, 2.0, Color.WHITE, 2.4); for i in 3: G.later(i * .3, func(): Fx.ring(position, 5, Color(.65, .92, 1), .5); Fx.sound("shatter", position, -8, 1.5); for e in G.foes.duplicate(): if e.live() and G.gap(e, position) < 5: G.hit(e, 12, {kn = 30, po = .8, soft = 1}); if e.live(): G.chill(e, 2))
 		"spears": for i in 3: var m := MeshInstance3D.new(); m.mesh = Fx.tri; m.material_override = Fx.glass_m; m.rotation.x = -PI / 2; m.scale = Vector3(.9, 1.5, .9); var h := Node3D.new(); h.add_child(m); G.add_child(h); h.position = position + Vector3(0, 1.5, 0); spears_n.append({n = h, t = 1.2 + i * .35})
 		"ravens": for i in 6: G.later(i * .1, func(): var e: Foe = G.nearest(position, 14); if e: G.shoot({p = position + Vector3(0, .4, 0), v = fan(face, (i - 2.5) * .5) * 8, r = .3, d = 24, life = 2.2, k = "raven", c = Color(.62, .45, 1), kn = 80, po = 1, home = 1}); Fx.sound("dash", position, -10, 1.5))
 func cast_anchor() -> void: # out on its chain, and back with whoever it caught
@@ -438,22 +459,23 @@ func cast_anchor() -> void: # out on its chain, and back with whoever it caught
 		Fx.sound("slam", position + d * len); G.shake(.3); for e in got: if is_instance_valid(e) and not e.dead and not e.big: e.kick = (position + d * 1.2 - e.position) * 3.2
 		if is_instance_valid(n): var t := n.create_tween(); t.tween_property(n, "position", position + Vector3(0, 1, 0), .16); t.tween_callback(func(): n.queue_free(); if held: held[0].visible = true))
 func ultimate() -> void:
-	ult = 0; inv = 1.8; act("cheer" if cls != "glassblower" else "atk3", 1.4); Fx.sound("power", position); Fx.text(position + Vector3(0, 2.6, 0), UL[cls], Color(1, .88, .6), 64); G.slow(.35, .5); var N: Array = G.foes.filter(func(e): return e.live()); N.sort_custom(func(x, y): return x.position.distance_to(position) < y.position.distance_to(position)); var c: Color = w.c
+	ult = 0; inv = 1.8; act("cheer" if cls != "glassblower" else "atk3", 1.4); Fx.sound("power", position); Fx.text(position + Vector3(0, 2.6, 0), UL[cls], Color(1, .88, .6), 64); G.slow(.35, .5); if not Fx.dots: Magic.sigil(position, 4.2, w.c, 7, 1.7)
+	var N: Array = G.foes.filter(func(e): return e.live()); N.sort_custom(func(x, y): return x.position.distance_to(position) < y.position.distance_to(position)); var c: Color = w.c
 	match cls:
 		"glassblower":
 			var C := [Color(.72, .64, 1), Color(1, .7, .28), Color(.25, .88, .93), Color(.5, .7, 1), Color(.95, .93, .86), Color(1, .82, .48), Color(1, .42, .18)]
 			for i in 7: G.later(i * .2, func():
 				if dead: return
 				var e: Foe = G.nearest(position, 12); if e: var d := flat(position - e.position); position = G.realm.fit(e.position + d * (e.r + .6), .32); face = -d
-				act("atk%d" % (i % 4), 1.6); var z := i == 6; G.blast(ahead(60), 240 if z else 135, 95 if z else 32, {kn = 460 if z else 50, po = 5 if z else 1.5, burn = int(z), c = C[i]}); G.shake(.6 if z else .2))
-		"lamplighter": heal(25); G.light_lamps(position, 99); for i in 3: G.later(i * .3, func(): G.clear_shots(); Fx.sound("bell", position); G.ring(position, 680, 980, 62, {c = Color(1, .81, .48), kn = 430, po = 2, stun = .7}))
+				act("atk%d" % (i % 4), 1.6); var z := i == 6; Fx.efk("eclipse" if z else "volt", ahead(60), 3.6 if z else 2.0, C[i]); G.blast(ahead(60), 240 if z else 135, 95 if z else 32, {kn = 460 if z else 50, po = 5 if z else 1.5, burn = int(z), c = C[i]}); G.shake(.6 if z else .2))
+		"lamplighter": heal(25); G.light_lamps(position, 99); Fx.efk("holy", position, 5.0, Color(1, .82, .5)); for i in 3: G.later(i * .3, func(): G.clear_shots(); Fx.sound("bell", position); G.ring(position, 680, 980, 62, {c = Color(1, .81, .48), kn = 430, po = 2, stun = .7}))
 		"cutter": for i in 14: G.later(i * .08, func(): var L: Array = G.foes.filter(func(e): return e.live()); if L and not dead: var e: Foe = L[i % L.size()]; var d := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU); G.ghost(self); position = G.realm.fit(e.position + d * (e.r + .6), .32); face = -d; act("atk%d" % (i % 4), 2.0); Fx.slash(e.position, -d, 1.7, 2.4, c, i % 2 == 0, randf_range(-1, 1)); G.hit(e, 24, {crit = 1, kn = 60, po = 1.4, w = 1}))
-		"watcher": G.freeze(3.0); up.crit += 1; G.later(4.5, func(): up.crit -= 1)
+		"watcher": Fx.efk("whirl", position, 5.0, Color(.66, .77, 1), .7); G.freeze(3.0); up.crit += 1; G.later(4.5, func(): up.crit -= 1)
 		"seamstress":
 			var a := position + face * 3; for e in N: Fx.beam(e.position + Vector3(0, 1, 0), a, .1, c, .6); e.stuck = mini(14, e.stuck + 6); if not e.big: e.kick = (a - e.position) * 3; e.stun = maxf(e.stun, .6 if e.big else 1.7)
-			G.later(.55, func(): G.blast(a, 240, 150, {kn = 60, po = 6, c = c}))
-		"bellringer": for i in 4: G.later(i * .45, func(): Fx.sound("bell", position); G.shake(.4); G.clear_shots(); G.ring(position, 1000, 1250, 60, {c = c, kn = 240, po = 2, stun = 1.2}))
-		"lensgrinder": for i in 12: G.later(i * .09, func(): for q in 6: G.beam(position, face.rotated(Vector3.UP, q * TAU / 6 + i * .09), 900, 13, c, 0))
+			G.later(.55, func(): Fx.efk("eclipse", a + Vector3(0, 1, 0), 3.4, c); G.blast(a, 240, 150, {kn = 60, po = 6, c = c}))
+		"bellringer": for i in 4: G.later(i * .45, func(): Fx.efk("holy", position, 5.0, c, 1.6); Fx.sound("bell", position); G.shake(.4); G.clear_shots(); G.ring(position, 1000, 1250, 60, {c = c, kn = 240, po = 2, stun = 1.2}))
+		"lensgrinder": Fx.efk("storm", position, 5.0, Color.WHITE, 1.8); for i in 12: G.later(i * .09, func(): for q in 6: G.beam(position, face.rotated(Vector3.UP, q * TAU / 6 + i * .09), 900, 13, c, 0))
 		_: for i in 9: G.later(i * .13, func(): var L: Array = G.foes.filter(func(e): return e.live()); var q: Vector3 = (L[i % L.size()] as Foe).position if L else position + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)); G.fall(q, 128, 46, c, .35))
 
 # a flask: stand it for most of a second, then it is yours. dash or be hit, and it is spilled
@@ -468,14 +490,23 @@ func sip(dt: float, want: bool) -> void:
 	drink -= dt; vel *= 1 - minf(1, dt * 5); Fx.sparks(position + Vector3(0, 1.7, 0), 1, Color(1, .35, .2), 1.5, .1, Vector3.UP, 1.5)
 	if drink <= 0: G.flasks -= 1; drunk = .4; heal(mhp * (.38 + .06 * Save.has("flask"))); Fx.ring(position, 2.2, Color(1, .45, .25), .5); Fx.light(position + Vector3(0, 1.4, 0), Color(1, .5, .25), 5, 7, .5); Fx.rise(position, Color(1, .5, .25)); G.hud.sipped()
 func heal(n: float) -> void: n *= .5 if G.curses.has("dim") else 1.0; hp = minf(mhp, hp + n); Fx.text(position + Vector3(0, 2.3, 0), "+%d" % roundi(n), Color(1, .72, .42)); Fx.sound("mend", position, -6)
+var stop_cd := 0.0 # until you can stop time again
 func hurt(d: float, from := Vector3.INF) -> void:
 	if dead or not play: return
 	if dash_t > 0:
 		if inv < 0:
-			inv = .1; ult = minf(100, ult + 6); stir(18); sure = cls == "watcher"; G.slow(.4, .3); Fx.text(position + Vector3(0, 2.3, 0), "Perfect", Color(.81, .91, 1)); Fx.ring(position, 2, Color(.81, .91, 1)); Fx.sound("crit", position)
+			inv = .1; ult = minf(100, ult + 6); stir(18); sure = cls == "watcher"; if not G.realm is Clock or stop_cd > 0: G.slow(.4, .3)
+			Fx.text(position + Vector3(0, 2.3, 0), "Perfect", Color(.81, .91, 1)); Fx.ring(position, 2, Color(.81, .91, 1)); Fx.sound("crit", position)
+			if stop_cd <= 0 and Magic.gift(self): stop_cd = 4.0
+			if G.realm is Library: G.realm.ignite(position, 2.2, self); G.realm.alight(self) # the page you stood on
+			if G.realm is Arena: G.realm.flick(self) # one stroke, all round the nearest
+			if G.realm is Theatre: G.realm.pulse(self) # one step, in two places
+			if G.realm is Clock and stop_cd <= 0: stop_cd = 4.5; G.freeze(1.8); Fx.sound("slam", position, -2, 1.6); G.teach("stopped", "Time stops", "Strike! Every blow you land now waits, and they all fall at once.") # what the Clockwork form can do
+			if G.realm is Kitchen: var near_: Array = G.foes.filter(func(e): return e.live() and e.position.distance_to(position) < 8); near_.sort_custom(func(p, q): return p.position.distance_to(position) < q.position.distance_to(position)); for e in near_.slice(0, 3): Fx.beam(position + Vector3(0, 1.4, 0), e.position + Vector3(0, .8, 0), .07, Color(1, .7, .25), .25); G.hit(e, 20 + 5 * G.depth(), {po = 1.5, soft = 1, from = position}) # what the Insect form can do: it stings the nearest three
 			if G.has("mirror"): G.blast(from if from != Vector3.INF and from.distance_to(position) < 5 else position, 110, 46, {kn = 260, po = 2.5, c = Color(.7, .95, 1)})
 		return
 	if inv > 0: return
+	if G.realm is Theatre and G.realm.struck(self, d, from): return
 	if parry > 0: parry = 0; inv = .5; scd = 0; G.slow(.15, .12); Fx.text(position + Vector3(0, 2.3, 0), "Parry", Color(1, .82, .48), 50); G.turn_shots(position); Fx.sound("parry", position, 3); Fx.punch = 1.5; G.blast(position, 150, 60, {kn = 480, po = 3, c = w.c}); return
 	if G.has("ward") and ward <= 0: ward = 10; inv = .5; Fx.text(position + Vector3(0, 2.3, 0), "Warded", Color(.8, .85, .95), 40); Fx.ring(position, 1.6, Color(.8, .85, .95)); Fx.sound("tick", position); return
 	G.steps = 0

@@ -16,7 +16,7 @@ func _ready() -> void:
 	var c := CanvasLayer.new(); c.layer = 0; add_child(c); var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; lens = ShaderMaterial.new(); lens.shader = load("res://sh/lens.gdshader"); r.material = lens; c.add_child(r); r.visible = false; set_meta("lens", r)
 	hud = Screens.new(); hud.G = self; add_child(hud)
 	var guess := 1 if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else 2; if touch: guess = 1
-	auto = not cfg.has_section_key("s", "quality") or int(cfg.get_value("s", "quality")) < 0; scale_ = clampf(float(cfg.get_value("s", "auto_scale", 1.0)), .5, 1) if auto else 1.0; set_quality(int(cfg.get_value("s", "auto_q", guess)) if auto else int(cfg.get_value("s", "quality", guess))); set_volume(float(cfg.get_value("s", "volume", .8))); Fx.set_music(float(cfg.get_value("s", "music", .8))); Fx.set_voice(float(cfg.get_value("s", "voice", .8))); Fx.shaky = float(cfg.get_value("s", "shake", 1.0)); Fx.numbers = bool(cfg.get_value("s", "numbers", true)); set_full(bool(cfg.get_value("s", "full", true)))
+	auto = not cfg.has_section_key("s", "quality") or int(cfg.get_value("s", "quality")) < 0; scale_ = clampf(float(cfg.get_value("s", "pace_scale", 1.0)), .75, 1) if auto else 1.0; set_quality(int(cfg.get_value("s", "pace_q", guess)) if auto else int(cfg.get_value("s", "quality", guess))); set_volume(float(cfg.get_value("s", "volume", .8))); Fx.set_music(float(cfg.get_value("s", "music", .8))); Fx.set_voice(float(cfg.get_value("s", "voice", .8))); Fx.shaky = float(cfg.get_value("s", "shake", 1.0)); Fx.numbers = bool(cfg.get_value("s", "numbers", true)); set_full(bool(cfg.get_value("s", "full", true)))
 	eye_h = clampi(int(opt("eye_h", 0)), 0, 2); cls = str(cfg.get_value("s", "hero", cls)); mode = str(cfg.get_value("s", "mode", mode)); if not HEROES.has(cls): cls = "lamplighter"
 	if not MODES.has(mode): mode = "Normal"
 	if "thumbs" in OS.get_cmdline_user_args(): var x: Node = load("res://ttest.gd").new(); x.G = self; add_child(x)
@@ -26,26 +26,28 @@ func intro(id := "intro") -> void:
 	if ResourceLoader.exists("res://vid/%s.ogv" % id): var i := Intro.new(); i.id = id; i.G = self; add_child(i)
 func save(k: String, v: Variant) -> void: cfg.set_value("s", k, v); cfg.save("user://settings.cfg")
 func set_quality(v: int) -> void:
-	q = clampi(v, 0, 2); Fx.quality = q; Main_env.set_q(env.environment, q); var vp := get_viewport(); vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; vp.scaling_3d_scale = sharp(); vp.positional_shadow_atlas_size = [2048, 4096, 8192][q]
+	q = clampi(v, 0, 2); Fx.quality = q; Main_env.set_q(env.environment, q); var vp := get_viewport(); vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; vp.fsr_sharpness = 1.0; RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true); vp.scaling_3d_scale = sharp(); vp.positional_shadow_atlas_size = [2048, 4096, 8192][q]
 	vp.mesh_lod_threshold = [4, 2, 1.5][q]
-	if touch: vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X][q]; vp.positional_shadow_atlas_size = 0; RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048][q], true)
+	if touch: vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; vp.msaa_3d = [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][q]; vp.positional_shadow_atlas_size = 0; RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048][q], true)
 # ---------- a picture as good as the machine can keep up with ----------
 var auto := true; var scale_ := 1.0; var roof := 1.0; var lag := .016; var slow_s := 0.0; var fine_s := 0.0; var failed_q := 9
 func sharp() -> float: # what part of the screen's dots is really drawn; never more than 1440 lines
-	return clampf(([.5, .67, .85] if touch else [.67, .85, 1.0])[q] * scale_ * minf(1, 1440.0 / maxf(1, get_window().size.y)), .33, 1.0)
+	return clampf(([.67, .8, .9] if touch else [.75, .88, 1.0])[q] * scale_ * minf(1, 1440.0 / maxf(1, get_window().size.y)), .5, 1.0) # below half of the dots you see blocks (Asad saw them in 1.9)
 func pace(dt: float) -> void: # dt: real time
 	if not auto or dt > .25 or not get_window().has_focus(): return
-	lag = lerpf(lag, dt, .05); var hz := DisplayServer.screen_get_refresh_rate(); var good := 1.0 / minf(60, hz if hz > 20 else 60.0)
+	lag = lerpf(lag, dt, .05); var hz := DisplayServer.screen_get_refresh_rate(); var good := 1.0 / minf(46 if touch else 60, hz if hz > 20 else 60.0) # a phone may run at 45, sharp, rather than at 60 and blocky
 	if lag > good * 1.18: slow_s += dt; fine_s = 0
 	elif lag < good * 1.06: fine_s += dt; slow_s = 0
-	if slow_s > .8 and scale_ > .5: roof = maxf(.5, scale_ - .02); scale_ = maxf(.5, scale_ - .13); resharp()
+	if slow_s > .8 and scale_ > .75 and busy(good): roof = maxf(.75, scale_ - .02); scale_ = maxf(.75, scale_ - .08); resharp()
+	elif slow_s > 3 and state != "play": regrade()
 	elif fine_s > 12 and scale_ + .07 <= roof: scale_ += .07; resharp()
-func resharp() -> void: slow_s = -.4; fine_s = 0; get_viewport().scaling_3d_scale = sharp(); cfg.set_value("s", "auto_scale", scale_)
+func busy(good: float) -> bool: var g := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()); return g <= 0 or g > good * 900 # fewer dots only help when the graphics card is what is slow
+func resharp() -> void: slow_s = -.4; fine_s = 0; get_viewport().scaling_3d_scale = sharp(); cfg.set_value("s", "pace_scale", scale_)
 func regrade() -> void: # between two realms, where nobody sees a hitch: another step up or down
 	if not auto: return
-	if scale_ <= .62 and q > 0: failed_q = q; scale_ = .85; roof = 1.0; set_quality(q - 1)
+	if (scale_ <= .8 or slow_s > 2) and q > 0: failed_q = q; scale_ = .85; roof = 1.0; set_quality(q - 1)
 	elif scale_ >= .98 and fine_s > 5 and q + 1 < failed_q and q < (1 if touch else 2): set_quality(q + 1)
-	slow_s = 0; fine_s = 0; cfg.set_value("s", "auto_scale", scale_); save("auto_q", q)
+	slow_s = 0; fine_s = 0; cfg.set_value("s", "pace_scale", scale_); save("pace_q", q)
 func set_volume(v: float) -> void: Fx.vol = v; AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, .0001))); AudioServer.set_bus_mute(0, v < .01)
 func set_full(on: bool) -> void: if not touch and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args(): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_MAXIMIZED)
 
@@ -87,7 +89,7 @@ func rumble(weak: float, strong: float, t: float, dev := -9) -> void:
 # whom a controller aims at: near, and rather where you push the stick
 func sought(m: Vector3, far: float) -> Foe:
 	if m.length() < .3: return nearest(hero.position, far)
-	var b: Foe = null; var bd := INF; for f in foes: if f.live(): var g := gap(f, hero.position); if g < far: var d := g * (1.7 - m.normalized().dot((f.position - hero.position).normalized())); if d < bd: bd = d; b = f
+	var b: Foe = null; var bd := INF; for f in foes: if f.live(): var s := spot(f); var g: float = gap(f, hero.position) if side else s.distance_to(hero.position); if g < far: var d := g * (1.7 - m.normalized().dot((s - hero.position).normalized())); if d < bd: bd = d; b = f
 	return b
 # ---------- who plays ----------
 # hero is always the one whose turn it is: his weapon, his spell and his flasks are G.weapon, G.spell and G.flasks for that long
@@ -112,7 +114,7 @@ func arrived(h: Hero) -> bool:
 func prey(f: Foe) -> Hero: # whom this one goes for. it does not change its mind for every step
 	if heroes.size() < 2: return hero
 	var b: Hero = f.prey if is_instance_valid(f.prey) and not f.prey.dead else null; var bd: float = gap(f, b.position) - 2.0 if b else INF
-	for h in standing(): var d := gap(f, h.position) + (6.0 if h.hidden_t > 0 else 0.0); if d < bd: bd = d; b = h
+	for h in standing(): var d := (minf(gap(f, h.position), gap(f, realm.m(h.position))) if realm is Theatre else gap(f, h.position)) + (6.0 if h.hidden_t > 0 else 0.0); if d < bd: bd = d; b = h
 	f.prey = b; return b if b else hero
 func crew_in(p: Vector3) -> void: # everyone who plays, side by side
 	for i in maxi(1, seats.size()):
@@ -166,9 +168,10 @@ func read_input() -> Dictionary:
 	var m := Input.get_vector("left", "right", "up", "down") if alone else Vector2(float(on.right[0]) - float(on.left[0]), float(on.down[0]) - float(on.up[0])).limit_length(1); if dev >= 0: m = (m + Keys.stick(dev, false, dead())).limit_length(1)
 	var a := hero.position + hero.face * 4; var up := Vector3(0, 1, 0) if side else Vector3.ZERO; var mw := Vector3(m.x, 0, m.y).rotated(Vector3.UP, 0.0 if side else turned)
 	if pad or dev == Keys.RIGHT:
-		var s := Keys.stick(dev, true, .35) if side or not opt("stick_turns", true) else Vector2.ZERO; var e: Foe = sought(mw if not side else Vector3(m.x, 0, 0), 11.0 if side else 9.0) if opt("aim_help", true) else null; var way := func(v: Vector2) -> Vector3: return Vector3(v.x, -v.y, 0).normalized() if side else Vector3(v.x, 0, v.y).rotated(Vector3.UP, turned).normalized()
+		var s := Keys.stick(dev, true, .35) if side or not opt("stick_turns", true) else Vector2.ZERO; if touch and Touch.aim != Vector2.ZERO: s = Touch.aim
+		var gun: bool = hero.w.k in ["gun", "bow"]; var e: Foe = sought(mw if not side else Vector3(m.x, 0, 0), 11.0 if side else (12.0 if gun else 9.0)) if opt("aim_help", true) else null; var way := func(v: Vector2) -> Vector3: return Vector3(v.x, -v.y, 0).normalized() if side else Vector3(v.x, 0, v.y).rotated(Vector3.UP, turned).normalized()
 		if s.length() > .35: a = hero.position + up + way.call(s) * 5
-		elif e: a = e.position + (Vector3(0, e.D.h * U * .5 + e.y, 0) if side else Vector3.ZERO)
+		elif e: a = e.position + (Vector3(0, e.D.h * U * .5 + e.y, 0) if side else (e.vel * minf(.5, hero.position.distance_to(e.position) / maxf(8, float(hero.w.get("v", 900)) * U)) * .8 if gun else Vector3.ZERO)) # where it will be when the shot arrives
 		elif m.length() > .2: a = hero.position + up + way.call(m) * 4
 	else:
 		var p := get_viewport().get_mouse_position(); var o := cam.project_ray_origin(p); var d := cam.project_ray_normal(p); var h := hero.position.y + .5
@@ -195,6 +198,7 @@ func new_hero(p: Vector3) -> void:
 func place(r: Realm) -> void:
 	if realm: realm.queue_free(); remove_child(realm)
 	realm = r; add_child(realm); move_child(realm, 0); Fx.air(r, "hub" if r is Hub else str(L.id))
+	if touch and not side: for l in r.find_children("*", "Light3D", true, false): if not l is DirectionalLight3D: l.distance_fade_enabled = true; l.distance_fade_begin = 15; l.distance_fade_length = 6; l.shadow_enabled = false # a phone lights only what is near
 func view(px := 1.0, paper := 0.0, grey := 0.0, now := false) -> void:
 	want = {px = px, paper = paper, grey = grey}
 	if now: eye = want.duplicate()
@@ -204,13 +208,13 @@ func title() -> void:
 func depth() -> int: return panes.size()
 func tough(big: bool) -> float: var d := depth(); return 1 + .58 * d + (.08 if big else .26) * d * d # you grow faster than a straight line, so they do too
 func index(id: String) -> int: return maxi(0, Data.LEVELS.find_custom(func(l): return l.id == id))
-func open_pane(id: String) -> bool: return id not in panes and (id != "window" or panes.size() >= 4 or int(Save.get_("n_won", 0)) > 0)
+func open_pane(id: String) -> bool: return (id not in Data.HELD or bot != null) and id not in panes and (id != "window" or panes.size() >= 4 or int(Save.get_("n_won", 0)) > 0)
 var web := {} # what your pattern adds, see web.gd
 var poured := false
 func most_flasks() -> int: return 1 if vowed("dry") else 3 + Save.has("flasks") - int(web.has("pour"))
 func vowed(v: String) -> bool: return v in vows
 var vows: Array = [] # promises made before the run, see Data.VOWS
-func set_level(i: int) -> void: L = Data.LEVELS[i].duplicate(true); side = L.get("side", false); Fx.side = side
+func set_level(i: int) -> void: L = Data.LEVELS[i].duplicate(true); side = L.get("side", false); Fx.side = side; Fx.dots = L.id == "page"
 func choose(c := cls) -> void:
 	seats = []
 	if state != "choose" or c != cls or not hero: wipe(); set_level(0); view(1, 0, 0, true); if c != cls or state != "choose": weapon = ""; picked = ""
@@ -246,12 +250,12 @@ func begin(i: int) -> void:
 	state = "map"; map_t = 0; hud.card(i); Fx.sound("power"); for c in curses.duplicate(): curse(c, false)
 	if not bot: intro(L.id)
 func build() -> void:
-	poured = web.has("pour"); regrade(); wipe(false); place(SideRealm.new(L) if side else Realm.new(L)); turned = 0; for h in heroes: if h.dead: h.rise(.5)
+	poured = web.has("pour"); regrade(); wipe(false); place(SideRealm.new(L) if side else (Clock.new(L) if L.id == "clock" else (Kitchen.new(L) if L.id == "kitchen" else (Library.new(L) if L.id == "library" else (Arena.new(L) if L.id == "arena" else (Theatre.new(L) if L.id == "theatre" else Realm.new(L))))))); turned = 0; Fx.warm(realm.start + Vector3(0, .5, 0)); for h in heroes: if h.dead: h.rise(.5)
 	for h in heroes: h.rest_all(); h.safe = realm.start; h.position = realm.fit(realm.start + Vector3((h.seat + 1) / 2 * (1.3 if h.seat % 2 else -1.3) * float(heroes.size() > 1), 0, 0), .32) if heroes.size() > 1 else realm.start; h.vel = Vector3.ZERO; h.kick = Vector3.ZERO; h.face = Vector3.RIGHT if side else Vector3.FORWARD
-	for h in heroes: Form.wear(h, str(L.id))
+	for h in heroes: h.moves_(); Form.wear(h, str(L.id))
 	look = Vector3.ZERO; turns = 3; Fx.music("walk")
 	match L.id:
-		"page": view(3.0 if opt("pixels", false) else 1.0, .3)
+		"page": view(3.0 if opt("pixels", true) else 1.0, .3)
 		"quiet": view(1, 0, 1.0)
 		_: view()
 	if L.id in ["page", "quiet"]: eye = {px = 1.0, paper = 0.0, grey = 0.0} # you see it happen
@@ -284,7 +288,7 @@ func last() -> bool: return hall == L.halls.size() - 1
 func enter(k: int) -> void:
 	hall = k; wave = 0; quiet_t = 0; realm.lock = k; for h in standing(): if h != hero and realm.hall_of(h.position) != k: h.position = realm.fit(hero.position + Vector3(randf_range(-1, 1), 0, 0), .32, k)
 	task = Task.new(); task.begin(self, k, way); way = {}; since = clock
-	rally = 0.0; turns = [3, 4, 4, 5, 5][mini(k, 4)] + int(depth() > 1); fight = true; Fx.music("window" if L.id == "window" else "boss" if last() else str(L.id) if L.id != "drowned" else "battle"); if not task.holds(): later(.4 if k == 0 else .2, next_wave)
+	rally = 0.0; turns = [3, 4, 4, 5, 5][mini(k, 4)] + int(depth() > 1); fight = true; Fx.music("window" if L.id == "window" else "boss" if last() else str(L.id) if L.id not in ["drowned", "kitchen", "library", "arena", "theatre"] else "battle"); if not task.holds(): later(.4 if k == 0 else .2, next_wave)
 	if realm.pits.any(func(q): return q.hall == k): later(2.0, teach.bind("pit", "Mind the hole", "Knock them in, or make them charge past you. A dash carries you across."))
 	if side and k > 0: later(2.0, teach.bind("plunge", "Plunge", "In the air, hold down and strike. What you land on throws you up again."))
 func next_wave() -> void: # they come a handful at a time, as many as the place and the machine can hold
@@ -345,7 +349,7 @@ func boss_down() -> void:
 	Fx.music("walk"); each(func(): hero.heal(25)); later(2.4, remember.bind(L.id, func(): pick(true, func(): Things.door(self); Things.fountain(self))))
 func remember(id: String, then: Callable) -> void: # what really happened there. told once, then it is in the book
 	if Save.get_("mem_" + id, false) and not (bot and bot.A.has("memory")): then.call(); return
-	Save.put("mem_" + id, true); hud.scene(id, Story.TITLES[id], "m_" + id, func(): hud.hush(); hud.play(); state = "play"; then.call(), "What happened that night, %d of 7" % Story.found())
+	Save.put("mem_" + id, true); hud.scene(id, Story.TITLES[id], "m_" + id, func(): hud.hush(); hud.play(); state = "play"; then.call(), "What happened that night, %d of %d" % [Story.found(), Story.TITLES.size()])
 func finale(how: String) -> void: Save.put("end_" + how, int(Save.get_("end_" + how, 0)) + 1); hud.scene(how, "Evening" if how == "mend" else "Morning", "end_" + how, hud.finish.bind(true, how))
 # in the second half of a boss the hall itself turns against you
 var tide := 2.0; var brink: MeshInstance3D
@@ -360,6 +364,7 @@ func arena(dt: float) -> void:
 			if due: tide = .6; for i in 5: Fx.shards(Realm.ring_pos(H.c, R + randf_range(1, 5), randf() * TAU) + Vector3(0, .3, 0), 4, Color(.7, .6, 1), 5)
 			if due: each(func(): var v: Vector3 = hero.position - H.c; v.y = 0; if v.length() > R + .2: by = "the edge"; hero.kick -= v.normalized() * 5; hero.hurt(d * .55, Vector3.INF))
 		"city": if due: tide = 3.6; (b as Boss).drive(hero.position + hero.vel * .5, randi() % 4)
+		"clock": if due: tide = 2.4; realm.rain(5); if realm.t < Clock.STILL - 1.7 and not realm.runs: realm.t += .9 # it hurries the clock
 		"forge": if due: tide = 1.5; b.lob(b.position + Vector3(0, b.tall * .8, 0), realm.fit(hero.position + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)), .2, hall), 1.0, d * .8)
 		"page": if due: tide = 3.4; (b as Boss).strip_at(Vector3(hero.position.x, H.c.y - 1, 0), Vector3.UP, 26, .5, 1.0, d * .8, Color(.9, .12, .1))
 		"fall": if due: tide = 2.2; bolt(Vector3(hero.position.x + randf_range(-3, 3), hero.position.y + 11, 0), Vector3(0, -6.5, 0), d * .7, Color(1, .7, .35), .3, 4.0, b.D.n)
@@ -498,12 +503,14 @@ func _process(dt: float) -> void:
 		return
 	if state in ["pause", "boon", "done", "shop", "realms", "bag", "chart", "memory"]: return
 	var S := state in ["play", "lost", "won", "hub"]
-	for i in range(timers.size() - 1, -1, -1): if i < timers.size(): var t: Array = timers[i]; t[0] -= dt; if t[0] <= 0: timers.remove_at(i); if t[2] == 0 or is_instance_id_valid(t[2]): as_(t[3] if is_instance_valid(t[3]) else hero); src = t[4]; t[1].call(); src = NOBODY
+	for i in range(timers.size() - 1, -1, -1): if i < timers.size(): var t: Array = timers[i]; t[0] -= dt; if t[0] <= 0: timers.remove_at(i); if t[2] == 0 or is_instance_id_valid(t[2]): as_(t[3] if is_instance_valid(t[3]) else hero); src = t[4]; due_(t[1]); src = NOBODY
 	if not hero: return
 	if S and showing(dt): realm.tick(dt)
 	elif S:
 		as_(lead())
-		freeze_t = maxf(0, freeze_t - dt); echo_t -= dt; clock += dt if state == "play" else 0.0; var on := state in ["play", "hub"]
+		if freeze_t > 0 and freeze_t <= dt and realm is Clock: let_go()
+		freeze_t = maxf(0, freeze_t - dt); if realm is Clock: want.grey = .9 if freeze_t > .12 else 0.0
+		echo_t -= dt; clock += dt if state == "play" else 0.0; var on := state in ["play", "hub"]
 		for h in heroes.duplicate():
 			if not is_instance_valid(h): continue
 			as_(h); var inp: Dictionary = read_input() if on and not h.dead else NOTHING.merged({move = Vector3.ZERO, aim = hero.position + hero.face})
@@ -514,8 +521,8 @@ func _process(dt: float) -> void:
 			h.tick(minf(dt, .05), inp); src = NOBODY; if state == "play" and not h.dead: pressure(dt)
 		as_(lead()); together(dt); if heroes.size() > 1 and state == "play": help_up(dt)
 		if pull_t > 0: pull_t -= dt; if hud.boss and is_instance_valid(hud.boss): drag(hud.boss.position, dt * 9); Fx.sparks(hero.position + Vector3(randf_range(-2, 2), 1, randf_range(-2, 2)), 1, Color(.6, .7, 1), 5, .15, (hud.boss.position - hero.position).normalized(), 0)
-		for f in foes.duplicate(): if is_instance_valid(f) and not f.dead: as_(prey(f)); f.tick(minf(dt, .05)); if f.affix: f.power(dt)
-		as_(lead()); foes = foes.filter(func(f): return is_instance_valid(f) and not f.dead); quiet_t += dt; crowd(); fly(dt); burn(dt); push_walls(dt); theirs(dt); for l in realm.halls[maxi(hall, 0)].lamps: l.lock = maxf(0, l.lock - dt)
+		for f in foes.duplicate(): if is_instance_valid(f) and not f.dead: as_(prey(f)); its_turn(f, dt)
+		as_(lead()); foes = foes.filter(func(f): return is_instance_valid(f) and not f.dead); quiet_t += dt; crowd(); fly(dt); unpass(); burn(dt); push_walls(dt); theirs(dt); for l in realm.halls[maxi(hall, 0)].lamps: l.lock = maxf(0, l.lock - dt)
 		if state == "play": sound_(dt); realm.tick(dt)
 		if state == "play" and fight and hud.boss and is_instance_valid(hud.boss) and hud.boss.low and not hud.boss.dead: arena(dt)
 		if state == "play":
@@ -552,19 +559,26 @@ func camera(dt: float) -> void:
 	var to: Vector3; var off: Vector3; var k := 1 - exp(-dt * 6); var fov := 38.0; var wide_ := 1 + clampf(spread() - 5.0, 0, 9) * .075
 	if state in ["title", "lobby"]: off = Vector3(-4.4 + sin(spin * .1) * .5, -1.1, 6.0); to = Vector3(1.9, 2.6, 2.5)
 	elif state == "choose": off = Vector3(0, .35, 5.5); to = hero.position + Vector3(.2, 1.03, 0)
-	elif side: fov = 23; off = Vector3(0, .9, 30.0 * wide_); to = (realm as SideRealm).gaze(middle(), hero.vel if heroes.size() < 2 else Vector3.ZERO, wide_)
+	elif side:
+		var c := middle(); var b: Foe = hud.boss if hud.boss and is_instance_valid(hud.boss) and not hud.boss.dead else null; var need := 1.0
+		if b: var v: Vector3 = b.position + Vector3(0, b.y + b.tall * .4, 0) - c; need = clampf(maxf((absf(v.x) / 2 + 3.0) / 11.0, (absf(v.y) / 2 + 2.6) / 6.0), 1, 1.65); c += v * .5
+		both_ = lerpf(both_, need, 1 - exp(-dt * 2.2)); wide_ = maxf(wide_, both_); fov = 23; off = Vector3(0, .9, 30.0 * wide_); to = (realm as SideRealm).gaze(c, hero.vel if heroes.size() < 2 and not b else Vector3.ZERO, wide_)
 	elif state == "dress": off = Vector3(0, .9, 5.6); to = hero.position + Vector3(1.55, 1.15, 0)
 	elif state == "hub": fov = VIEWS[eye_h][1]; off = around(VIEWS[eye_h][0] * .9 * wide_); var c := middle(); to = Vector3(c.x * .85, .6, c.z * .85 - .8 * cos(turned))
 	else:
 		var ahead := Vector3.ZERO if pad or heroes.size() > 1 else (hero.aim - hero.position).limit_length(6) * .16; to = middle() + ahead + (hero.vel * .16 if heroes.size() < 2 else Vector3.ZERO) + Vector3(0, [1.5, 1.1, .7][eye_h], 0); fov = VIEWS[eye_h][1]; off = around(VIEWS[eye_h][0] * open_up(dt) * wide_)
 		if hud.boss and is_instance_valid(hud.boss): to += ((hud.boss.position - middle()) * Vector3(1, 0, 1)).limit_length(9) * .34 # both of them in the picture
+	if (realm is Clock or realm is Library or realm is Arena or realm is Theatre) and state in ["play", "won"]: var C: Vector3 = realm.halls[realm.here].c; var hx := to; to = hx.lerp(Vector3(C.x, hx.y, C.z), .34 if fight else .1) + Vector3(0, 1.0, 0); off = around([Vector3(0, 9.0, 16.4), Vector3(0, 11.6, 14.6), Vector3(0, 14.0, 11.4)][eye_h] * maxf(1, open_up(dt) * .96) * wide_); fov = 46.0 # the whole hall, wall and windows with it
+	if (realm is Arena or realm is Theatre) and state in ["play", "won"]: var near_ := clampf((hero.position - realm.halls[realm.here].c).rotated(Vector3.UP, -turned).z / realm.halls[realm.here].r, 0, 1); to += Vector3(0, 1.1, 0) + Vector3(0, 0, -2.4 + 4.0 * near_).rotated(Vector3.UP, turned); off = around([Vector3(0, 10.0, 17.6), Vector3(0, 12.4, 16.4), Vector3(0, 15.0, 12.6)][eye_h] * maxf(1, open_up(dt) * .96) * wide_); fov = 52.0 # higher and wider: the steps and the tall windows belong to it
+	if realm is Theatre and state in ["play", "won"]: to += Vector3(0, 1.3, 0); off *= 1.06 # the tall windows belong to it
+	if touch and not side and state in ["play", "won"]: fov *= .84 # a phone is small: bring the fight closer
 	if intro_t > 0 and is_instance_valid(star): var tall: float = star.tall; to = star.position + Vector3(0, star.y + tall * .52, 0); off = Vector3(0, .9, 22) if side else Vector3(0, tall * .32 + .4, tall * 1.55 + 2.2).rotated(Vector3.UP, turned + .25 * intro_t - .3); fov = 23.0 if side else 36.0; k = 1 - exp(-dt * 4)
 	if bot and bot.A.has("close"): off = bot.wide_off; to = hero.position + Vector3(0, 1.0, 0); fov = 34; k = 1
 	if bot and bot.wide: off = bot.wide_off; to = hero.position + Vector3(0, 1.6, -2); fov = 46; k = 1
-	if look == Vector3.ZERO: k = 1; if side or cam.fov == 38: cam.fov = fov if not side else 38.0
-	cam.fov = lerpf(cam.fov, fov, 1 - exp(-dt * 2.6)); look = look.lerp(to, k); spin_off = spin_off.lerp(off, 1 - exp(-dt * 14) if k < 1 and not side and state in ["play", "hub"] else k * .6 if k < 1 and not side else (k * .42 if side else 1.0)); amp = Fx.shake * Fx.shaky; var t := Time.get_ticks_msec() * .04; var at := look
-	if side and eye.px > 2: var g: float = 2 * spin_off.length() * tan(deg_to_rad(cam.fov / 2)) / (get_viewport().get_visible_rect().size.y / eye.px); at = Vector3(snappedf(look.x, g), snappedf(look.y, g), look.z) # whole squares, or the picture swims
-	cam.fov -= Fx.punch * (.15 if side else .3); cam.position = at + spin_off + Vector3(sin(t * 1.7), cos(t * 2.1), 0) * amp * amp * .5; cam.look_at(at + Vector3(sin(t * 1.3), 0, cos(t)) * amp * amp * .12)
+	if look == Vector3.ZERO: k = 1; if side or fov_ == 38: fov_ = fov if not side else 38.0
+	fov_ = lerpf(fov_, fov, 1 - exp(-dt * 2.6)); look = look.lerp(to, k); spin_off = spin_off.lerp(off, 1 - exp(-dt * 14) if k < 1 and not side and state in ["play", "hub"] else k * .6 if k < 1 and not side else (k * .42 if side else 1.0)); amp = Fx.shake * Fx.shaky; var t := Time.get_ticks_msec() * .04; var at := look
+	if side and eye.px > 2: var g: float = 2 * spin_off.length() * tan(deg_to_rad(fov_ / 2)) / (get_viewport().get_visible_rect().size.y / eye.px); at = Vector3(snappedf(look.x, g), snappedf(look.y, g), look.z) # whole squares, or the picture swims
+	cam.fov = fov_ - Fx.punch * (.15 if side else .3); cam.position = at + spin_off + Vector3(sin(t * 1.7), cos(t * 2.1), 0) * amp * amp * .5; cam.look_at(at + Vector3(sin(t * 1.3), 0, cos(t)) * amp * amp * .12)
 	for q_ in eye: eye[q_] = move_toward(lerpf(eye[q_], want[q_], 1 - exp(-dt * 1.6)), want[q_], dt * .1)
 	if is_instance_valid(Fx.wx): Fx.wx.position = Vector3(look.x, hero.position.y if not side else look.y - 4, look.z)
 	var real := dt / maxf(.001, Engine.time_scale); draw_t = maxf(0, draw_t - real); draw_rest = maxf(0, draw_rest - real); lens.set_shader_parameter("drawn", 0.0 if draw_t <= 0 else (1.0 if draw_t > .13 else 2.0))
@@ -572,11 +586,13 @@ func camera(dt: float) -> void:
 	var bend: bool = quakes(dt); var on: bool = bend or draw_t > 0 or eye.px > 1.01 or eye.paper > .01 or eye.grey > .01; get_meta("lens").visible = on
 	if on: var s := get_window().size.y / 900.0; lens.set_shader_parameter("px", maxf(1, roundf(eye.px * s))); lens.set_shader_parameter("paper", eye.paper); lens.set_shader_parameter("grey", eye.grey); lens.set_shader_parameter("warmth", .16 + .42 * hero.flow / 100); lens.set_shader_parameter("who", cam.unproject_position(hero.position + Vector3(0, 1, 0)) / get_viewport().get_visible_rect().size)
 const VIEWS := [[Vector3(0, 7.7, 13.0), 44.0], [Vector3(0, 10.0, 10.8), 41.0], [Vector3(0, 10.8, 8.4), 38.0]] # how low the camera hangs: low shows the place, from above shows the floor
+var both_ := 1.0 # seen from the side: how much wider, so that the boss is in it too
+var fov_ := 38.0 # how wide the camera looks, before a blow nudges it
 var eye_h := 0; var spin_off := Vector3(0, 9, 9); var open_ := 1.1
 func open_up(dt: float) -> float: # close to the hero, and further back when the fight is spread out
 	var D := foes.map(func(f): return f.position.distance_to(hero.position)).filter(func(d): return d < 14); D.sort(); var k := maxf(open_, 1.0) # nobody left: stay where you are, a won hall never pulls the picture in
 	if D: k = remap(clampf(D[int(D.size() * .65)], 4.5, 10), 4.5, 10, 1.0, 1.12)
-	if hud.boss and is_instance_valid(hud.boss): k = maxf(k, 1.12 + .03 * hud.boss.tall)
+	if hud.boss and is_instance_valid(hud.boss): k = maxf(k, 1.12 + .03 * hud.boss.tall + clampf(hud.boss.position.distance_to(hero.position) - 9, 0, 9) * .035)
 	open_ = lerpf(open_, k, 1 - exp(-dt * 1.1)); return open_
 # a boss is shown before it fights: the camera goes to it, it roars, its name stands there. Any blow or dash goes on
 var intro_t := 0.0; var star: Foe
@@ -598,13 +614,35 @@ func quakes(dt: float) -> bool: # the rings of heavy blows, for the lens
 func shake(a: float) -> void: Fx.shake = minf(1, maxf(Fx.shake, a) + a * .2); if a > .13: rumble(a * .5, a * .6, .08 + .2 * a)
 func slow(k: float, t: float) -> void:
 	if heroes.size() > 1 and t < .1: return # a crowd would never stop stopping
-	if not bot or bot.shots: Engine.time_scale = k; slow_t = t
-# The Quiet only: a heavy blow stops the world for a blink and turns it into a drawing. never twice within two seconds, and it can be switched off
+	if not bot or bot.shots or bot.A.has("real"): Engine.time_scale = k; slow_t = t
+# a heavy blow stops the world for a blink and turns it into a drawing. never twice within two seconds in The Quiet, five elsewhere, and it can be switched off
 var draw_t := 0.0; var draw_rest := 0.0; var draw_at := Vector3.ZERO
 func drawn(p: Vector3) -> void:
 	if draw_rest > 0 or not bool(cfg.get_value("s", "flash", true)): return
-	draw_t = .24; draw_rest = 2.0; draw_at = p; slow(.02, .2)
+	draw_t = .24; draw_rest = 2.0 if L.id == "quiet" else 5.0; draw_at = p; slow(.02, .2)
+	if L.id == "quiet": return
+	var c: Color = L.c; lens.set_shader_parameter("pen_dark", Color(c.r * .10, c.g * .10, c.b * .14 + .02)); lens.set_shader_parameter("pen_pale", c.lerp(Color.WHITE, .72)); lens.set_shader_parameter("pen_hot", hero.w.c)
 func later(t: float, f: Callable) -> void: timers.append([t, f, f.get_object_id(), hero, src])
+func unpass() -> void: if realm is Theatre: realm.through = false; realm.ghost = false
+func its_turn(f: Foe, dt: float) -> void:
+	var c := func(): f.tick(minf(dt, .05)); if f.affix: f.power(dt)
+	if realm is Theatre: realm.meet(f, c)
+	else: c.call()
+func due_(c: Callable) -> void:
+	if realm is Theatre and c.get_object() is Foe: realm.meet(c.get_object(), c)
+	else: c.call()
+# in the clock realm a blow in stopped time waits: a golden cut hangs in the air, and when time goes on they all land, one after the other
+func store(e: Foe, d: float, o: Dictionary) -> void:
+	var a := randf_range(-.9, .9); var n := e.held.size(); var c := e.position + Vector3(0, e.D.h * U * .5 + e.y, 0); var l := Vector3(cos(a), sin(a), randf_range(-.3, .3)) * (1.0 + e.tall * .5); e.held.append([d, o, src])
+	if n < 14: Fx.beam(c - l, c + l, .07, Color(1, .82, .4), freeze_t + n * .055, 2.0)
+	Fx.sound("tick", c, 2, 1.0 + .08 * mini(n, 12)); e.fl = .5
+func let_go() -> void: # time goes on
+	var most := 0; for e in foes.duplicate():
+		var n: int = e.held.size(); if not n or not e.live(): e.held = []; continue
+		most = maxi(most, n); var L: Array = e.held; e.held = []
+		for i in n: later(i * .055, func(): if is_instance_valid(e) and e.live(): var c: Vector3 = e.position + Vector3(0, e.D.h * U * .5 + e.y, 0); src = L[i][2]; hit(e, L[i][0], L[i][1].merged({kn = 700 if i == n - 1 else 30}, true)); Fx.slash(e.position, hero.flat(e.position - hero.position).rotated(Vector3.UP, randf_range(-1, 1)), 1.5 + e.tall * .4, 2.4, Color(1, .8, .4), i % 2 == 0, randf_range(-.9, .9), .2); if i == n - 1: Fx.quake(c, .7); Fx.ring(e.position, 2.6, Color(1, .82, .42), .4); shake(.35); Fx.sound("finish", c, 0))
+	Fx.sound("bell", hero.position, 0, .7)
+	if most > 2: Fx.text(hero.position + Vector3(0, 3, 0), "%d at once" % most, Color(1, .86, .42), 52)
 func freeze(t: float) -> void: freeze_t = t; Fx.ring(hero.position, 12, Color(.66, .77, 1), .8)
 
 # ---------- who hits whom ----------
@@ -612,8 +650,10 @@ func freeze(t: float) -> void: freeze_t = t; Fx.ring(hero.position, 12, Color(.6
 func gap(e: Foe, p: Vector3) -> float:
 	if not side: return e.position.distance_to(p)
 	return Vector2(e.position.x - p.x, maxf(0, maxf(e.position.y + e.y - p.y - 1.5, p.y - e.position.y - e.y - e.D.h * U))).length()
+func spot(e: Foe) -> Vector3: return realm.seen_at(e) if realm is Theatre else e.position # where a blow has to land to reach it
+func all_(f: Callable) -> void: realm.all_(f) if realm is Theatre else each(f)
 func nearest(p: Vector3, far: float) -> Foe:
-	var b: Foe = null; for f in foes: if f.live(): var d := gap(f, p); if d < far: far = d; b = f
+	var b: Foe = null; for f in foes: if f.live(): var d := gap(f, p) if side or p != hero.position else spot(f).distance_to(p); if d < far: far = d; b = f
 	return b
 var fallen := 0 # how many went down a hole
 var rally := 0.0 # until when a leader has them all strike at once
@@ -628,12 +668,15 @@ func apart(a: Foe, b: Foe) -> void:
 # o: kn knock, po how hard it cracks, crit, burn, stun, w from a weapon, from where it came
 var streak := 0; var streak_t := 0.0; var tolls := 0
 func behind(e: Foe) -> bool: return e.stun > 0 or e.cracked > 0 or e.face.dot((e.position - hero.position).normalized()) > .25
+var touch_t := 0.0 # what the realm adds to a blow, not for every monster of one swing
 func hit(e: Foe, d: float, o := {}) -> void:
 	if not e.live(): return
+	if realm is Clock and freeze_t > 0 and not o.has("dot"): store(e, d, o); return
 	if e.k == "straw": e.hp = 1e7
 	var H := hero; var dot := o.has("dot"); var w: bool = o.get("w", 0) and not o.has("soft"); var m: float = H.up.dmg * (1 + .35 * H.flow / 100); var crit: bool = not dot and (o.get("crit", 0) or H.sure or randf() < H.up.crit + better("crit")) and not web.has("drop"); if dot: m *= 1 + web.get("dot", 0.0)
 	if not dot and web.has("slow"): m *= .85
 	var from: Vector3 = o.get("from", H.position); var c := e.position + Vector3(0, e.D.h * U * .5 + e.y, 0); var top := e.position + Vector3(0, e.D.h * U + .2 + e.y, 0)
+	if w and realm is Theatre: d *= realm.both(e)
 	var S := src if not dot and not o.has("soft") else NOBODY; m *= S.m; if o.get("w", 0): m *= 1 + .08 * forged + better("dmg") + (.05 * minf(15, steps) if named("climb") else 0.0); steps += 1
 	if w:
 		H.sure = false
@@ -654,19 +697,22 @@ func hit(e: Foe, d: float, o := {}) -> void:
 	quiet_t = 0; d *= m; if e.big: var k := e.mhp * .015; d /= 1 + pow(e.soak / k, 2); if d > k * 2: d = k * 2 * (1 + log(d / k / 2)) # nobody melts a boss: the more it took this second, the less the next blow does
 	if e.big: e.soak += d
 	if e.k == "straw": e.tally(d)
-	e.hp -= d; best_hit = maxf(best_hit, d if d < 5000 else 0.0); e.fl = maxf(e.fl, .1 if dot else (.22 if e.big else .6))
+	e.hp -= d; best_hit = maxf(best_hit, d if d < 5000 else 0.0); e.fl = maxf(e.fl, .1 if dot else (.16 if e.big else .4))
 	if has("reap") and not e.big and e.hp > 0 and e.hp < e.mhp / 6: e.hp = 0; Fx.text(top + Vector3(0, .4, 0), "Reaped", Color(.6, 1, .85), 34)
 	if w and H.w.has("snip") and not e.big and e.hp > 0 and e.hp < e.mhp * H.w.snip: e.hp = 0; Fx.text(top + Vector3(0, .4, 0), "Snip", H.w.c, 34)
 	Fx.text(top, str(roundi(d)), Color(1, .86, .5) if crit else (Color(1, .55, .25) if dot else Color.WHITE), 52 if crit else (26 if dot else 36))
-	if o.get("burn", 0): ignite(e)
+	if o.get("burn", 0) or w and H.lit > 0: ignite(e)
 	if o.get("stun", 0): e.stun = maxf(e.stun, o.stun / (3.0 if e.big else 1.0))
 	if not dot:
 		var way := e.position - from; way.y = 0; way = way.normalized() if way.length() > .01 else H.face; e.kick += way * float(o.get("kn", 100)) * U * (.12 if e.big else 1.0) * 1.15 * (1 + web.get("kn", 0.0))
-		Fx.darts(c, 14 if crit else 8, H.w.c.lightened(.15), 13 if crit else 10, way + Vector3(0, .25, 0)); Fx.shards(c, 4, Color(.8, .88, 1), 4, .5, way); Fx.flash(c - way * e.r, .8 if crit else .5, Color(1, .9, .7), .1); if w or crit: Fx.glint(c - way * e.r * .6, 2.1 if crit else 1.25, Color(1, .82, .5) if crit else H.w.c)
+		if o.get("w", 0) or crit: Fx.flip("jet", c - way * e.r, 1.4 if crit else .9, H.w.c, .3, way, .2)
+		Fx.darts(c, 14 if crit else 8, H.w.c.lightened(.15), 13 if crit else 10, way + Vector3(0, .25, 0)); Fx.flash(c - way * e.r, .8 if crit else .5, Color(1, .9, .7), .1); if w or crit: Fx.glint(c - way * e.r * .6, 2.1 if crit else 1.25, Color(1, .82, .5) if crit else H.w.c)
 		Fx.sound("crit" if crit else "hit", e.position, -3); H.ult = minf(100, H.ult + minf(3, .4 + d * .02) * H.up.get("fuse", 1.0))
 		if w and slow_t <= 0: slow(.05, .04 if not crit and not H.atk.get("big", false) else .075)
-		if w and L.id == "quiet" and (crit or e.hp <= 0): drawn(c)
+		if w and (crit or e.hp <= 0) if L.id == "quiet" else e.hp <= 0 and (e.big or H.atk.get("big", false) or not foes.any(func(f): return f != e and f.live())): drawn(c)
+		if w and not e.big and (e.state != "wind" or H.atk.get("big", false)): e.flinch = .17
 		if crit: Fx.punch = maxf(Fx.punch, .7)
+		if w and touch_t <= 0 and (crit or H.atk.get("big", false)): touch_t = .16; Magic.touch(c, way)
 		if e.cracked <= 0: e.poise -= o.get("po", 1.0) * (1.4 if H.cls == "leadsmith" else 1.0) * (1 + better("po") + web.get("po", 0.0)) * ((1.5 if S.k == "hit" else 2.0) if S.f == "fault" else 1.0); if e.poise <= 0: e.cracked = 2.6 if not e.big else 3.4; e.state = "go"; e.lunge = {}; e.drop_warns(); Fx.text(top, "Cracked", Color(.81, .91, 1), 44 if e.big else 24); teach("crack", "Cracked", "Dash through it%s to shatter it and get your dashes back." % (" (%s)" % hud.key("dash") if hud.key("dash") else "")); Fx.sound("shatter", e.position); Fx.shards(c, 12, Color(.8, .9, 1), 5); if named("crack"): Loot.wonder(self, e.position)
 	if w and e.hp > 0: marks(e)
 	if w: extras(e, d, crit)
@@ -684,7 +730,7 @@ func marks(e: Foe) -> void:
 	if has("frost"): chill(e, 1)
 func chill(e: Foe, n: int) -> void:
 	e.chill = mini(5, e.chill + n); e.chill_t = 3.5; if e.burn_t > 0: e.burn_t = 0; ignite(e); return
-	if e.chill >= 5: e.chill = 0; e.frozen_t = .7 if e.big else 2.2; Fx.shards(e.position + Vector3(0, 1, 0), 10, Color(.7, .95, 1), 3, .8); Fx.sound("shatter", e.position, -4, 1.4); Fx.text(e.position + Vector3(0, 2.6, 0), "Frozen", Color(.7, .95, 1), 38)
+	if e.chill >= 5: e.chill = 0; e.frozen_t = .7 if e.big else 2.2; Fx.shards(e.position + Vector3(0, 1, 0), 10, Color(.7, .95, 1), 3, .8); Fx.efk("cold", e.position, 1.6); Fx.sound("shatter", e.position, -4, 1.4); Fx.text(e.position + Vector3(0, 2.6, 0), "Frozen", Color(.7, .95, 1), 38)
 # what else happens when a blow lands
 func extras(e: Foe, d: float, crit: bool) -> void:
 	var H := hero; var N: Array = foes.filter(func(f): return f != e and f.live() and gap(f, e.position) < 6.0); N.sort_custom(func(a, b): return a.position.distance_to(e.position) < b.position.distance_to(e.position)); tolls += 1; var c := e.position + Vector3(0, 1, 0)
@@ -695,11 +741,11 @@ func extras(e: Foe, d: float, crit: bool) -> void:
 	if H.cls == "glassblower" and tolls % 6 == 0: later(.03, blast.bind(H.position, 120, 24, {kn = 200, po = 1.5, burn = 1, c = Color(1, .42, .14)}))
 func burst_open(p: Vector3) -> void: if web.has("drop"): later(.03, blast.bind(p, 150, 45, {kn = 260, po = 2, c = Color(1, .6, .85)})); hero.heal(4)
 func bolt_from(e: Foe, n: int, d: float) -> void: # lightning, from one to the next
-	var at := e.position + Vector3(0, 1, 0); var seen := [e]; Fx.sound("laser", e.position, -4, .7)
+	var at := e.position + Vector3(0, 1, 0); var seen := [e]; Fx.sound("laser", e.position, -4, .7); Fx.efk("bolt", e.position, 1.2)
 	for i in n + (2 if e.chill > 0 else 0):
 		var b: Foe = null; var bd := 5.5; for f in foes: if f.live() and not seen.has(f): var x: float = f.position.distance_to(at); if x < bd: bd = x; b = f
 		if not b: return
-		var to := b.position + Vector3(0, 1, 0); var mid := (at + to) / 2 + Vector3(randf_range(-.4, .4), randf_range(-.2, .5), 0 if side else randf_range(-.4, .4)); Fx.beam(at, mid, .11, Color(.6, .85, 1), .22); Fx.beam(mid, to, .11, Color(.6, .85, 1), .22); seen.append(b); hit(b, d, {soft = 1, kn = 30, po = .6}); at = to
+		var to := b.position + Vector3(0, 1, 0); var mid := (at + to) / 2 + Vector3(randf_range(-.4, .4), randf_range(-.2, .5), 0 if side else randf_range(-.4, .4)); Fx.beam(at, mid, .11, Color(.6, .85, 1), .22); Fx.beam(mid, to, .11, Color(.6, .85, 1), .22); seen.append(b); Fx.efk("volt", b.position, 1.2); hit(b, d, {soft = 1, kn = 30, po = .6}); at = to
 var skill := 0 # what the weapon in the hand has learned
 func learn() -> void:
 	Save.c.set_value("s", "k_" + weapon, int(Save.get_("k_" + weapon, 0)) + 1); if Save.skill(weapon) == skill: return # kept on disk at the end of the hall
@@ -723,19 +769,25 @@ func big_end(p: Vector3) -> void:
 	for i in 5: later(.12 + i * .16, func(): var q := p + Vector3(randf_range(-2.4, 2.4), randf_range(.4, 2.6), 0.0 if side else randf_range(-2.4, 2.4)); Fx.flash(q, 1.6, Color(1, .7, .35)); Fx.shards(q, 14, Color(.8, .9, 1), 8, 1.2); Fx.quake(q, .5); Fx.sound("shatter", q, -3, .8))
 # dash through someone cracked: the finishing cut
 func finish(e: Foe) -> void:
-	e.cracked = 0; e.poise = e.D.po; hero.inv = .45; hero.dashes = int(hero.D.da) + int(hero.up.dash); Fx.sound("finish", e.position); Fx.text(e.position + Vector3(0, 2.6, 0), "Shatter", Color(1, .75, .4), 56); hero.ult = minf(100, hero.ult + 8); realm.wave(e.position, Color(1, .8, .55), 1.6); shake(.5); Fx.punch = 2.2; hero.hp = minf(hero.mhp, hero.hp + 4); Fx.beam(e.position - hero.dash_d * 3 + Vector3(0, 1, 0), e.position + hero.dash_d * 3 + Vector3(0, 1, 0), .3, Color.WHITE, .3); slow(.15, .1); Fx.quake(e.position, .8); Fx.glint(e.position + Vector3(0, 1, 0), 3.2, Color(1, .8, .5), .4)
+	e.cracked = 0; e.poise = e.D.po; hero.inv = .45; hero.dashes = int(hero.D.da) + int(hero.up.dash); drawn(e.position + Vector3(0, 1, 0)); Fx.sound("finish", e.position); Fx.efk("eclipse", e.position + Vector3(0, 1, 0), 1.5, hero.w.c.lightened(.3)); Fx.efk("burst", e.position + Vector3(0, .8, 0), 1.6); Fx.text(e.position + Vector3(0, 2.6, 0), "Shatter", Color(1, .75, .4), 56); hero.ult = minf(100, hero.ult + 8); realm.wave(e.position, Color(1, .8, .55), 1.6); shake(.5); Fx.punch = 2.2; hero.hp = minf(hero.mhp, hero.hp + 4); Fx.beam(e.position - hero.dash_d * 3 + Vector3(0, 1, 0), e.position + hero.dash_d * 3 + Vector3(0, 1, 0), .3, Color.WHITE, .3); slow(.15, .1); Fx.quake(e.position, .8); Fx.glint(e.position + Vector3(0, 1, 0), 3.2, Color(1, .8, .5), .4)
 	var p := e.position; hit(e, 190 if e.big else 9999, {kn = 0, po = 0, w = 0}); for f in foes: if f != e and f.live() and f.position.distance_to(p) < 2.2: hit(f, 24, {kn = 340, po = 2, from = p})
 func arc(H: Hero, rg: float, wide: float, d: float, kn: float, po: float, lift := false) -> void:
-	rg *= U * H.up.area * (1 + better("reach")); var n := 0
+	var rg0 := rg; rg *= U * H.up.area * (1 + better("reach")); var n := 0
 	for e in foes.duplicate(): if e.live() and gap(e, H.position) < rg + e.r and (wide > 6 or absf(H.face.signed_angle_to(H.flat(e.position - H.position), Vector3.UP)) < wide / 2 + .15 or gap(e, H.position) < e.r + .3): hit(e, d, {kn = kn, po = po, w = 1, burn = H.w.get("burn", 0)}); n += 1; if lift and not e.big: e.lift = 1.4
 	if n: shake(.1 + .04 * n)
-	light_lamps(H.position + H.face * rg * .6, rg * .7)
+	light_lamps(H.position + H.face * rg * .6, rg * .7); if realm is Theatre: realm.twin(arc.bind(H, rg0, wide, d, kn, po, lift))
 func blast(p: Vector3, rad: float, d: float, o := {}) -> void:
+	if realm is Library and o.get("burn", 0): realm.ignite(p, minf(rad * U * .6, 2.0), hero)
 	var R: float = rad * U * hero.up.area; var c: Color = o.get("c", hero.w.c); Fx.ring(p, R * 1.1, c, .35); Fx.flash(p + Vector3(0, .6, 0), R * 1.2, c, .22); Fx.darts(p + Vector3(0, .3, 0), 8 if o.has("quiet") else 22, c, 5 + R * 4, Vector3.UP, 85, 1.2)
-	if not o.has("quiet"): Fx.light(p + Vector3(0, 1.2, 0), c, 5, R * 3, .3); Fx.sound("fire" if o.get("burn", 0) else "slam", p, -4); shake(clampf(d / 160, .06, .5)); realm.wave(p, c, clampf(d / 60, .3, 1.5))
-	if d >= 40 and not o.has("quiet"): Fx.quake(p, clampf(d / 90, .35, 1.3)); Fx.scorch(p, R * .8, c, 3.0); Fx.shards(p + Vector3(0, .2, 0), 10, Color(.42, .4, .4), 5 + R, .8)
+	if not o.has("quiet"): Fx.light(p + Vector3(0, 1.2, 0), c, 10 if o.get("burn", 0) else 5, R * 3.4, .35, .18 if o.get("burn", 0) else 0.0); Fx.sound("fire" if o.get("burn", 0) else "slam", p, -4); Fx.sound("boom", p, clampf(-13 + R * 3.4, -11, 1) - (0.0 if o.get("burn", 0) else 6.0), clampf(1.45 - R * .16, .75, 1.3)); # the part a phone's small speaker can play
+	if not o.has("quiet"): shake(clampf(d / 160, .06, .5)); realm.wave(p, c, clampf(d / 60, .3, 1.5))
+	if d >= 40 and not o.has("quiet"): Fx.quake(p, clampf(d / 90, .35, 1.3)); Wreck.push(p, R * 1.6, clampf(d / 50, .6, 1.5)); Fx.scorch(p, R * .8, c, 3.0); Fx.shards(p + Vector3(0, .2, 0), 10, Color(.42, .4, .4), 5 + R, .8)
+	if not o.has("quiet"):
+		if o.get("burn", 0): for i in 2: Fx.flip("burst", p + Vector3(0, .5 + .3 * i, 0), R * (1.35 - .3 * i), c, .75 - .2 * i, Vector3.ZERO, 1.0 - i)
+		if o.get("burn", 0): Fx.sparks(p + Vector3(0, .4, 0), 14, Color(1, .6, .25), 7, .1, Vector3.UP, -7)
+		elif d >= 40 or Fx.dots: Fx.flip("burst", p + Vector3(0, .5, 0), R * 1.2, c, .55, Vector3.ZERO, .5); if Fx.dots: Fx.efk("burst", p + Vector3(0, .3, 0), R * .9, c.lightened(.2))
 	for e in foes.duplicate(): if e.live() and gap(e, p) < R + e.r: hit(e, d * (1.25 if hero.cls == "kindler" else 1.0), {kn = o.get("kn", 200), po = o.get("po", 1), burn = o.get("burn", 0), stun = o.get("stun", 0), from = p})
-	light_lamps(p, R)
+	light_lamps(p, R); if realm is Theatre: realm.twin(func(): blast(realm.m(p), rad, d, o))
 # whose blow was that
 func who(p: Vector3) -> String:
 	var b := ""; var bd := 99.0; for f in foes: var d: float = f.position.distance_to(p); if d < bd: bd = d; b = f.D.n
@@ -749,23 +801,28 @@ func on_strip(p: Vector3, d: Vector3, len: float, w: float, who := Vector3.INF) 
 func line_hit(p: Vector3, d: Vector3, len: float, w: float, dm: float, o := {}) -> void:
 	if side: p.y += 1
 	for e in foes.duplicate(): if e.live() and on_strip(p, d, len, w + e.r, e.position + Vector3(0, e.y, 0)): hit(e, dm, o)
-func ring(p: Vector3, rad: float, v: float, d: float, o: Dictionary) -> void: rings.append({p = p, r = .3, m = rad * U, v = v * U, d = d, o = o, seen = {}, who = hero, src = src}); Fx.ring(p, rad * U, o.c, rad / v); Fx.ring(p, rad * U * .8, o.c, rad / v)
+	if realm is Theatre: realm.twin(func(): line_hit(realm.m(p), Theatre.md(d), len, w, dm, o))
+func ring(p: Vector3, rad: float, v: float, d: float, o: Dictionary) -> void: rings.append({p = p, r = .3, m = rad * U, v = v * U, d = d, o = o, seen = {}, who = hero, src = src}); Fx.ring(p, rad * U, o.c, rad / v); Fx.ring(p, rad * U * .8, o.c, rad / v); if realm is Theatre: realm.twin(func(): ring(realm.m(p), rad, v, d, o))
 func beam(p: Vector3, d: Vector3, len: float, dm: float, c: Color, split: int, skip: Foe = null) -> void:
+	if realm is Theatre and not skip: realm.twin(func(): beam(realm.m(p), Theatre.md(d), len, dm, c, split))
 	var L := len * U; var b: Foe = null; for e in foes: if e.live() and e != skip and on_strip(p + (Vector3.UP if side else Vector3.ZERO), d, L, e.r + .2, e.position + Vector3(0, e.y, 0)): var x: float = (e.position - p).dot(d); if x < L and x > 0: L = x; b = e
 	Fx.beam(p + Vector3(0, 1, 0), p + d * L + Vector3(0, 1, 0), .13 if split else .08, c, .11); if not b: for q in ceili(L) + 1: light_lamps(p + d * minf(q, L), .5) # all along the ray
 	if not b: return
 	hit(b, dm, {w = 1, po = .35, kn = 18}); if split: var N := foes.filter(func(e): return e.live() and e != b and e.position.distance_to(b.position) < 3.8); for e in N.slice(0, split): beam(b.position, hero.flat(e.position - b.position), 240, dm * .6, c, 0, b)
 func boom(p: Vector3, rad: float, d: float, c: Color, quiet: int) -> void: # theirs
-	Fx.flash(p + Vector3(0, .5, 0), rad * U * 1.2, c); Fx.darts(p, 12, c, 9, Vector3.UP, 80); if quiet == 0: Fx.sound("slam", p); Fx.quake(p, .4); Fx.scorch(p, rad * U * .7, c, 2.5)
-	each(func(): if hero_gap(p) < rad * U + .15: hero.hurt(d, p))
+	if quiet == 0: Fx.efk("fire", p, rad * U * .9, c.lightened(.35)); Fx.flip("burst", p + Vector3(0, .5, 0), rad * U * 1.3, c.lightened(.2), .6)
+	Fx.flash(p + Vector3(0, .5, 0), rad * U * 1.2, c); Fx.darts(p, 12, c, 9, Vector3.UP, 80); if quiet == 0: Fx.sound("slam", p); Fx.quake(p, .4); Fx.scorch(p, rad * U * .7, c, 2.5); Wreck.push(p, rad * U * 1.6, .9)
+	all_(func(): if hero_gap(p) < rad * U + .15: hero.hurt(d, p))
 # their blows, for everyone who stands in the way
-func cut(p: Vector3, d: Vector3, len: float, w: float, dm: float, from: Vector3) -> void: each(func(): if on_strip(p, d, len, w): hero.hurt(dm, from))
-func thump(p: Vector3, r: float, dm: float) -> void: each(func(): if hero_gap(p) < r: hero.hurt(dm, p))
+func cut(p: Vector3, d: Vector3, len: float, w: float, dm: float, from: Vector3) -> void: all_(func(): if on_strip(p, d, len, w): hero.hurt(dm, from))
+func thump(p: Vector3, r: float, dm: float) -> void: all_(func(): if hero_gap(p) < r: hero.hurt(dm, p))
 func drag(p: Vector3, k: float, far := 99.0) -> void: each(func(): if hero.position.distance_to(p) < far: hero.kick += hero.flat(p - hero.position) * k)
 # something falls out of the dark: 0 burning glass, 1 a boot
 func fall(p: Vector3, rad: float, d: float, c: Color, t: float, boot := 0) -> void:
-	p = realm.under(realm.fit(p, .1, maxi(hall, 0))); var w := Fx.warn(p, Vector3.ZERO, 0, rad * U, Color(c, .7)); var b := MeshInstance3D.new(); b.mesh = Fx.tri; var s := 5.0 if boot else rad * U * 1.5; b.material_override = Fx.glass_m if not boot else Hero.prop_mat(); if boot: var bm := Realm.glue([[Realm.box(1.5, 1.0, 3.0), Realm.at_(0, .5, .4)], [Realm.cyl(.85, .95, 5, 20), Realm.at_(0, 3.2, -.35)], [Realm.box(1.7, .3, 3.3), Realm.at_(0, .1, .4)], [Realm.cyl(.75, .75, 1.5, 16), Realm.at_(0, .55, 1.6)]]); b.mesh = bm; var bk := StandardMaterial3D.new(); bk.albedo_color = Color(.16, .085, .05); bk.roughness = .45; bk.next_pass = Hero.prop_mat().next_pass; b.material_override = bk
-	add_child(b); b.scale = Vector3.ONE * (s if not boot else 1.1); b.position = p + Vector3(1.5 * float(not boot), 11, 0); if not boot: b.rotation = Vector3(.3, randf() * 6, .2)
+	p = realm.under(realm.fit(p, .1, maxi(hall, 0))); var w := Fx.warn(p, Vector3.ZERO, 0, rad * U, Color(c, .7)); var b := MeshInstance3D.new(); b.mesh = Fx.tri; var s := 5.0 if boot else rad * U * 1.5; b.material_override = Fx.glass_m if not boot else Hero.prop_mat(); if boot: b.mesh = Kitchen.mesh_of("step", "foe"); b.material_override = Kitchen.leather()
+	var hot := not boot and c.r > .9 and not Fx.dots; if hot: b.mesh = Realm.rock(3); b.material_override = Decor.glow_mat(Color(1, .3, .06), .9); s *= .3
+	add_child(b); b.scale = Vector3.ONE * (s if not boot else 3.6); if hot: b.add_child(Flame.make("comet", 5.5, c).aim(Vector3(-1.5, -11, 0)))
+	b.position = p + Vector3(1.5 * float(not boot), 11, 0); if not boot: b.rotation = Vector3(.3, randf() * 6, .2)
 	var tw := b.create_tween(); tw.tween_property(b, "position", p, t).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); if boot: tw.tween_interval(.25); tw.tween_property(b, "position:y", p.y + 14, .5).set_ease(Tween.EASE_IN)
 	tw.tween_callback(b.queue_free); later(t, func():
 		w.queue_free(); blast(p, rad, d, {kn = 300, po = 4 if boot else 1.5, burn = int(c.r > .9 and not boot), c = c})
@@ -775,14 +832,18 @@ func well(p: Vector3, t: float, f: Callable) -> void:
 	var w := Fx.warn(p, Vector3.ZERO, 0, 2.6, Color(.6, .5, 1, .8)); for i in 8: later(t * i / 8, func(): Fx.sparks(p + Vector3(randf_range(-2, 2), .5, randf_range(-2, 2)), 3, Color(.7, .6, 1), 2, .2); for e in foes: if e.live() and not e.big and e.position.distance_to(p) < 4.2: e.kick = (p - e.position) * 2.6)
 	later(t, func(): w.queue_free(); f.call())
 func fire(p: Vector3, t: float, c := Color(1, .45, .15)) -> void:
+	if realm is Theatre: realm.twin(func(): fire(realm.m(p), t, c))
+	if realm is Library: realm.ignite(p, 1.0, hero)
 	if fires.size() > 40: fires[0].t = 0 # shortcut: the oldest goes out, fine until somebody wants more than forty
 	p = realm.under(realm.fit(p, .1)); var n := Node3D.new(); n.position = p; add_child(n); var f := Fx.flame(1.5); f.position.y = .15; n.add_child(f); if c.b > .5: Fx.tint(f, c)
+	if Fx.dots: f.visible = false; var q := Fx.px("fire", Vector3.ZERO, .8, false, Color(.75, .6, 1) if c.b > .5 else Color.WHITE, true); q.reparent(n, false); q.position = Vector3(0, 0, .5)
 	fires.append({n = n, p = p, t = t, k = 0.0, who = hero})
 # floor that burns whoever stands on it. you, too
 var lavas: Array = []
 func lava(p: Vector3, t: float, d: float, by_: String) -> void:
 	if lavas.size() > 14: return
-	p = realm.under(realm.fit(p, .1, maxi(hall, 0))); var n := Node3D.new(); n.position = p; add_child(n); var f := Fx.flame(1.7); f.emission_sphere_radius = .7; n.add_child(f); var i := Fx.scorch(p, 1.5, Color(1, .4, .1), t); lavas.append({n = n, p = p, t = t, d = d, by = by_, k = .3, s = i})
+	p = realm.under(realm.fit(p, .1, maxi(hall, 0))); var n := Node3D.new(); n.position = p; add_child(n); for q in 3: var f := Fx.flame(1.5 - .2 * q); f.position = Vector3(.5, 0, 0).rotated(Vector3.UP, q * 2.1); n.add_child(f)
+	var i := Fx.scorch(p, 1.5, Color(1, .4, .1), t); lavas.append({n = n, p = p, t = t, d = d, by = by_, k = .3, s = i})
 func burn(dt: float) -> void:
 	for l in lavas.duplicate():
 		l.t -= dt; l.k -= dt; if l.k <= 0: each(func(): if hero.dash_t <= 0 and hero_gap(l.p) < 1.0: l.k = .8; by = l.by; hero.hurt(l.d, Vector3.INF))
@@ -795,11 +856,12 @@ func burn(dt: float) -> void:
 		if r.r > r.m: rings.erase(r); light_lamps(r.p, r.m)
 	src = NOBODY
 func shoot(s: Dictionary) -> void:
+	if realm is Theatre and not realm.through: var s2 := s.duplicate(); s2.p = realm.m(s.p); s2.v = Theatre.md(s.v); s2.twin = 1; realm.twin(shoot.bind(s2))
 	var n := Node3D.new(); add_child(n); n.position = s.p + Vector3(0, 1.0, 0); var d: Vector3 = s.v.normalized(); n.look_at(n.position + d); s.n = n; s.seen = {}; s.who = hero; s.src = src; var c: Color = s.c
 	match s.k:
 		"wave": var i := Fx.show_mesh(Fx.sector(2.4, .5), Fx.slash_m, Transform3D(), 0, c); i.reparent(n, false); i.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * 1.5), Vector3(0, 0, .9)); i.set_instance_shader_parameter("t", .5)
-		"fire": var f := Fx.flame(1.6); f.local_coords = false; f.amount = 40; n.add_child(f); var l := OmniLight3D.new(); l.light_color = c; l.light_energy = 3; l.omni_range = 4.5; n.add_child(l)
-		"candle": var f := Fx.flame(.9); f.local_coords = false; f.amount = 26; n.add_child(f)
+		"fire": flight(n, d, 1.0 + .45 * s.get("big", 0), c); var l := OmniLight3D.new(); l.light_color = c; l.light_energy = 3; l.omni_range = 4.5; n.add_child(l)
+		"candle": flight(n, d, .55, c)
 		"bubble":
 			var b := Fx.show_mesh(Fx.ball, Fx.orb_m, Transform3D(Basis().scaled(Vector3.ONE * .42), Vector3.ZERO), 0, c); b.reparent(n, false); b.transform = Transform3D(Basis().scaled(Vector3.ONE * .42), Vector3.ZERO); b.create_tween().tween_property(b, "scale", Vector3.ONE * .8, s.life).set_trans(Tween.TRANS_SINE)
 			var l := OmniLight3D.new(); l.light_color = c; l.light_energy = 3; l.omni_range = 4.5; n.add_child(l)
@@ -814,13 +876,16 @@ func shoot(s: Dictionary) -> void:
 			var i := Fx.show_mesh(Fx.quad, Fx.glow_m, Transform3D(), 0, Color(c, 2)); i.reparent(n, false); i.transform = Transform3D(Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, -PI / 4), Vector3(0, 0, .3)).scaled_local(Vector3(.75 if s.k == "arrow" else .4, .13, 1)); i.set_instance_shader_parameter("kind", 1.0)
 			var b := MeshInstance3D.new(); b.mesh = Fx.tri; b.material_override = Fx.glass_m; b.rotation.x = -PI / 2; b.scale = Vector3(.5, 1.0 if s.k == "arrow" else .5, .5); n.add_child(b)
 	shots.append(s)
+func flight(n: Node3D, d: Vector3, k: float, c: Color) -> void: # a burning ball with its tail, and embers that stay behind
+	n.add_child(Flame.make("comet", 1.35 * k, c).aim(d)); var e := Fx.spray(1.1 * k); e.local_coords = false; e.amount = 12; e.lifetime = .5; e.spread = 80; e.scale_amount_min = .05; e.scale_amount_max = .12; n.add_child(e)
 func fly(dt: float) -> void:
 	for s in shots.duplicate():
-		as_(s.who); src = s.src; if s.has("home"): var e := nearest(s.p, 9); if e: var sp: float = s.v.length(); s.v = (s.v + (e.position + Vector3(0, e.y, 0) - s.p).normalized() * dt * 60).normalized() * minf(12, sp + dt * 8); s.n.look_at(s.n.position + s.v)
+		as_(s.who); src = s.src; if realm is Theatre: realm.ghost = s.has("twin"); realm.through = true
+		if s.has("home"): var e := nearest(s.p, 9); if e: var sp: float = s.v.length(); s.v = (s.v + (e.position + Vector3(0, e.y, 0) - s.p).normalized() * dt * 60).normalized() * minf(12, sp + dt * 8); s.n.look_at(s.n.position + s.v)
 		if s.has("turn"): # back to whoever threw it
 			s.turn -= dt; if s.turn < 0:
 				if not s.has("home2"): s.home2 = 1; s.seen.clear()
-				var to: Vector3 = hero.position + Vector3(0, .1, 0) - s.p; if to.length() < .7: s.life = 0
+				var to: Vector3 = (hero.position if not s.has("twin") else realm.m(hero.position)) + Vector3(0, .1, 0) - s.p; if to.length() < .7: s.life = 0
 				else: s.v = to.normalized() * maxf(13, s.v.length())
 				if s.k == "arrow" and to.length() > .3: s.n.look_at(s.n.position + to)
 		if s.has("every"): s.tick = s.get("tick", 0.0) + dt; if s.tick > s.every: s.tick = 0; s.seen.clear(); Fx.sparks(s.p + Vector3(0, .2, 0), 4, s.c, 4, .1)
@@ -848,18 +913,24 @@ func clear_shots() -> void:
 func hero_gap(p: Vector3) -> float: return hero.position.distance_to(p) if not side else Vector2(hero.position.x - p.x, maxf(0, maxf(hero.position.y - p.y, p.y - hero.position.y - 1.8))).length()
 # what they throw: slow balls of light you can walk between, or dash through
 func bolt(p: Vector3, v: Vector3, d: float, c := Color(.4, 1, .9), size := .28, t := 5.0, name_ := "") -> void:
-	var n := Fx.show_mesh(Fx.ball, Fx.orb_m, Transform3D(Basis().scaled(Vector3.ONE * size), p), 0, c); var h := Fx.show_mesh(Fx.quad, Fx.spark_m, Transform3D(), 0, c.darkened(.25)); h.reparent(n, false); h.transform = Transform3D(Basis().scaled(Vector3.ONE * 2.6), Vector3.ZERO); bolts.append({n = n, v = v, d = d, r = size, t = t, by = name_, g = 0.0})
+	if hero.w.c.b < .5 and c.r > .9 and c.b < .5: c = Color(.62, .34, 1) # what comes at you never has the colour of your own fire
+	var n := Fx.show_mesh(Fx.ball, Fx.orb_m, Transform3D(Basis().scaled(Vector3.ONE * size), p), 0, c)
+	if not Fx.dots: n.add_child(Flame.make("comet", 3.4, c).aim(v))
+	bolts.append({n = n, v = v, d = d, r = size, t = t, by = name_, g = 0.0})
+	if realm is Clock: bolts.back().go = .5; bolts.back().t = 30.0; realm.dress(bolts.back(), c); if bolts.size() > 70: bolts[0].n.queue_free(); bolts.pop_front()
 # a sound that rolls outward: dash through it
 func shout(p: Vector3, v: float, m: float, d: float, c := Color(1, .35, .3)) -> void:
 	var n := Fx.show_mesh(Fx.quad, Fx.warn_m, Transform3D(Fx.lying(), p + Vector3(0, .08, 0)), 0, c); n.set_instance_shader_parameter("kind", 3.0); sounds.append({n = n, p = p, r = .3, v = v, m = m, d = d, hit = {}})
 func theirs(dt: float) -> void:
-	streak_t -= dt; if freeze_t > 0: return
-	each(meet_bolts); for b in bolts.duplicate():
-		b.t -= dt; b.v.y -= b.g * dt; b.n.position += b.v * dt; var p: Vector3 = b.n.position
+	streak_t -= dt; touch_t -= dt; if freeze_t > 0: return
+	all_(meet_bolts); var flow: float = realm.flow() if realm is Clock else 1.0; for b in bolts.duplicate():
+		var k: float = 1.0 if b.get("mine", false) else flow; if realm is Clock and b.go > 0: b.go -= dt; k = lerpf(k, maxf(k, 1.0), minf(1, b.go * 3)) # it leaves the hand fast, then the thick air has it
+		b.t -= dt; b.v.y -= b.g * dt; b.n.position += b.v * dt * k; var p: Vector3 = b.n.position
+		if b.get("mine", false) and realm.ran(b): b.n.queue_free(); bolts.erase(b); continue
 		if b.t <= 0 or realm.blocks(p - Vector3(0, 1, 0), hall): Fx.sparks(p, 6, Color(.5, 1, .9), 3, .14); b.n.queue_free(); bolts.erase(b)
 	for s in sounds.duplicate():
 		s.r += s.v * dt; s.n.scale = Vector3.ONE * s.r
-		each(func(): if not s.hit.has(hero) and absf(hero_gap(s.p) - s.r) < .25 + s.v * dt: s.hit[hero] = 1; hero.hurt(s.d, s.p))
+		all_(func(): var who: Variant = [hero, realm.seen] if realm is Theatre else hero; if not s.hit.has(who) and absf(hero_gap(s.p) - s.r) < .25 + s.v * dt: s.hit[who] = 1; hero.hurt(s.d, s.p))
 		if s.r > s.m: s.n.queue_free(); sounds.erase(s)
 func meet_wall(w: Dictionary) -> void:
 	var v: Vector3 = hero.position - w.c; if w.hit.has(hero) or absf(v.dot(w.d) - w.x) >= .3 or absf(v.dot(w.o) - w.gap) <= 1.35: return
@@ -867,6 +938,7 @@ func meet_wall(w: Dictionary) -> void:
 	hero.hurt(18, hero.position - w.d)
 func meet_bolts() -> void:
 	for b in bolts.duplicate():
+		if b.get("mine", false): continue
 		var p: Vector3 = b.n.position; if (hero_gap(p) if side else Vector2(p.x - hero.position.x, p.z - hero.position.z).length()) >= b.r + .3: continue
 		var gone: bool = hero.dash_t <= 0; if gone and b.by: by = b.by
 		hero.hurt(b.d, p - b.v); if gone and bolts.has(b): Fx.sparks(p, 6, Color(.5, 1, .9), 3, .14); b.n.queue_free(); bolts.erase(b)
@@ -893,7 +965,7 @@ func push_walls(dt: float) -> void:
 		if w.x > w.m: w.n.queue_free(); walls.erase(w)
 func ghost(H: Hero) -> void: # what a dash leaves behind
 	var n: Node3D = H.skel.duplicate(); add_child(n); n.global_transform = H.skel.global_transform; var k := spirit(H.cls)
-	for m in Hero.all_meshes(n): m.material_override = k; m.lod_bias = .2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for m in Hero.all_meshes(n): m.mesh = Lite.of(m.mesh, 5000); m.material_override = k; m.lod_bias = .2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var t := n.create_tween(); t.tween_method(func(v): for m in Hero.all_meshes(n): m.set_instance_shader_parameter("gone", v), .45, 1.0, .3); t.tween_callback(n.queue_free)
 func spirit(c: String) -> ShaderMaterial: var k := ShaderMaterial.new(); k.shader = load("res://sh/ghost.gdshader"); k.set_shader_parameter("tex", load("res://hero/m-%s.webp" % c)); return k
 # three pale echoes of the hero step out of the water and strike the nearest foe
@@ -912,7 +984,7 @@ func echo(d: float) -> void:
 func fade(v: float, n: Node3D) -> void: for m in Hero.all_meshes(n): m.set_instance_shader_parameter("gone", v)
 func double() -> Node3D:
 	var n: Node3D = load("res://hero/%s.glb" % hero.cls).instantiate(); add_child(n); n.scale = Vector3.ONE * 2; var S := Moves.skel_of(n); Hero.hold(S, "weapon", hero.weapon); Grip.give(S, hero.weapon, hero.cls); var ap := Hero.own_player(n); for l in ap.get_animation_library_list(): ap.remove_animation_library(l)
-	ap.add_animation_library("", Moves.library(hero.cls, hero.weapon, S, ap.get_node(ap.root_node))); var k := spirit(hero.cls); for m in Hero.all_meshes(n): m.material_override = k; m.lod_bias = .2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ap.add_animation_library("", Moves.library(hero.cls, hero.weapon, S, ap.get_node(ap.root_node), side)); var k := spirit(hero.cls); for m in Hero.all_meshes(n): m.mesh = Lite.of(m.mesh, 5000); m.material_override = k; m.lod_bias = .2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 func strike_echo(e: Variant, p: Vector3, d: float, i: int) -> void:
 	if not is_instance_valid(e) or not e.live(): return
@@ -922,5 +994,7 @@ func strike_echo(e: Variant, p: Vector3, d: float, i: int) -> void:
 # ---------- light ----------
 func lit(p: Vector3) -> bool: return heroes.any(func(h): return p.distance_to(h.position) < h.light_r() * .82 and h.hidden_t <= 0) or realm.halls[maxi(hall, 0)].lamps.any(func(l): return l.on and l.p.distance_to(p) < 3.2)
 func light_lamps(p: Vector3, rad: float) -> void:
+	if realm is Clock and bolts: realm.turn(p, rad)
+	if realm is Kitchen or realm is Library or realm is Arena: realm.strike(p, rad)
 	if realm.kegs: Keg.struck(self, p, rad)
 	for l in realm.halls[maxi(hall, 0)].lamps: if not l.on and l.lock <= 0 and l.p.distance_to(p) < rad + .5: realm.set_lamp(l, true); if hero.cls == "lamplighter" and state == "play": hero.heal(4)

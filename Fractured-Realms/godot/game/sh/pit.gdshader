@@ -13,5 +13,5 @@ void fragment() {
 	ALBEDO = rock * (.5 + n) * (.35 + .65 * seam) * (1. - d); ROUGHNESS = .8;
 	EMISSION = glow * (pow(d, 2.2) * (.5 + flow) + (1. - seam) * d * .3);
 	if (lp.y < -2.95) { EMISSION = glow * (.7 + 1.2 * smoothstep(.35, .75, texture(wav, lp.xz * .16 + vec2(TIME * .02, TIME * .013)).x)); }
-	if (!FRONT_FACING) NORMAL = -NORMAL;
+
 }

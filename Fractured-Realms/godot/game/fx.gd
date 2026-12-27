@@ -4,7 +4,7 @@ var root: Node3D; var side := false; var ball: SphereMesh; var orb_m: Material; 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for f in ["bell", "bow", "crit", "dash", "die", "fell", "finish", "fire", "growl", "heavy", "hit", "hurt", "laser", "mend", "needle", "parry", "pickup", "power", "roar", "shatter", "shot", "slam", "step", "swing", "tick", "ui"]:
+	for f in ["bell", "boom", "whoof", "bow", "crit", "dash", "die", "fell", "finish", "fire", "growl", "heavy", "hit", "hurt", "laser", "mend", "needle", "parry", "pickup", "power", "roar", "shatter", "shot", "slam", "step", "swing", "tick", "ui"]:
 		snd[f] = ["", 0, 1, 2, 3].map(func(i): return "res://snd/%s%s.wav" % [f, i]).filter(func(p): return ResourceLoader.exists(p)).map(func(p): return load(p))
 	AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 	snd.flick = snd.pickup
@@ -57,12 +57,23 @@ func sparks(p: Vector3, n: int, col: Color, v := 5.0, size := .12, d := Vector3.
 # splinters of light that fly off a blow, along the way it went
 func darts(p: Vector3, n: int, col: Color, v: float, d: Vector3, wide := 38.0, size := 1.0) -> void:
 	var c := parts(p, n, .32, dart, dart_m); c.direction = d; c.spread = wide; c.initial_velocity_min = v * .35; c.initial_velocity_max = v; c.gravity = Vector3(0, -6, 0); c.damping_min = v * 1.2; c.damping_max = v * 2.2; c.particle_flag_align_y = true; c.scale_amount_min = .5 * size; c.scale_amount_max = 1.5 * size; c.color = Color(col.r * 2.4, col.g * 2.4, col.b * 2.4); var k := Curve.new(); k.add_point(Vector2(0, 1)); k.add_point(Vector2(.5, .8)); k.add_point(Vector2(1, 0)); c.scale_amount_curve = k
-func flame(k: float) -> CPUParticles3D:
+func flame(k: float) -> Flame: var f := Flame.make("flame", k * .62); return f
+# simulated fire that plays once, in any colour; d: which way it goes
+func flip(kind: String, p: Vector3, size: float, col: Color, t := .6, d := Vector3.ZERO, smoke := 1.0) -> void:
+	if dots: return
+	var f := Flame.make(kind, size * (.8 if kind == "burst" else 1.0), col).aim(d); f.position = p; f.set_instance_shader_parameter("smoke", smoke); f.set_instance_shader_parameter("t", 0.0); if d == Vector3.ZERO: f.set_instance_shader_parameter("turn", randf() * TAU)
+	root.add_child(f); var w := f.create_tween(); w.tween_method(func(v): f.set_instance_shader_parameter("t", v), 0.0, 1.0, t); w.tween_callback(f.queue_free)
+# a wall of fire that rolls outward over the floor
+func roll(p: Vector3, r: float, col: Color, t: float) -> void:
+	if dots: return
+	var o := randf() * TAU; for j in 3: var far := r * (.3 + .33 * j); for i in 5 + j * (2 if quality else 1): var a := o + (i + j * .5) * TAU / (5 + j * (2 if quality else 1)); var d := Vector3(cos(a), 0, sin(a)); root.later(t * (.1 + .33 * j), flip.bind("jet" if i % 2 else "burst", p + d * far + Vector3(0, .5, 0), r * (.36 + .06 * j), col, .62, d + Vector3(0, 1.5, 0), .5))
+	light(p + Vector3(0, 1.8, 0), col, 13, r * 2.2, .5, t); sparks(p + Vector3(0, .4, 0), 16, Color(1, .6, .25), 7, .1, Vector3.UP, -7)
+func spray(k: float) -> CPUParticles3D:
 	var c := CPUParticles3D.new(); c.amount = 22; c.lifetime = .75; c.mesh = quad; c.material_override = spark_m; c.direction = Vector3.UP; c.spread = 12; c.initial_velocity_min = .7 * k; c.initial_velocity_max = 1.5 * k; c.gravity = Vector3(0, 1.4, 0); c.scale_amount_min = .13 * k; c.scale_amount_max = .3 * k; c.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; c.emission_sphere_radius = .11 * k; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var g := Gradient.new(); g.set_color(0, Color(1, .66, .26, .75)); g.set_color(1, Color(.7, .08, .02, 0)); g.add_point(.45, Color(1, .32, .07, .5)); c.color_ramp = g; var u := Curve.new(); u.add_point(Vector2(0, .8)); u.add_point(Vector2(1, .15)); c.scale_amount_curve = u; return c
 
-func light(p: Vector3, col: Color, e := 4.0, r := 6.0, t := .25) -> void:
-	var l := OmniLight3D.new(); l.position = p; l.light_color = col; l.light_energy = e; l.omni_range = r; root.add_child(l); var w := l.create_tween(); w.tween_property(l, "light_energy", 0.0, t); w.tween_callback(l.queue_free)
+func light(p: Vector3, col: Color, e := 4.0, r := 6.0, t := .25, hold := 0.0) -> void: # hold: how long it burns before it dies down
+	var l := OmniLight3D.new(); l.position = p; l.light_color = col; l.light_energy = e; l.omni_range = r; root.add_child(l); var w := l.create_tween(); w.tween_property(l, "light_energy", 0.0, t).set_delay(hold); w.tween_callback(l.queue_free)
 
 # a mesh lying in the world that lives t seconds while its shader value `t` runs from 0 to 1
 func show_mesh(mesh: Mesh, m: Material, at: Transform3D, t: float, col: Color, key := "t") -> MeshInstance3D:
@@ -76,6 +87,8 @@ func sector(wide: float, k: float) -> ArrayMesh:
 	for i in n: for q in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]: var u: float = q[0] / float(n); var a := (u - .5) * wide; var r := lerpf(k, 1.0, q[1]); s.set_uv(Vector2(u, q[1])); s.add_vertex(Vector3(sin(a) * r, (1 - q[1]) * .12, cos(a) * r))
 	arcs[id] = s.commit(); return arcs[id]
 func slash(p: Vector3, d: Vector3, r: float, wide: float, col: Color, flip := false, tilt := .25, t := .3) -> void:
+	if root and root.get("realm") is Theatre and root.realm.mine(p): root.realm.twin(func(): slash(root.realm.m(p), Theatre.md(d), r, wide, col, not flip, tilt, t))
+	if dots: px("spin" if wide > 5 else "slash", p + Vector3(0, .1, 0), r * (.5 if wide > 5 else .62), d.x < 0, col.lerp(Color.WHITE, .55)); return
 	if side: # upright, with the arc over and under the arm
 		var b2 := Basis(Vector3.UP * (-1.0 if flip else 1.0), Vector3.BACK * signf(d.x), Vector3(signf(d.x), 0, 0)); show_mesh(sector(minf(wide, 6.0), .42), slash_m, Transform3D(b2.scaled_local(Vector3.ONE * r), p + Vector3(0, 1.0, .2)), t, col); return
 	var b := Basis(Vector3.UP, atan2(d.x, d.z)) * Basis(Vector3.BACK, tilt * (-1.0 if flip else 1.0)); if flip: b = b * Basis.from_scale(Vector3(-1, 1, 1))
@@ -99,7 +112,9 @@ func text(p: Vector3, s: String, col := Color.WHITE, size := 40) -> void:
 	if not numbers and s.is_valid_int(): return
 	var l := Label3D.new(); l.text = s; l.font = font; l.font_size = size * 2; l.outline_size = size / 2; l.pixel_size = .0052; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = col; l.outline_modulate = Color(.02, .015, .04); l.position = p + Vector3(randf_range(-.3, .3), 0, 0); l.render_priority = 5; root.add_child(l)
 	var t := l.create_tween().set_parallel(); t.tween_property(l, "position:y", p.y + 1.1, .75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); t.tween_property(l, "scale", Vector3.ONE, .14).from(Vector3.ONE * 1.7); t.tween_property(l, "modulate:a", 0.0, .3).set_delay(.45); t.tween_property(l, "outline_modulate:a", 0.0, .3).set_delay(.45); t.chain().tween_callback(l.queue_free)
-func tint(c: CPUParticles3D, col: Color) -> void: var g := Gradient.new(); g.set_color(0, Color(col.lightened(.4), .75)); g.set_color(1, Color(col.darkened(.5), 0)); g.add_point(.45, Color(col, .55)); c.color_ramp = g
+func tint(c: Node3D, col: Color) -> void:
+	if c is Flame: c.tint(col); return
+	var g := Gradient.new(); g.set_color(0, Color(col.lightened(.4), .75)); g.set_color(1, Color(col.darkened(.5), 0)); g.add_point(.45, Color(col, .55)); c.color_ramp = g
 # light that stands up out of the floor
 var shaft: ArrayMesh
 func pillar(p: Vector3, r: float, col: Color, h := 5.0, t := .7) -> void:
@@ -110,17 +125,18 @@ func pillar(p: Vector3, r: float, col: Color, h := 5.0, t := .7) -> void:
 		shaft = s.commit()
 	show_mesh(shaft, pillar_m, Transform3D(Basis().scaled(Vector3(r, h, r)), p), t, col)
 # sparks that climb round somebody
-func rise(p: Vector3, col: Color) -> void: pillar(p, 1.0, col, 3.4, .8); sparks(p + Vector3(0, .3, 0), 30, col, 3.0, .13, Vector3.UP, 3.0)
+func rise(p: Vector3, col: Color) -> void:
+	efk("holy", p, 1.8, col.lightened(.3)); pillar(p, 1.0, col, 3.4, .8); sparks(p + Vector3(0, .3, 0), 30, col, 3.0, .13, Vector3.UP, 3.0)
 # what a blow leaves on the floor: cracks that glow, then cool
 var marks_n: Array = []
 func scorch(p: Vector3, r: float, col: Color, t := 5.0) -> MeshInstance3D:
-	if side or quality == 0: return null
-	marks_n = marks_n.filter(func(m): return is_instance_valid(m)); if marks_n.size() > 24: marks_n[0].queue_free()
+	if side: return null
+	marks_n = marks_n.filter(func(m): return is_instance_valid(m)); if marks_n.size() > [10, 16, 24][quality]: marks_n[0].queue_free()
 	var i := show_mesh(quad, scorch_m, Transform3D(Basis(Vector3.UP, randf() * TAU) * lying().scaled_local(Vector3(r, r, 1)), p + Vector3(0, .04, 0)), t, col); marks_n.append(i); return i
 
 # ---- the air of a pane: rain, ash, embers, dust. It follows the hero.
 var wx: Node3D
-const AIR := {drowned = [70, 7.0, Color(.45, 1, .92), .05, .3, "up"], hub = [50, 7.0, Color(1, .75, .4), .04, .25, "up"], quiet = [150, 8.0, Color(.75, .78, .82), .055, .9, "ash"], window = [90, 7.0, Color(.75, .7, 1), .06, .5, "glass"], space = [130, 8.0, Color(.6, .75, 1), .055, .35, "up"], city = [230, .75, Color(.62, .74, .95, .34), 0.0, 17.0, "rain"], forge = [120, 4.5, Color(1, .42, .12), .065, 1.7, "up"], page = [60, 8.0, Color(.1, .07, .09), .16, 1.1, "ash"], fall = [90, 5.0, Color(1, .75, .4), .06, 1.0, "up"]}
+const AIR := {theatre = [90, 8.0, Color(1, .84, .70), .030, .16, "up"], arena = [60, 8.0, Color(.10, .09, .11), .028, .5, "ash"], library = [90, 8.0, Color(1, .70, .40), .032, .22, "up"], kitchen = [110, 8.0, Color(1, .74, .4), .035, .25, "up"], clock = [90, 8.0, Color(1, .82, .5), .035, .18, "up"], drowned = [70, 7.0, Color(.45, 1, .92), .05, .3, "up"], hub = [50, 7.0, Color(1, .75, .4), .04, .25, "up"], quiet = [150, 8.0, Color(.75, .78, .82), .055, .9, "ash"], window = [90, 7.0, Color(.75, .7, 1), .06, .5, "glass"], space = [130, 8.0, Color(.6, .75, 1), .055, .35, "up"], city = [230, .75, Color(.62, .74, .95, .34), 0.0, 17.0, "rain"], forge = [120, 4.5, Color(1, .42, .12), .065, 1.7, "up"], page = [60, 8.0, Color(.1, .07, .09), .16, 1.1, "ash"], fall = [90, 5.0, Color(1, .75, .4), .06, 1.0, "up"]}
 func air(r: Node3D, id: String) -> void:
 	var a: Array = AIR.get(id, AIR.drowned); wx = Node3D.new(); r.add_child(wx); var c := CPUParticles3D.new(); wx.add_child(c); var wide := Vector3(15, 4, 11) if not side else Vector3(19, 7, 5); var kind: String = a[5]
 	c.amount = int(a[0] * [.35, .7, 1.0][quality]); c.lifetime = a[1]; c.preprocess = minf(a[1], 4); c.local_coords = false; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; c.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; c.emission_box_extents = wide; c.position.y = 3.5; c.gravity = Vector3.ZERO; c.scale_amount_min = a[3] * .5; c.scale_amount_max = a[3] * 1.5; c.mesh = quad; c.material_override = spark_m; c.color = a[2]; c.custom_aabb = AABB(-wide * 1.5, wide * 3); c.initial_velocity_min = a[4] * .4; c.initial_velocity_max = a[4] * 1.2; c.direction = Vector3(.25, 1, 0); c.spread = 40
@@ -136,12 +152,40 @@ func flake() -> Mesh:
 	if not flake_m: flake_m = StandardMaterial3D.new(); flake_m.vertex_color_use_as_albedo = true; flake_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; flake_m.cull_mode = BaseMaterial3D.CULL_DISABLED; flake_m.roughness = 1.0
 	return tri
 
+# ---- spells made in Effekseer. name -> file, how wide it is by itself (m), how long we let it run (s)
+const EFK := {holy = ["effect-materials/ef_holy01", 2.2, 1.6], cold = ["effect-materials/ef_ice01", 1.1, 1.6], ice = ["effect-materials/ef_ice03", 2.6, 3.2], volt = ["effect-materials/ef_lightning01", 1.6, 1.2], bolt = ["effect-materials/ef_lightning02", 1.2, 1.2], storm = ["effect-materials/ef_lightning03", 4.5, 4.5], eclipse = ["effect-materials/ef_parts_hit01", 2.9, .7], rays = ["effect-materials/ef_parts_hit02", 4.0, .7], whirl = ["effect-materials/ef_wind02", 1.7, 1.8], venom = ["effect-materials/ef_wind03", 2.6, 2.6], light = ["sample-material2/Light", 2.4, 4.0], burst = ["sample-material2/ToonHit", 2.4, 1.2]}
+var efks := {}; var live: Array = []; var can_efk := DisplayServer.get_name() != "headless" and ClassDB.class_exists("EffekseerEmitter3D") and "touch" not in OS.get_cmdline_user_args()
+func efk(n: String, p: Vector3, r: float, c := Color.WHITE, sp := 1.0) -> Node3D: # r: how wide you want it
+	if dots: return px(DOT.get(n, "parry"), p, maxf(.5, r * .42), false, c.lerp(Color.WHITE, .4))
+	Magic.spell(n, p, r, c, sp) # ours, on every machine; Effekseer adds its own where it runs
+	if n in ["ice", "cold", "eclipse", "whirl", "venom"]: return null # its clouds hid the fight
+	if side or not can_efk or quality == 0 or not EFK.has(n): return null
+	live = live.filter(func(q): return is_instance_valid(q)); if live.size() > 12: live.pop_front().queue_free()
+	var D: Array = EFK[n]; if not efks.has(n): efks[n] = load("res://fx/%s.efkefc" % D[0])
+	var e: Node3D = ClassDB.instantiate("EffekseerEmitter3D"); e.effect = efks[n]; e.autoplay = false; e.color = c; e.speed = sp; root.add_child(e); e.position = p; e.scale = Vector3.ONE * r / D[1]; e.play(); live.append(e); after(e, D[2] / sp); return e
+func warm(p: Vector3) -> void: # every spell once, tiny, behind the curtain: the first real one must not make the picture stop
+	if not dots: for n in EFK: efk(n, p, .02)
+	live.clear()
+
+# ---- drawn dot by dot (pixelfx by Hugo Duprez, MIT): what the pixel page uses in place of our own light. columns, rows, pictures, pictures a second, middle from the feet
+const PX := {slash = [12, 1, 12, 30, 22.0, 38.5], spin = [11, 2, 16, 30, 12.5, 31.5], crit = [11, 2, 18, 30, 10.0, 36.5], spark = [13, 1, 13, 30, 25.5, 20.5], boom = [9, 5, 38, 15, 4.0, 66.0], pillar = [12, 4, 41, 15, 0.5, 94.5], fire = [17, 2, 30, 10, 0.0, 35.0], heal = [24, 1, 24, 15, 0.0, 30.5], parry = [12, 2, 20, 30, -1.0, 35.0], slam = [8, 5, 33, 15, 0.0, 42.0], bolt = [8, 3, 22, 15, 0.5, 96.0], frost = [8, 5, 35, 15, 2.0, 28.5], gone = [17, 2, 34, 30, 3.0, 30.5], land = [15, 3, 32, 30, -1.0, 7.0]}
+const DOT := {fire = "boom", pyre = "pillar", volt = "bolt", bolt = "bolt", cold = "frost", ice = "frost", holy = "heal", light = "heal", burst = "slam"}
+var dots := false; var pxs := {}
+func px(n: String, p: Vector3, k := 1.0, flip := false, c := Color.WHITE, loop := false) -> Sprite3D:
+	var D: Array = PX[n]; if not pxs.has(n): pxs[n] = load("res://px/%s.png" % n)
+	var s := Sprite3D.new(); s.texture = pxs[n]; s.hframes = D[0]; s.vframes = D[1]; s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; s.pixel_size = .042 * k; s.offset = Vector2(-D[4] if flip else D[4], D[5]); s.flip_h = flip; s.modulate = c; s.render_priority = 6; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; root.add_child(s); s.position = p + Vector3(0, 0, .6)
+	var w := s.create_tween(); if loop: w.set_loops()
+	w.tween_property(s, "frame", D[2] - 1, D[2] / float(D[3])).from(0); if not loop: w.tween_callback(s.queue_free)
+	return s
+
 # ---- heavy blows
 var quakes: Array = [] # rings that bend the picture: where, how strong, how old. The lens draws them.
 func quake(p: Vector3, k: float) -> void:
 	if quality == 0 or shaky == 0: return
 	quakes.append({p = p, k = k, t = 0.0}); if quakes.size() > 4: quakes.pop_front()
-func glint(p: Vector3, r: float, col: Color, t := .3) -> void: var i := show_mesh(quad, glint_m, Transform3D(Basis().scaled(Vector3.ONE * r), p), t, col); i.set_instance_shader_parameter("turn", randf_range(-.5, .5))
+func glint(p: Vector3, r: float, col: Color, t := .3) -> void:
+	if dots: px("crit" if r > 2 else "spark", p - Vector3(0, .9, 0), .8 if r > 2 else .9, root.hero.face.x < 0, col.lerp(Color.WHITE, .5)); return
+	var i := show_mesh(quad, glint_m, Transform3D(Basis().scaled(Vector3.ONE * r), p), t, col); i.set_instance_shader_parameter("turn", randf_range(-.5, .5))
 # what you won flies to you
 func fly(p: Vector3, n: int, col: Color) -> void:
 	for j in mini(n, 8):

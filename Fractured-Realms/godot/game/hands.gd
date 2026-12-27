@@ -1,7 +1,7 @@
 class_name Hands
 # made by fists.py: the middle of the fist seen from the wrist, the line of a shaft in it (to the side of the thumb), the line of the hand
 const H := {
-	bellringer = {l = [Vector3(-0.0045, -0.0438, 0.0490), Vector3(-0.6835, 0.1242, 0.7193), Vector3(0.4098, -0.7501, 0.5190)], r = [Vector3(0.0144, -0.0443, 0.0491), Vector3(0.5573, 0.2409, 0.7946), Vector3(-0.4132, -0.7496, 0.5171)]},
+	bellringer = {l = [Vector3(-0.0055, -0.0646, 0.0247), Vector3(-0.1797, -0.1074, 0.9778), Vector3(0.4929, -0.8701, -0.0050)], r = [Vector3(0.0168, -0.0681, 0.0143), Vector3(0.6457, -0.2394, 0.7251), Vector3(-0.3872, -0.9211, 0.0407)]},
 	cutter = {l = [Vector3(-0.0008, -0.0650, 0.0117), Vector3(-0.0099, 0.0209, 0.9997), Vector3(0.4299, -0.9026, 0.0231)], r = [Vector3(0.0058, -0.0608, 0.0506), Vector3(0.0349, 0.0696, 0.9970), Vector3(-0.4476, -0.8909, 0.0778)]},
 	glassblower = {l = [Vector3(0.0052, -0.0418, 0.0681), Vector3(-0.2066, 0.2152, 0.9545), Vector3(0.7631, -0.5751, 0.2949)], r = [Vector3(-0.0038, -0.0404, 0.0668), Vector3(-0.1246, 0.5247, 0.8421), Vector3(-0.7243, -0.6282, 0.2842)]},
 	inkwright = {l = [Vector3(0.0073, -0.0670, 0.0298), Vector3(-0.1448, -0.0853, 0.9858), Vector3(0.5821, -0.8130, 0.0152)], r = [Vector3(-0.0005, -0.0705, 0.0468), Vector3(0.6629, -0.2961, 0.6877), Vector3(-0.6972, -0.5788, 0.4229)]},

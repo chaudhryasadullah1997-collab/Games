@@ -16,7 +16,7 @@ func go() -> void:
 	if shots: for k in ["realms", "smith", "wardrobe", "oath", "pattern", "controls", "settings", "controller", "bag"]: if A.has(k): if k in ["controls", "settings", "controller"]: G.state = "pause"; G.hud.call(k, G.hud.pause); return
 	if shots: for k in ["realms", "smith", "wardrobe", "oath", "bag"]: if A.has(k): if k == "realms": G.state = "realms"; G.hud.realms(false); return
 	if shots: for k in ["smith", "wardrobe", "oath", "pattern", "bag"]: if A.has(k): G.hud.call(k); return
-	if shots: G.set_quality(int(opt("q", "2"))); G.hud.fade.visible = false
+	if shots: G.auto = false; G.scale_ = float(opt("sc", "1")); G.set_quality(int(opt("q", "2"))); G.hud.fade.visible = false
 	if shots and A[2] == "title": G.title(); if A.has("intro"): G.intro()
 	if shots and A[2] == "title": return
 	G.cls = A[2] if shots else A[1]; G.weapon = opt("arm", ""); G.mode = opt("mode", "Normal"); G.vows = Array(opt("vows", "").split(",", false)); if opt("web", ""): Save.put("pts", 20); Save.put("pattern", Array(opt("web", "").split(",")))
@@ -31,6 +31,8 @@ func go() -> void:
 	if G.state in ["hub", "shop"]: return
 	G.start(); if A.has("card"): G.begin(lv()); G.hud.card(lv()); G.state = "x"; return
 	for k in opt("facets", "").split(",", false): G.facets[k.split(":")[0]] = k.split(":")[1]
+	if opt("spell", ""): G.spell = opt("spell", "")
+	if opt("full", ""): G.hero.ult = 100
 	if opt("make", ""): G.made[G.weapon] = Loot.make(G.weapon, int(opt("make", "0")))
 	for b in opt("boons", "").split(",", false): G.apply(b)
 	G.begin(lv())
@@ -38,6 +40,7 @@ func go() -> void:
 	if opt("hall", ""): for f in G.warm: f.visible = false
 	if opt("hall", ""): var h := int(opt("hall", "0")); G.hero.position = G.realm.under(G.realm.halls[h].c + Vector3(0, 1, 0)) if G.side else G.realm.halls[h].c + Vector3(0, 0, float(opt("dz", "4"))); G.look = G.hero.position; G.eye = G.want.duplicate(); if opt("task", ""): G.way = {k = opt("task", ""), tw = opt("tw", ""), pay = opt("pay", "light")}
 	if opt("hall", ""): G.enter(int(opt("hall", "0")))
+	if opt("pos", ""): var q := opt("pos", "").split(","); G.hero.position = G.realm.halls[int(opt("hall", "0"))].c + Vector3(float(q[0]), .2, float(q[1]))
 	if opt("px", ""): G.map_t = .3; G.build(); G.state = "play"; G.hud.play(); var x := float(opt("px", "0")); G.hero.position = Vector3(x, G.realm.top_of(int(x)), 0); G.look = G.hero.position; G.hall = G.realm.halls.filter(func(q): return q.x1 < x).size() - 1; best_x = x; G.lead().safe = G.hero.position # somewhere in a realm seen from the side
 	if A.has("riddle"):
 		G.timers = []; G.fight = false; for f in G.foes: f.queue_free()
@@ -55,6 +58,8 @@ func go() -> void:
 	if A.has("ways"): var g: Array = G.realm.spots.filter(func(s): return s.has("way")); G.hero.position = g[0].p + Vector3(.6, 0, 1.3 * float(not G.side)); G.hero.position.z *= float(not G.side); G.look = G.hero.position
 	if opt("px", ""): G.hero.position = Vector3(float(opt("px", "0")), float(opt("py", "5")), 0); G.look = G.hero.position
 func _process(dt: float) -> void:
+	if A.has("rout") and G.fight and t > float(opt("dt", "4")): A.erase("rout"); print("rout ", G.foes.size()); for f in G.foes.duplicate(): if f.live() and not f.big: f.position = G.realm.fit(G.hero.position + (f.position - G.hero.position).limit_length(4), .5, G.hall); G.hit(f, 9999, {w = 1})
+	if A.has("pieces") and fmod(t, 1) < dt: print("pieces ", int(t), " ", Wreck.loose.filter(func(b): return is_instance_valid(b)).map(func(b): return [snappedf(b.global_position.y, .01), b.sleeping]).slice(0, 14))
 	if A.has("straw") and G.state == "hub" and G.foes and fmod(t, .5) < dt: G.hit(G.foes[0], 40, {w = 1, po = 2})
 	if A.has("half"): get_viewport().scaling_3d_scale = .55
 	t += dt; if opt("turn", ""): G.turned = float(opt("turn", "0")); G.tilt = float(opt("tilt", "0"))
@@ -92,11 +97,14 @@ func _process(dt: float) -> void:
 	if A.has('shares') and t > float(opt('at', '8')): A.erase('shares'); shares()
 	if A.has('heavy') and t > 8 and G.foes.size() > 3: A.erase('heavy'); heavy()
 	if A.has('grip'): gripped(); if t > end and not A.has('said'): A.append('said'); print('GRIP %s %s: worst %.2f m, off the hand in %d of %d frames; lowest foot %.2f m, in the floor in %d' % [G.cls, G.weapon, worst, slips, frames, sunk, under])
-	if A.has('ink'): if t > float(opt("at", "5")) and G.foes: G.draw_t = float(opt("ph", ".2")); G.draw_at = G.foes[0].position + Vector3(0, 1, 0)
+	if A.has('stop') and t > float(opt("at", "5")): A.erase('stop'); G.freeze(2.2)
+	if A.has('gift') and t > float(opt("at", "5")): A.erase('gift'); Magic.gift(G.hero)
+	if A.has('magic') and t > float(opt("at", "5")): A.erase('magic'); G.hero.cast(opt("spell", "frost"))
+	if A.has('ink'): if t > float(opt("at", "5")) and G.foes: G.draw_rest = 0; G.drawn(G.foes[0].position + Vector3(0, 1, 0)); Engine.time_scale = 1; G.slow_t = 0; G.draw_t = float(opt("ph", ".2"))
 	if A.has('dbg') and G.hall >= 0 and not G.side and still_at != Vector3.ZERO and int(t) % 10 == 0 and fmod(t, 1) < .04: print('dbg ', int(t), ' ', G.state, ' ', G.realm.lock, ' hall ', G.hall, ' at ', G.realm.hall_of(G.hero.position), ' ', G.hero.position, ' near ', G.near.get('n', ''), ' stuck ', around, ' links ', G.realm.links.map(func(l): return l.open), ' fight ', G.fight, ' foes ', G.foes.size(), ' vel ', G.hero.vel, ' move ', read().move, ' atk ', G.hero.atk, ' free ', range(8).map(func(i): var q: Vector3 = G.hero.position + Vector3(.1, 0, 0).rotated(Vector3.UP, i * PI / 4); return snappedf(G.realm.fit(q, .3).distance_to(G.hero.position), .01)), ' blocks ', G.realm.blocks_.filter(func(b): return b.c.distance_to(G.hero.position) < 3), G.realm.halls[1].lamps.map(func(l): return snappedf(l.p.distance_to(G.hero.position), .1)))
 func read() -> Dictionary:
 	var H: Hero = G.hero; var r: Dictionary = G.NOTHING.merged({move = Vector3.ZERO, aim = H.position + H.face * 3}); if A.has("still") or G.state != "play": return r
-	if A.has("swing"): r.move = Vector3(.8, 0, .6); r.aim = G.hero.position + Vector3(2, 0, 1); r[opt("do", "hit")] = true if opt("do", "hit") == "hit" else t > 3 and t < 3.1; return r
+	if A.has("swing"): r.move = Vector3(.8, 0, .6); r.aim = G.hero.position + Vector3(2, 0, 1); r[opt("do", "hit")] = true if opt("do", "hit") == "hit" else t > float(opt("dt", "3")) and t < float(opt("dt", "3")) + .1; return r
 	if G.side: return sideways(r)
 	var e: Foe = G.nearest(H.position, 99); var fallen: Array = G.heroes.filter(func(h): return h.dead); if fallen and H == G.standing().back() and randf() < .97: r.move = H.flat(fallen[0].position - H.position) if fallen[0].position.distance_to(H.position) > 1.2 else Vector3.ZERO; return r
 	if not e and H != G.lead(): r.move = H.flat(G.lead().position - H.position) * minf(1, maxf(0, G.lead().position.distance_to(H.position) - 1.5)); return r
@@ -110,11 +118,25 @@ func read() -> Dictionary:
 			still_at = H.position; around -= get_process_delta_time(); if around > 0: r.move = r.move.rotated(Vector3.UP, 1.4)
 		return r
 	if H == G.lead(): stuck = 0
-	var d := H.flat(e.position - H.position); var far := e.position.distance_to(H.position); r.aim = e.position; var melee: bool = H.w.k in ["melee", "maul"]; var want := 1.2 + e.r if melee else 5.0
+	var at_: Vector3 = G.spot(e); var d := H.flat(at_ - H.position); var far := at_.distance_to(H.position); r.aim = at_; var melee: bool = H.w.k in ["melee", "maul"]; var want := 1.2 + e.r if melee else 5.0
 	r.move = d if far > want + .4 else (-d if far < want - .6 else d.cross(Vector3.UP) * .6); r.hit = far < (2.2 + e.r if melee else 9.0) and not (H.w.has("hold") and H.charge >= 1.05); r.hit_now = r.hit and fmod(t, .2) < .05
 	var K: Array = G.task.marks(); if K and G.task.k != "vigil": K.sort_custom(func(a, b): return a.distance_to(H.position) < b.distance_to(H.position)); var o: float = K[0].distance_to(H.position); if o > (4.5 if G.task.k == "dark" else 1.9): r.move = H.flat(K[0] - H.position)
 	if K and G.task.k in ["lamps", "nests", "thief"] and K[0].distance_to(H.position) < 2.4: r.aim = K[0]; r.hit = true; r.hit_now = fmod(t, .2) < .05
 	r.flask = H.hp < H.mhp * (.45 if far > 3 else .28); r.special = far < 3 or not melee; r.ability = far < 4; r.ult = true; r.swap = G.bag.size() > 0 and H.fresh_cd <= 0 and randf() < .02; r.throw = far > 3 and far < 9 and randf() < .03; r.dash = danger(e) and randf() < .3 or (e.cracked > 0 and far < 3)
+	if G.realm is Kitchen: for q in [G.realm.foot, G.realm.other]: if q and q.get("s", "") is not String or q and q.s in ["set", "fall"]: var len: float = q.s if q.s is float else Kitchen.LONG; if Kitchen.under_(H.position, q.p, q.a, len, .5): var side := Vector3(cos(q.a), 0, -sin(q.a)); r.move = side * signf(side.dot(H.position - q.p) + .01); r.dash = randf() < .25; r.hit = false
+	if G.realm is Library: # it does not stand in fire, and burns what is made of paper when it can
+		var R: Library = G.realm; var q: Vector3 = H.position + r.move * .9; if R.burning(q) or R.burning(H.position): if H.lit <= 0 and H.dashes > 0: r.dash = randf() < .2
+		else: for a in [.8, -.8, 1.6, -1.6, 2.6]: if not R.burning(H.position + r.move.rotated(Vector3.UP, a) * .9): r.move = r.move.rotated(Vector3.UP, a); break
+		if G.task.k == "spell" and R.bells and not G.task.over: var b: Array = R.bells.filter(func(x): return not x.rung and x.i == R.due()); if b and R.told > 6: r.aim = b[0].p; r.move = H.flat(b[0].p - H.position) if b[0].p.distance_to(H.position) > 1.5 else Vector3.ZERO; r.hit = b[0].p.distance_to(H.position) < 2.2; r.hit_now = r.hit and fmod(t, .2) < .05
+		elif R.halls[R.here].lamps: for l in R.halls[R.here].lamps: if l.on and G.task.k != "lamps" and l.p.distance_to(H.position) < 1.9 and R.grid[R.here].hot.is_empty() and G.foes.size() > 2: r.aim = l.p; r.hit = true; r.hit_now = fmod(t, .2) < .05
+	if G.realm is Theatre: # through the glass when the reflection is hurt; stand still where it is on the mark
+		var R: Theatre = G.realm; var q: Dictionary = R.twin_(H); if q.n < 3 and q.burst <= 0 and H.dashes > 0 and fmod(t, 5) < 1.5: r.move = Vector3(signf(R.gx - H.position.x), 0, 0); r.dash = absf(R.gx - H.position.x) < 2.2
+		elif G.task.k == "mark" and K and K[0].distance_to(H.position) < .9: r.move = Vector3.ZERO; r.dash = false
+		elif e.k == "marionette" and e.cracked <= 0 and far < 3 and G.clock > e.get_meta("cut", 0.0): r.move = d; r.dash = randf() < .3
+	if G.realm is Arena: # rings: round a pane when it is asked for, across the line of the wolf when that closes in
+		if G.task.k == "colour" and K: var o: Vector3 = H.position - K[0]; o.y = 0; var l := o.length(); r.move = (o.normalized().cross(Vector3.UP) + o.normalized() * clampf(2.1 - l, -1, 1)).normalized()
+		elif fmod(t, 8.0) < 4.2 and not e.big and G.foes.filter(func(f): return f.live() and f.position.distance_to(e.position) < 4).size() > 1: var o: Vector3 = H.position - e.position; o.y = 0; var l := o.length(); r.move = (o.normalized().cross(Vector3.UP) + o.normalized() * clampf(2.7 - l, -1, 1)).normalized()
+		elif G.realm.theirs and G.realm.theirs.L.size() > 5: r.move = H.flat(G.realm.theirs.L[3].p - H.position); r.dash = H.position.distance_to(G.realm.theirs.L[3].p) < 3.0
 	return r
 func danger(e: Foe) -> bool:
 	var H: Hero = G.hero; return G.foes.any(func(f): return f.state == "wind" and f.st < .15 and f.position.distance_to(H.position) < 3.5) or (e.big and e.warns.any(func(q): return q.t / q.m > .75 and q.n.position.distance_to(H.position) < 2.4)) or G.bolts.any(func(b): return b.n.position.distance_to(H.position + Vector3(0, 1, 0)) < 1.3) or G.sounds.any(func(s): return absf(G.hero_gap(s.p) - s.r) < .7 and s.r < G.hero_gap(s.p))
@@ -130,7 +152,7 @@ func sideways(r: Dictionary) -> Dictionary:
 	var spike: bool = R.thorns.any(func(q): return absf(q.p.x - p.x - s * 1.1) < .8 and absf(q.p.y - p.y) < 1.5); var hole: bool = s != 0 and not ground.call(p.x + s * .9)
 	if G.L.has("hook"): # from light to light
 		if H.rope:
-			r.hook = true; r.aim = H.rope.p; var near: bool = (H.rope.p - Vector3(0, 2, 0)).distance_to(p) < 1.6; if near and not e or H.rope.t > 1.8: r.hook = false; r.jump = true
+			r.hook = true; r.aim = H.rope.p; var go_: float = signf(to.x - p.x); r.move.x = go_ if absf(H.vel.x) < 1 or signf(H.vel.x) == go_ else signf(H.vel.x); if (H.rope.p.x - p.x) * go_ < -.8 and H.vel.x * go_ > 4 and H.vy > 1 or H.rope.t > 3.5: r.hook = false
 		elif (H.foot <= 0 or hole) and (e or absf(to.x - p.x) > 5):
 			var b := {}; var bd := 99.0; for h in R.hooks: if h.off <= 0 and h.p.y > p.y + .8 and h.p.distance_to(p) < 12.5 and (not e or h.p.x > R.halls[G.hall].x0 and h.p.x < R.halls[G.hall].x1): var c: float = absf(h.p.x - to.x) if e else (absf(h.p.x - p.x - 8) if h.p.x > p.x + 1.5 else 50.0); if c < bd: bd = c; b = h
 			if b: r.aim = b.p; r.hook = true

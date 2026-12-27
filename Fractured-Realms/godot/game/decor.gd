@@ -31,8 +31,22 @@ static func clutter(R: Realm, k: int, rng: RandomNumberGenerator, free: Callable
 		var a := rng.randf() * TAU; var p: Vector3 = Realm.ring_pos(H.c, H.r * sqrt(rng.randf_range(.12, .97)), a); p.y = H.c.y + maxf(R.ground(p.x, p.z), .1); var t: String = TINY[id][rng.randi() % TINY[id].size()]; if not L.has(t): L[t] = []
 		var s := rng.randf_range(.5, .9) * (4.6 if city else (.5 if id == "space" else (.45 if t in ["coin_stack_large"] else 1.0))); L[t].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), p + (Vector3(0, .12, 0) if t in ["bone_A", "ribcage"] else Vector3.ZERO)))
 	for t in L: R.many(mesh(t), L[t], m, false)
+	hearths(R, k, rng, free)
 	if id in ["drowned", "quiet"]: reeds(R, H, rng, spots, 160 if few else 420, id == "quiet")
 	if id in ["space", "window"]: crystals(R, H, rng, 9 if few else 18, id == "window")
+# big fires at the edge of a hall. Knock somebody into one and they burn
+const HEARTH := {drowned = Color(1, .42, .12), quiet = Color(1, .30, .08), forge = Color(1, .36, .06), city = Color(1, .46, .14), space = Color(.36, .55, 1), window = Color(.72, .42, 1)}
+static func hearths(R: Realm, k: int, rng: RandomNumberGenerator, free: Callable) -> void:
+	var H: Dictionary = R.halls[k]; var id: String = R.plan.id; var n := 5 if not Fx.root.touch else 3; var a0 := rng.randf() * TAU
+	for i in n:
+		var a := a0 + TAU * i / n; if not free.call(a, .36): a += .5
+		var p: Vector3 = Realm.ring_pos(H.c, H.r * .955, a); p.y = H.c.y + maxf(R.ground(p.x, p.z), .1); if not free.call(a, .3) or R.pit_at(p, 1.6) or R.lands.any(func(q): return q.distance_to(p) < 4) or H.lamps.any(func(l): return l.p.distance_to(p) < 2): continue
+		var top := 1.35; if id == "city": piece(R, "barrel_large", p, a, 1.0, mat(R, Color(.42, .24, .18), .3, 0.0, 0.0, .6)); top = mesh("barrel_large").get_aabb().end.y
+		else:
+			if not meshes.has("brazier"): var o: Node = load("res://prop/brazier.glb").instantiate(); meshes.brazier = Hero.all_meshes(o)[0].mesh; o.free()
+			var b := mesh("brazier").get_aabb(); var s := 1.5 / b.size.y; piece(R, "brazier", p - Vector3(0, b.position.y * s, 0), a, s, Hero.paint_mat("brazier", 2.4))
+		var f := Fx.flame(3.0); f.position = p + Vector3(0, top - .15, 0); Fx.tint(f, HEARTH[id]); R.add_child(f); R.hearths.append(p)
+		var l := Things.lamp(R, p + Vector3(0, top + .9, 0), HEARTH[id].lerp(Color(1, .7, .4) if id != "space" else Color.WHITE, .25), 4.2, 9.0); l.shadow_enabled = false; l.distance_fade_enabled = true; l.distance_fade_begin = 28; l.distance_fade_length = 6
 static func look_mat(R: Realm, id: String) -> ShaderMaterial: return {drowned = mat(R), quiet = mat(R, Color(.9, .9, .92), .95, .1, 4.0), window = mat(R, Color(.8, .78, .9), .7, .1), forge = mat(R, Color(.62, .5, .46), .5, 0.0), space = mat(R, Color(.42, .46, .66), .7, 0.0, 1.0), city = mat(R, Color(.62, .64, .68), .3, 0.0, .6)}[id]
 static func car(R: Realm, rng: RandomNumberGenerator) -> ShaderMaterial: return mat(R, [Color(.42, .44, .5), Color(.3, .34, .46), Color(.55, .36, .3), Color(.26, .27, .3)][rng.randi() % 4] * 1.35, .08, 0.0, 0.0, 1.0)
 static var blade: ArrayMesh

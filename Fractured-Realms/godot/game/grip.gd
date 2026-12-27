@@ -12,6 +12,7 @@ func setup(weapon: String, cls: String) -> void:
 	match weapon: # where the thumb points, seen from the weapon. a gauntlet is worn, so there the hand itself points along it
 		"bow", "bell", "pavise", "owl": line = Vector3.UP
 		"kiln": line = Vector3.ZERO
+	for b in ["hand_l", "hand_r"]: s.set_bone_pose_scale(ids[b], Vector3.ONE) # inside a gauntlet the hand itself is made small, so that it cannot stick out
 # turns the wrist so that the fist closes round the shaft; gives the middle of the fist
 func close(s: Skeleton3D, side: String, W: Basis, either: bool, on := 1.0) -> Vector3:
 	var h: Array = H[side]; var F := s.get_bone_global_pose(ids["fore_" + side]).basis.orthonormalized(); var a: Vector3 = F * h[1 if line else 2]; var t := (W * (line if line else Vector3.RIGHT)).normalized(); if either and a.dot(t) < 0: t = -t
@@ -28,4 +29,8 @@ func _process_modification_with_delta(dt: float) -> void:
 		var r := Moves.arm(S, o.call("fore_l"), o.call("hand_l"), C.affine_inverse() * wrist, Vector3(.7, -.75, -.55))
 		s.set_bone_pose_rotation(ids.arm_l, r[0].get_rotation_quaternion()); s.set_bone_pose_rotation(ids.fore_l, r[1].get_rotation_quaternion()); wrist = goal - close(s, "l", W.basis, true) + s.get_bone_global_pose(ids.hand_l).origin
 	if ease_ < 1: s.set_bone_pose_rotation(ids.arm_l, was[0].slerp(s.get_bone_pose_rotation(ids.arm_l), ease_)); s.set_bone_pose_rotation(ids.fore_l, was[1].slerp(s.get_bone_pose_rotation(ids.fore_l), ease_)); close(s, "l", W.basis, true, ease_)
-func put(s: Skeleton3D, w: String, side: String) -> void: s.set_bone_pose_position(ids[w], close(s, side, s.get_bone_global_pose(ids[w]).basis, left))
+func put(s: Skeleton3D, w: String, side: String) -> void:
+	if not line: # a gauntlet is pulled over the arm: it follows the forearm, whatever the movement is
+		var a := s.get_bone_global_pose(ids["fore_" + side]); s.set_bone_pose_rotation(ids["hand_" + side], Quaternion()); var b := s.get_bone_global_pose(ids["hand_" + side]).origin; var x := (b - a.origin).normalized(); var y: Vector3 = a.basis.orthonormalized() * H[side][1]; y = (y - x * x.dot(y)).normalized()
+		s.set_bone_pose_rotation(ids[w], Basis(x, y, x.cross(y)).get_rotation_quaternion()); s.set_bone_pose_position(ids[w], b + s.get_bone_global_pose(ids["hand_" + side]).basis.orthonormalized() * H[side][0] * .3 + y * .022); s.set_bone_pose_scale(ids["hand_" + side], Vector3.ONE * .06); return # the fist fills the fist
+	s.set_bone_pose_position(ids[w], close(s, side, s.get_bone_global_pose(ids[w]).basis, left))

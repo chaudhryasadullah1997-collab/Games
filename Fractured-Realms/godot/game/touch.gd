@@ -3,6 +3,7 @@ class_name Touch extends Control
 const B := {hit = [Vector2(-160, -150), 88.0, "Strike"], dash = [Vector2(-345, -96), 62.0, "Dash"], special = [Vector2(-330, -250), 56.0, "Special"], ability = [Vector2(-198, -338), 56.0, "Spell"], ult = [Vector2(-66, -330), 52.0, "Big move"], jump = [Vector2(-470, -150), 62.0, "Jump"], pause = [Vector2(-54, 52), 32.0, ""], flask = [Vector2(-462, -318), 46.0, ""], swap = [Vector2(-588, -96), 42.0, ""], throw = [Vector2(-330, -376), 42.0, "Throw"], bag = [Vector2(-140, 52), 32.0, ""], map = [Vector2(-92, 178), 74.0, ""]}
 const R := 96.0 # how far the stick travels
 var G: Node3D; var thumb := -1; var from := Vector2.ZERO; var tip := Vector2.ZERO; var held := {} # finger: action
+static var aim := Vector2.ZERO # sliding on Strike or Special points the shot; just holding it lets the game choose the nearest
 var eye := -1 # the finger that turns the view
 const TOP := ["pause", "bag", "map"]
 func big() -> float: return .75 + .5 * float(G.cfg.get_value("s", "thumb", .5))
@@ -16,6 +17,7 @@ func _input(e: InputEvent) -> void:
 	var p: Vector2 = e.position - global_position
 	if e is InputEventScreenDrag:
 		if e.index == thumb: tip = p; steer()
+		elif held.get(e.index, "") in ["hit", "special"]: var v := p - spot(held[e.index]); aim = v.normalized() if v.length() > rad(held[e.index]) * .7 else Vector2.ZERO
 		elif e.index == eye: G.turn_view(e.relative * .006)
 	elif not e.pressed or e.canceled: lift(e.index)
 	else:
@@ -33,6 +35,7 @@ func lift(i: int) -> void:
 	if i == eye: eye = -1
 	if i == thumb: thumb = -1; tip = from; steer()
 	if held.has(i):
+		if held[i] in ["hit", "special"]: aim = Vector2.ZERO
 		Input.action_release(held[i]); if held[i] == "dash": Input.action_release("zip")
 		held.erase(i)
 func steer() -> void:
@@ -58,6 +61,7 @@ func _draw() -> void:
 		if k == "flask": draw_flask(p, r, G.flasks); continue
 		if k == "swap": draw_texture_rect(G.hud.dash.pic("res://ui/w-%s.webp" % G.bag[0]), Rect2(p - Vector2(r, r) * .8, Vector2(r, r) * 1.6), false); continue
 		if k == "bag": draw_texture_rect(G.hud.dash.pic("res://ui/i25.webp"), Rect2(p - Vector2(r, r) * .75, Vector2(r, r) * 1.5), false); continue
+		if k == "hit" and aim != Vector2.ZERO: var a := aim * (r + 26); var w := aim.orthogonal() * 15; draw_colored_polygon(PackedVector2Array([p + a + aim * 20, p + a + w, p + a - w]), Hud.GOLD)
 		if k != "pause" and pic(k): Dash.cut(self, p, r - 4, G.hud.dash.pic(pic(k)), Color(.75, .6, .5) if on else (Color(1, 1, 1, .92) if ok else Color(.4, .46, .46, .85)), .86)
 		if k != "pause": draw_arc(p, r, -PI / 2, -PI / 2 + TAU * clampf(full[k], 0, 1), 48, Hud.GOLD if ok else Color(.45, .7, .68, .9), 5 if ok else 4, true); var low := p + Vector2(-r - 20, r + 4 if pic(k) else 7.0); var fs := 24 if k == "hit" else 20; draw_string_outline(G.hud.th.default_font, low, name_of(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2 + 40, fs, 9, Hud.LEAD); draw_string(G.hud.th.default_font, low, name_of(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2 + 40, fs, Hud.PALE if ok else Hud.DIM)
 		else: for x in [-10, 4]: draw_rect(Rect2(p + Vector2(x, -12), Vector2(6, 24)), Hud.PALE)

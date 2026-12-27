@@ -6,8 +6,10 @@ static var made := {}
 static func skel_of(n: Node) -> Skeleton3D: return n.find_children("*", "Skeleton3D", true, false)[0]
 static func player_of(n: Node) -> AnimationPlayer: return n.find_children("*", "AnimationPlayer", true, false)[0]
 static func bone_of(a: Animation, i: int) -> String: return str(a.track_get_path(i).get_concatenated_subnames())
-static func library(cls: String, weapon: String, own: Skeleton3D, root: Node) -> AnimationLibrary:
-	var id := cls + weapon; if made.has(id): return made[id]
+# seen from the side a blow has to go up or down: from left to right it is a line
+const UPRIGHT := {right = "over", left = "rise", hook = "rise"}
+static func library(cls: String, weapon: String, own: Skeleton3D, root: Node, side := false) -> AnimationLibrary:
+	var id := cls + weapon + str(side); if made.has(id): return made[id]
 	var from: Node = load("res://hero/%s.glb" % OWNER[weapon]).instantiate(); var S := skel_of(from); var P := player_of(from); var L := AnimationLibrary.new()
 	for n in P.get_animation_list():
 		var a: Animation = P.get_animation(n).duplicate(true); if n in ["idle", "walk", "run", "sprint"]: a.loop_mode = Animation.LOOP_LINEAR
@@ -24,7 +26,8 @@ static func library(cls: String, weapon: String, own: Skeleton3D, root: Node) ->
 					_: v = own.get_bone_rest(k).origin
 				a.track_set_key_value(i, q, v)
 		L.add_animation(n, a)
-	from.free(); var P2: Dictionary = {}; var Z: Array = PLAN.get(weapon, []); if Z: P2 = Z.back().duplicate()
+	from.free(); var P2: Dictionary = {}; var Z: Array = PLAN.get(weapon, []).duplicate(true); if Z: P2 = Z.back()
+	if side: for q in Z.slice(0, -1) + [P2.get("dash", []), P2.get("special", [])]: if q: q[0] = UPRIGHT.get(q[0], q[0])
 	if weapon in ["kiln", "cutters"]: P2.pair = 1
 	var I: Animation = L.get_animation("idle"); P2.hip = I.position_track_interpolate(range(I.get_track_count()).filter(func(i): return bone_of(I, i) == "hips" and I.track_get_type(i) == Animation.TYPE_POSITION_3D)[0], 0) # how high the body stands; the rest pose lies in the floor
 	stand(own, root, I, weapon)
@@ -32,6 +35,7 @@ static func library(cls: String, weapon: String, own: Skeleton3D, root: Node) ->
 	var put := func(n: String, a: Animation) -> void:
 		if L.has_animation(n): L.remove_animation(n)
 		L.add_animation(n, a)
+	if side: put.call("hang", blow(own, root, ["hang"], {hip = P2.hip, up = 1}, .1, 6.0))
 	if weapon == "bow": # nocked and drawn to the cheek, held as long as you like; then the hand flies back off the string
 		put.call("draw", blow(own, root, ["draw", "m"], {hip = P2.hip, up = 1, bow = 1}, .6, 6.0)); put.call("shoot", blow(own, root, ["loose", "m"], {hip = P2.hip, up = 1, bow = 1}, .04, .22)); put.call("rain", blow(own, root, ["rain", "m"], {hip = P2.hip, up = 1, bow = 1}, .1, .5)); made[id] = L; return L
 	if Hero.W[weapon].k == "gun": put.call("shoot", blow(own, root, Z[0], P2, .05, minf(.3, .8 / Hero.W[weapon].rate))); made[id] = L; return L
@@ -42,7 +46,7 @@ static func library(cls: String, weapon: String, own: Skeleton3D, root: Node) ->
 # [right hand from its shoulder, where the weapon points, where its upper side is, left hand from its shoulder], seen from the chest
 const LOOSE := Vector3(.075, -.265, .035)
 const STAND := {
-	kiln = [Vector3(-.03, -.13, .17), Vector3(.2, .5, .85), Vector3(0, .85, -.5), Vector3(.03, -.15, .16)], cutters = [Vector3(-.09, -.21, .11), Vector3(-.35, .62, .7), Vector3(0, .7, -.7), Vector3(.09, -.21, .11)],
+	kiln = [Vector3(-.055, -.115, .165), Vector3(.2, .5, .85), Vector3(0, .85, -.5), Vector3(.05, -.06, .185)], cutters = [Vector3(-.09, -.21, .11), Vector3(-.35, .62, .7), Vector3(0, .7, -.7), Vector3(.09, -.21, .11)],
 	blade = [Vector3(-.09, -.2, .13), Vector3(-.36, .9, .22), Vector3(.3, .1, -.9), LOOSE], rapier = [Vector3(-.09, -.19, .13), Vector3(-.62, .62, .48), Vector3(0, .6, -.7), Vector3(.12, -.15, -.02)],
 	spear = [Vector3(-.03, -.16, .17), Vector3(-.38, .9, .2), Vector3(0, .2, -1), LOOSE], scythe = [Vector3(.02, -.24, .13), Vector3(.12, .97, .1), Vector3(1, -.1, .25), LOOSE],
 	maul = [Vector3(.0, -.17, .17), Vector3(-.5, .68, -.5), Vector3(.5, .7, .4), LOOSE], anchor = [Vector3(.0, -.17, .17), Vector3(-.5, .68, -.5), Vector3(.5, .7, .4), LOOSE],
@@ -93,6 +97,7 @@ const BLOWS := {
 	draw = [[1, -20, -22, .24, 10, -30, 20, 6, 0, .01, .5], [2, -12, 14, .31, 0, 0, 58, -2, 0, .03, .9], [3, -12, 14, .31, 0, 0, 58, -2, 0, .03, .9]],
 	rain = [[1, -12, 40, .30, 0, 50, 54, -16, 0, .03, .8], [2, -12, 44, .31, 0, 56, 58, -20, 0, .03, .9], [3, -12, 38, .30, 0, 40, 54, -12, 0, .02, .8]],
 	loose = [[1, -12, 15, .31, 0, 5, 60, -4, 0, .03, .9], [2, -12, 11, .31, 2, -4, 62, -3, 0, .025, .9], [3, -14, 4, .29, 6, -14, 52, 0, 0, .02, .8]],
+	hang = [[1, -14, 74, .30, -8, 60, 0, -10, 0, 0, .5], [2, -14, 82, .32, -8, 78, 0, -14, 0, 0, .7], [3, -14, 82, .32, -8, 78, 0, -14, 0, 0, .7]],
 	right = [[1, -112, 2, .22, -175, 14, -42, 2, 0, .02, .5], [2, 58, -12, .27, 82, -16, 34, 14, 0, .045, 1], [3, 74, -14, .24, 128, -20, 42, 12, 0, .035, .9]],
 	left = [[1, 74, 6, .22, 150, 16, 44, 2, 0, .02, -.4], [2, -74, -8, .28, -92, -8, -34, 12, 0, .04, -.8], [3, -92, -10, .26, -140, -6, -42, 10, 0, .03, -.7]],
 	over = [[1, -28, 118, .25, -40, 168, -26, -14, 0, -.01, .3], [2, 2, -16, .28, 4, -34, 16, 30, 0, .075, 1.2], [3, 4, -26, .25, 6, -44, 18, 32, 0, .08, 1.2]],
@@ -129,7 +134,7 @@ static func at_time(K: Array, t: float) -> Array:
 static func blow(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: float, d: float) -> Animation:
 	var K := [IDLE.duplicate()]; for m in BLOWS[parts[0]]: K.append(m.duplicate())
 	K.append(IDLE.duplicate()); var T := [0.0, h * .6, h + minf(.09, h * .8), maxf(d, h + .12), maxf(d, h + .12) + .3]; for i in 5: K[i][0] = T[i]
-	if parts[0] == "draw": K[4] = K[3].duplicate(); K[4][0] = T[4]
+	if parts[0] in ["draw", "hang"]: K[4] = K[3].duplicate(); K[4][0] = T[4]
 	if parts[0] == "loose": K[0] = (BLOWS.draw[1] as Array).duplicate(); K[0][0] = 0.0
 	var last := BLOWS[parts[0]][2] as Array; if last[8] == 360: K[4][8] = 360 # it ends where it began
 	var A := Animation.new(); A.length = T[4]; var tr := {}; var path := str(root.get_path_to(own)) + ":"

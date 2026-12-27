@@ -16,7 +16,7 @@ void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; deep = COLOR.r * 2. 
 void fragment() {
 	for (int i = 0; i < 24 && pits[i].z > 0.; i++) if (distance(wp.xz, pits[i].xy) < pits[i].z) discard;
 	vec2 p = wp.xz; vec2 s = slope(p, TIME) * .2; float crest = 0.;
-	for (int i = 0; i < 20; i++) {
+	if (deep > -.15) for (int i = 0; i < 20; i++) { // rings only where water is
 		if (rip[i].w <= 0.) continue;
 		vec2 d = p - rip[i].xy; float r = length(d) + .001, a = rip[i].z, x = r - a * 1.5, k = exp(-x * x * 26.) * rip[i].w * (1. - a / 1.4);
 		s += d / r * sin(x * 21.) * k * 1.5; crest += k * smoothstep(.3, 1., cos(x * 21.));
@@ -34,5 +34,8 @@ void fragment() {
 	float foam = smoothstep(.05, .0, abs(deep - .06 + s.x * .06)) * .5;
 	float r = distance(p, wave.xy) - wave.w * 11., ring = .7 * exp(-r * r * (r > 0. ? 160. : 14.)) * max(0., 1. - wave.w * .9) * wave.z * w;
 	vec3 V = normalize(wp - CAMERA_POSITION_WORLD); vec2 q = (p - mid + V.xz / max(.2, -V.y) * 16.) / 44. + .5; vec3 above = texture(up, q - s * vec2(.05, .08), .6).rgb; // a mirror: what hangs 14 m up slides as you walk
+	#if CURRENT_RENDERER == RENDERER_MOBILE
+	above *= .62; // calmer on a small screen
+#endif
 	EMISSION = above * above * w * smoothstep(.05, .7, dd) + vec3(.16, .42, .4) * (foam * .12 + crest * .16 * w) + ring * wave_col * .35 + g * vec3(.2, .16, .1) * lit * .5;
 }

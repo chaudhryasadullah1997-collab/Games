@@ -7,6 +7,7 @@ func pic(p: String) -> Texture2D:
 	return tex[p]
 func disc(c: Vector2, r: float, t: Texture2D, mod := Color.WHITE, zoom := 1.0, at := Vector2(.5, .5)) -> void: cut(self, c, r, t, mod, zoom, at)
 static func cut(ci: CanvasItem, c: Vector2, r: float, t: Texture2D, mod := Color.WHITE, zoom := 1.0, at := Vector2(.5, .5)) -> void: # a picture cut round
+	if r < 1: return # too small to draw
 	var P := PackedVector2Array(); var U := PackedVector2Array(); var z := t.get_size(); var k := Vector2(minf(1, z.y / z.x), minf(1, z.x / z.y)) * .5 / zoom; for i in 40: var v := Vector2.from_angle(i * TAU / 40); P.append(c + v * r); U.append(at + v * k)
 	ci.draw_colored_polygon(P, mod, U, t)
 func ring(c: Vector2, r: float, w: float, a: float, b: float, col: Color) -> void: draw_arc(c, r, a, b, maxi(6, int(absf(b - a) * 12)), col, w, true)

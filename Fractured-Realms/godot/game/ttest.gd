@@ -17,6 +17,8 @@ func _process(_d: float) -> void:
 	if part == 2: match n:
 		5: p0 = H.position; tap(0, Vector2(200, 500), true); drag(0, Vector2(300, 500))
 		20: print("moved right: ", H.position.x - p0.x > .5); tap(1, T.spot("hit"), true)
+		26: drag(1, T.spot("hit") + Vector2(0, -120))
+		29: print("sliding on Strike aims up: ", (H.aim - H.position).normalized().dot(Vector3(0, 0, -1).rotated(Vector3.UP, G.turned)) > .95)
 		30: print("strikes while running: ", not H.atk.is_empty() or H.charge >= 0, " ", H.vel.x > .2); tap(1, Vector2.ZERO, false); drag(0, Vector2(200, 380))
 		46: tap(0, Vector2.ZERO, false); tap(2, T.spot("dash"), true)
 		48: print("dashes: ", H.dash_t > 0 or H.dashes < 2); tap(2, Vector2.ZERO, false)

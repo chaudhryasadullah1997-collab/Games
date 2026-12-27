@@ -16,8 +16,8 @@ func go() -> void:
 		await wait(120); var t = get_nodes_in_group("toss"); if t.size() != 1: bad.append("%s not on the floor %d %s %s" % [id, t.size(), G.bag, H.position])
 		else: H.position = t[0].foot(); await wait(30); if G.bag != ["bow"]: bad.append("%s not picked up %s %s %s" % [id, G.bag, G.state, H.position - t[0].foot() if is_instance_valid(t[0]) else "gone"])
 		G.drop("bow"); G.drop("crossbow"); if G.weapon != "crossbow" or G.bag: bad.append(id + " drop")
-		G.foes = []; var k = R.kegs[0]; var e = G.spawn("knight", 0, k.p + Vector3(-1, 0, 0)); await wait(50); e.position = k.p + Vector3(-1, 0, 0); var h0: float = e.hp; G.light_lamps(k.p, 1.0); await wait(25)
-		if is_instance_valid(e) and e.hp >= h0: bad.append("%s keg does not hurt %s %s %s" % [id, G.state, e.state, e.position - k.p])
+		G.foes = []; var k = R.kegs[0]; var by := Vector3(-1, 0, 0) if not G.side or R.top_of(int(k.p.x - 1)) > 0 else Vector3(1, 0, 0); var e = G.spawn("knight" if id != "fall" else "moth", 0, k.p + by); await wait(50); e.position = k.p + by; var h0: float = e.hp; G.light_lamps(k.p, 1.0); await wait(25)
+		if is_instance_valid(e) and e.hp >= h0 and e.frozen_t <= 0: bad.append("%s keg does not hurt %s %s %s" % [id, G.state, e.state, e.position - k.p])
 		for f in G.foes: f.queue_free()
 		G.foes = []; G.queue = []
 		await wait(20); k = R.kegs[-1]; G.hall = k.h; H.position = k.p; G.by = ""; H.hp = H.mhp; G.light_lamps(k.p, 1.0); await wait(40)

@@ -8,7 +8,13 @@ const KIND := {
 	vigil = {n = "The Vigil", t = "Keep the great flame burning for 50 seconds. They come to drink it.", i = 32, holds = 1},
 	lamps = {n = "Dead Lamps", t = "Every lamp in there is out. Strike them all alight, and they stop coming.", i = 4, holds = 1},
 	dark = {n = "The Walking Light", t = "One light walks through the hall. Fight inside it: outside, the dark eats you.", i = 19},
+	chimes = {n = "Three Chimes", t = "Three bells hang at the wall. Only a shot that you turned can ring them.", i = 3, holds = 1},
+	nuts = {n = "Three Nuts", t = "Three walnuts. Nothing you carry can open them. Something here is heavier than you.", i = 22, holds = 1},
+	spell = {n = "The Last Word", t = "Five books, five letters. Read the riddle and strike the letters in order.", i = 26, holds = 1},
+	colour = {n = "Colour It In", t = "Three panes in the floor wait for their colour. Run a ring round each of them.", i = 19, holds = 1},
+	mark = {n = "Find Your Mark", t = "Three marks on the floor, one after another. Only your reflection can stand on them.", i = 4, holds = 1},
 	duel = {n = "Two Captains", t = "Not many, but two of them lead.", i = 27}}
+const ONLY := {chimes = "clock", nuts = "kitchen", spell = "library", colour = "arena", mark = "theatre"} # these need what only one realm has
 const TWIST := {swift = "They are a quarter faster.", thick = "They have half as much life again.", brittle = "Every blow hurts 40% more. Theirs, and yours.", dry = "No flask works in there.", many = "Half as many again."}
 # what you get: words, picture. the first four are for an easy way, the others for a hard one
 const PAY := {glass = ["40 glass", 24], wine = ["All your flasks full, and you with them", 30], heart = ["15 more light", 5], facet = ["A facet", 21], arm = ["A good weapon", 9], light = ["A rare light", 19], edge = ["You hurt 12% more", 0], spell = ["A new spell", 29], facets = ["Two facets", 21]}
@@ -16,8 +22,9 @@ const EASY := ["glass", "wine", "heart", "facet"]
 var G: Node3D; var k := "hunt"; var tw := ""; var pay := ""; var hall := 0; var t := 0.0; var s := 1.5; var ok := true; var over := false; var pool := []; var L: Array = []; var hp := 100.0; var n := 0; var node: Node3D; var c := Vector3.ZERO
 # ---------- two ways on ----------
 static func draw_(G: Node3D) -> Array: # which ones hang before the gate
-	var hard: Array = KIND.keys().filter(func(q): return q not in ["hunt", "thief"] and q not in G.did) if not G.side else ["hunt"]; if hard.is_empty(): hard = ["duel", "dark"]
-	hard.shuffle(); var P: Array = PAY.keys().filter(func(q): return q not in EASY and not (q == "spell" and G.known.size() >= Hero.AB.size() - 2)); P.shuffle(); var E: Array = EASY.duplicate(); E.shuffle(); var T := TWIST.keys(); T.shuffle()
+	var hard: Array = KIND.keys().filter(func(q): return q not in ["hunt", "thief"] and q not in G.did and ONLY.get(q, G.L.id) == G.L.id) if not G.side else ["hunt"]; if hard.is_empty(): hard = ["duel", "dark"]
+	hard.shuffle(); for q in ONLY: if q in hard: hard.erase(q); hard.push_front(q)
+	var P: Array = PAY.keys().filter(func(q): return q not in EASY and not (q == "spell" and G.known.size() >= Hero.AB.size() - 2)); P.shuffle(); var E: Array = EASY.duplicate(); E.shuffle(); var T := TWIST.keys(); T.shuffle()
 	if G.flasks < G.most_flasks() or G.hero.hp < G.hero.mhp * .5: E.erase("wine"); E.push_front("wine")
 	var R := [{k = "hunt" if G.side or "thief" in G.did or randf() < .5 else "thief", tw = "", pay = E[0]}, {k = hard[0], tw = T[0] if G.side or randf() < .25 + .15 * G.depth() else "", pay = P[0]}]
 	if Save.has("choice"): R.append({k = hard[-1], tw = T[1], pay = P[1]})
@@ -56,6 +63,11 @@ func begin(g: Node3D, h: int, q: Dictionary) -> void:
 	var H: Dictionary = G.realm.halls[h]; c = G.realm.fit(H.c, 1.0, h); G.hud.toast(KIND[k].n, KIND[k].t); G.foe_v = 1.25 if tw == "swift" else 1.0
 	match k:
 		"nests": s = 4; var a := randf() * TAU; for i in 3: var p: Vector3 = G.realm.fit(Realm.ring_pos(H.c, H.r * .55, a + i * TAU / 3), 1.4, h); L.append(G.spawn("nest", h, p)); for j in 2: G.spawn(pool.pick_random(), h, G.realm.fit(p + Vector3(j * 3 - 1.5, 0, 2), .6, h))
+		"chimes": G.realm.chimes(h)
+		"nuts": G.realm.nuts(h)
+		"spell": G.realm.letters(h)
+		"colour": G.realm.blanks(h)
+		"mark": G.realm.find_marks(h)
 		"vigil":
 			t = 50; node = Node3D.new(); node.position = c; G.realm.add_child(node); Things.model(node, "brazier", Vector3.ZERO, .3, 1.5, 3.0); var f := Fx.flame(1.7); f.position.y = 2.2; node.add_child(f); Things.lamp(node, Vector3(0, 3.2, 0), Color(1, .62, .25), 7, 12); G.realm.blocks_.append({c = c, x = .75, z = .75, a = 0.0})
 		"lamps", "dark":
@@ -75,8 +87,9 @@ func tick(dt: float) -> void:
 	if over: return
 	match k:
 		"nests": feed(dt, 2.6, 14); if alive().is_empty(): win()
+		"chimes", "nuts", "spell", "colour", "mark": feed(dt, 2.6, 11); if G.realm.bells.all(func(q): return q.rung): win()
 		"vigil":
-			t -= dt; feed(dt, 2.0, 14); if node.get_child_count() > 1: (node.get_child(1) as CPUParticles3D).scale = Vector3.ONE * (.35 + hp / 130); (node.get_child(2) as OmniLight3D).light_energy = 1.5 + hp * .06
+			t -= dt; feed(dt, 2.0, 14); if node.get_child_count() > 1: (node.get_child(1) as Node3D).scale = Vector3.ONE * (.35 + hp / 130); (node.get_child(2) as OmniLight3D).light_energy = 1.5 + hp * .06
 			if hp <= 0: ok = false; over = true; node.get_child(1).emitting = false; node.get_child(2).light_energy = 0; Fx.sound("shatter", c); G.shake(.4); G.hud.toast("The flame is out", "No reward. Get out of there alive.")
 			elif t <= 0: win()
 		"lamps":
@@ -96,6 +109,7 @@ func close() -> bool: # the hall is won. did you do what it asked?
 	G.foe_v = 1.0; if k == "dark": for l in G.realm.halls[hall].lamps: l.lock = 0.0
 	if k == "dark" and is_instance_valid(node): node.queue_free(); G.dim(false)
 	if k == "thief" and not over: for f in alive(): f.dead = true; f.queue_free()
+	if k in ONLY: G.later(2.0, G.realm.hush)
 	over = true; return ok and pay != ""
 func reward() -> void:
 	if not ok or not pay: return
@@ -112,6 +126,11 @@ func reward() -> void:
 func words() -> String: # above the picture, all the time
 	if over: return ""
 	match k:
+		"nuts": return "Nuts cracked %d of 3" % G.realm.bells.filter(func(q): return q.rung).size()
+		"spell": return "%s   %s" % [G.realm.WORDS[G.realm.word], " ".join(range(5).map(func(i): return G.realm.word[i] if i < G.realm.due() else "_"))]
+		"mark": return "Marks %d of 3" % G.realm.bells.filter(func(q): return q.rung).size()
+		"colour": return "Panes %d of 3" % G.realm.bells.filter(func(q): return q.rung).size()
+		"chimes": return "Bells %d of 3" % G.realm.bells.filter(func(q): return q.rung).size()
 		"nests": return "Nests left: %d" % alive().size()
 		"vigil": return "Flame %d%%    %d" % [maxf(0, hp), ceili(t)]
 		"lamps": var A: Array = G.realm.halls[hall].lamps; return "Lamps %d of %d" % [A.filter(func(l): return l.on).size(), A.size()]
@@ -121,6 +140,9 @@ func marks() -> Array: # where it has to be done
 	if over or not G or not G.fight: return []
 	match k:
 		"nests", "thief": return alive().map(func(f): return f.position + Vector3(0, 1, 0))
+		"mark": return [G.realm.m(G.realm.due().p)] if G.realm.due() else []
+		"chimes", "nuts", "colour": return G.realm.bells.filter(func(q): return not q.rung).map(func(q): return q.p)
+		"spell": return [] # you have to read
 		"vigil": return [c + Vector3(0, 1.5, 0)]
 		"dark": return [node.position]
 		"lamps": return G.realm.halls[hall].lamps.filter(func(l): return not l.on).map(func(l): return l.p)

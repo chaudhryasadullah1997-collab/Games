@@ -1,7 +1,9 @@
 class_name Things
 # what stands about once a hall is quiet: chests, the hourglass, riddles, the mirror that leads on
 static func model(o: Node3D, n: String, p: Vector3, turn := 0.0, size := 1.0, glow := 4.0) -> Node3D:
-	var m: Node3D = load("res://prop/%s.glb" % n).instantiate(); m.position = p; m.rotation.y = turn; m.scale = Vector3.ONE * size; o.add_child(m); for i in Hero.all_meshes(m): i.material_override = Hero.paint_mat(n, glow) if n != "lantern" else Hero.prop_mat()
+	var m: Node3D = load("res://prop/%s.glb" % n).instantiate(); m.position = p; m.rotation.y = turn; m.scale = Vector3.ONE * size; o.add_child(m); for i in Hero.all_meshes(m):
+		if Fx.root: i.mesh = Lite.of(i.mesh, 4000 if Fx.root.touch else 12000)
+		i.material_override = Hero.paint_mat(n, glow) if n != "lantern" else Hero.prop_mat()
 	return m
 static func lamp(o: Node3D, p: Vector3, c: Color, e := 2.4, r := 5.0) -> OmniLight3D: var l := OmniLight3D.new(); l.position = p; l.light_color = c; l.light_energy = e; l.omni_range = r; o.add_child(l); return l
 static func at(R: Realm, h: int, far: float, a: float) -> Vector3: var H: Dictionary = R.halls[h]; return R.fit(Realm.ring_pos(H.c, H.r * far, a), .9, h)
@@ -28,9 +30,12 @@ static func open(R: Realm, s: Dictionary, m: Node3D) -> void:
 	elif luck < .65: G.gain(randi_range(12, 25), p); G.hero.heal(12)
 	elif luck < .78 and G.flasks < G.most_flasks(): G.flasks += 1; G.hud.toast("A flask", "Still full."); Fx.sound("mend", p)
 	else: G.pick(false, func(): pass)
+static func hour() -> ArrayMesh:
+	var F := [[Realm.cyl(.62, .55, .16, 10), Realm.at_(0, .1, 0)], [Realm.cyl(.62, .68, .12, 10), Realm.at_(0, .24, 0)], [Realm.cyl(.55, .62, .14, 10), Realm.at_(0, 1.78, 0)]]; for i in 4: var a := i * TAU / 4 + .5; F.append([Realm.cyl(.05, .05, 1.5, 6), Realm.at_(cos(a) * .5, 1.0, sin(a) * .5)])
+	return Realm.glue(F)
 static func hourglass(R: Realm, p: Vector3, k: String) -> void:
-	var n := Node3D.new(); n.position = p; R.add_child(n); var g := model(n, "glass", Vector3(0, .35, 0), 0, 1.0, 6); var wood := StandardMaterial3D.new(); wood.albedo_color = Color(.14, .09, .06); wood.roughness = .6; var F := [[Realm.cyl(.62, .55, .16, 10), Realm.at_(0, .1, 0)], [Realm.cyl(.62, .68, .12, 10), Realm.at_(0, .24, 0)], [Realm.cyl(.55, .62, .14, 10), Realm.at_(0, 1.78, 0)]]; for i in 4: var a := i * TAU / 4 + .5; F.append([Realm.cyl(.05, .05, 1.5, 6), Realm.at_(cos(a) * .5, 1.0, sin(a) * .5)])
-	var m := MeshInstance3D.new(); m.mesh = Realm.glue(F); m.material_override = wood; n.add_child(m); g.create_tween().set_loops().tween_property(g, "rotation:y", TAU, 9).as_relative(); lamp(n, Vector3(0, 1.4, .8), Color(1, .7, .35), 2, 4)
+	var n := Node3D.new(); n.position = p; R.add_child(n); var g := model(n, "glass", Vector3(0, .35, 0), 0, 1.0, 6); var wood := StandardMaterial3D.new(); wood.albedo_color = Color(.14, .09, .06); wood.roughness = .6
+	var m := MeshInstance3D.new(); m.mesh = hour(); m.material_override = wood; n.add_child(m); g.create_tween().set_loops().tween_property(g, "rotation:y", TAU, 9).as_relative(); lamp(n, Vector3(0, 1.4, .8), Color(1, .7, .35), 2, 4)
 	var s := {p = p, r = 1.8, n = "The hourglass", t = ("Stay alive for 60 seconds" if k == "time" else "Defeat 20 monsters in 80 seconds") + " and take a rare light. Fail and your run ends here.", act = "Turn it over", i = 7}
 	s.f = func() -> void:
 		R.spots.erase(s); Fx.root.dare(k); var t := n.create_tween(); t.tween_property(n, "rotation:z", PI, .5).set_trans(Tween.TRANS_BACK); t.parallel().tween_property(n, "position:y", p.y + 2.0, .5)
@@ -88,7 +93,7 @@ static func fountain(G: Node3D) -> void:
 	var R: Realm = G.realm; var gold := randf() < .25; var c := Color(1, .78, .3) if gold else Color(.35, .9, 1); var p: Vector3 = R.under(R.halls[G.hall].c + Vector3(-4.5, 2, 0)) if G.side else R.fit(R.halls[G.hall].c + Vector3(-5.5, 0, -1.5), .8, G.hall); if G.side: p.z = -1.2
 	var n := Node3D.new(); n.position = p; R.add_child(n); var m := MeshInstance3D.new(); m.mesh = Realm.glue([[Realm.cyl(1.5, 1.35, .3, 12), Realm.at_(0, .15, 0)], [Realm.tube(1.05, 1.35, .5, 24), Realm.at_(0, .5, 0)], [Realm.cyl(.32, .2, 1.3, 10), Realm.at_(0, .8, 0)], [Realm.cyl(.22, .72, .22, 16), Realm.at_(0, 1.5, 0)], [Realm.tube(.6, .74, .14, 24), Realm.at_(0, 1.64, 0)], [Realm.cyl(.09, .05, .5, 8), Realm.at_(0, 1.8, 0)]]); m.material_override = R.trim; n.add_child(m)
 	for q in [[1.04, .58], [.6, 1.66]]: var w := MeshInstance3D.new(); w.mesh = Realm.cyl(q[0], q[0], .02, 24); w.position.y = q[1]; var wm := StandardMaterial3D.new(); wm.albedo_color = c.darkened(.5); wm.emission_enabled = true; wm.emission = c; wm.emission_energy_multiplier = 1.1; wm.roughness = .05; w.material_override = wm; n.add_child(w)
-	var f := Fx.flame(1.0); f.amount = 60; f.lifetime = .9; f.gravity = Vector3(0, -7, 0); f.initial_velocity_min = 2.4; f.initial_velocity_max = 3.0; f.spread = 22; f.scale_amount_min = .05; f.scale_amount_max = .13; Fx.tint(f, c); f.position.y = 2.0; n.add_child(f); lamp(n, Vector3(0, 2.4, .8), c, 3.5, 7)
+	var f := Fx.spray(1.0); f.amount = 60; f.lifetime = .9; f.gravity = Vector3(0, -7, 0); f.initial_velocity_min = 2.4; f.initial_velocity_max = 3.0; f.spread = 22; f.scale_amount_min = .05; f.scale_amount_max = .13; Fx.tint(f, c); f.position.y = 2.0; n.add_child(f); lamp(n, Vector3(0, 2.4, .8), c, 3.5, 7)
 	n.create_tween().tween_property(n, "scale", Vector3.ONE, .8).from(Vector3(1, .01, 1)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); if not G.side: R.blocks_.append({c = p, x = 1.1, z = 1.1, a = 0.0})
 	var s := {p = Vector3(p.x, p.y, 0.0 if G.side else p.z), r = 2.6, n = "The golden fountain" if gold else "The fountain", t = "It fills every flask you have." if gold else "It fills one flask again.", act = "Fill it", i = 30}
 	s.f = func() -> void:
@@ -98,4 +103,4 @@ static func fountain(G: Node3D) -> void:
 static func door(G: Node3D) -> void:
 	var R: Realm = G.realm; var p: Vector3 = R.under(R.halls[G.hall].c + Vector3(0, 2, 0)) if G.side else R.fit(R.halls[G.hall].c + Vector3(0, 0, -3), .5, G.hall); if G.side: p.z = -1.4
 	var m := model(R, "mirror", p, 0, .8, 7); m.create_tween().tween_property(m, "scale", Vector3.ONE * .8, .6).from(Vector3(.8, .01, .8)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); lamp(R, p + Vector3(0, 2, 1.4), Color(.7, .95, 1), 4, 8); Fx.ring(p, 4, Color(.7, .95, 1), .8)
-	R.spots.append({p = Vector3(p.x, p.y, 0.0 if G.side else p.z + .6), r = 2.2, n = "The mirror", t = "%d of %d panes are whole. Choose where it leads." % [G.panes.size(), Data.LEVELS.size()], act = "Step through", i = 21, f = G.realms.bind(false)}); G.hud.toast("The pane is whole again", "Drink from the fountain, then choose where the mirror leads.")
+	R.spots.append({p = Vector3(p.x, p.y, 0.0 if G.side else p.z + .6), r = 2.2, n = "The mirror", t = "%d of %d panes are whole. Choose where it leads." % [G.panes.size(), Data.LEVELS.size() - Data.HELD.size()], act = "Step through", i = 21, f = G.realms.bind(false)}); G.hud.toast("The pane is whole again", "Drink from the fountain, then choose where the mirror leads.")

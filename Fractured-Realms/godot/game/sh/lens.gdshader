@@ -9,6 +9,9 @@ uniform vec2 who = vec2(.5);
 uniform float drawn = 0.; // 1 black figures on white, 2 the same on black
 uniform vec2 drawn_at = vec2(.5);
 uniform float seed = 0.;
+uniform vec3 pen_pale : source_color = vec3(.98, .975, .965);
+uniform vec3 pen_dark : source_color = vec3(.15);
+uniform vec3 pen_hot : source_color = vec3(.94, .29, .25);
 float h1(float n) { return fract(sin(n * 91.7 + seed) * 4375.5); }
 uniform vec4 quake[4]; // where on the screen, how wide, how strong
 const mat4 B = mat4(vec4(0., 8., 2., 10.), vec4(12., 4., 14., 6.), vec4(3., 11., 1., 9.), vec4(15., 7., 13., 5.));
@@ -37,7 +40,7 @@ void fragment() {
 		vec2 q = (uv - drawn_at) * vec2(sz.x / sz.y, 1.); float r = length(q), a = (atan(q.y, q.x) / 6.28318 + .5), ink = smoothstep(.5, .62, pow(l, .7)); // the pale monsters become the ink
 		float n = 34., s = floor(a * n), f = abs(fract(a * n) - .5) * 2., from = .2 + .3 * h1(s), spike = step(from, r) * step(f, clamp((r - from) * (.7 + 1.5 * h1(s + 7.)), 0., .62)) * step(.35, h1(s + 3.));
 		float red = step(.72, h1(s + 11.)), near = 1. - smoothstep(.2, .34, r); ink = max(ink * max(near, .55 * step(.5, ink)), 0.);
-		vec3 paper_ = vec3(.96, .95, .92), black = vec3(.02), blood = vec3(.86, .07, .05);
+		vec3 paper_ = pen_pale, black = pen_dark, blood = pen_hot;
 		c = drawn < 1.5 ? mix(paper_, black, ink) : mix(black, paper_, ink); c = mix(c, red > .5 ? blood : (drawn < 1.5 ? black : paper_), spike);
 	}
 	COLOR = vec4(c, 1.);
