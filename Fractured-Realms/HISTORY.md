@@ -1,0 +1,136 @@
+# How we made Fractured Realms
+
+The newest version is at the top. For each one you can read what Asad asked for, what came out of it, and what the players thought.
+
+**How we work:** Asad and a friend play a version and say what is wrong. Claude looks for the cause, builds the next version and tests it with automatic players. Then they play again.
+
+**Not tested yet:** the versions since 2.1 have not been measured on a real PC or phone by us. Automatic players cannot judge the sound, the controllers or the fun.
+
+---
+
+## The game in Godot (24 December to now)
+
+### 2.5 · 27 December
+**Asked:** use the two monster pictures Asad made.
+**Built:** the Wickless and the Night Walker are made anew from those pictures, with real arms and legs. They stagger towards you and swing one claw after the other.
+
+![From picture to monster](pictures/progress/2.5-pictures-to-monsters.jpg)
+
+### 2.4 · 27 December
+**Asked:** better swings, and bosses with better attacks.
+**Built:** close-combat weapons use recorded human movement. Eleven bosses strike two to five times in a row, and a red shape shows where each blow lands. After the last one the boss stands open inside a gold ring.
+
+![Swings before and after](pictures/progress/2.4-swings-before-after.jpg)
+
+### 2.3 · 27 December
+**Asked:** look at the game and find what can be better.
+**Built:** fire burns behind the fighters, so you can see them. There are half as many monsters, but they are stronger and work together. Every boss has three stages that change the hall, and twelve have their own music.
+
+![Before and after](pictures/progress/2.3-before-after.jpg)
+
+### 2.2 · 27 December
+**Asked:** monsters that fight back, scarier bosses and traps, and a way to compare weapons.
+**Built:** monsters guard, strike back and attack from two sides. Bosses arrive in the dark, eyes first. There are six kinds of traps, and you can lay weapons side by side.
+
+### 2.1.1 · 27 December
+**Players said:** 2.1 is far too slow, and some bosses never show up.
+**Built:** the picture now gets lighter by itself when the computer can't keep up. The bosses always come, and every card can be chosen with a controller.
+
+### 2.1 · 26 December
+**Players said:** 2.0.1 is a bit better, but one boss can't be seen and The Long Fall plays badly.
+**Built:** changes in every realm. There is a new rope swing, time stops when you dodge late in The Stopped Hall, and The Flat Page became six places. Flying bosses no longer sink out of the picture.
+
+### 2.0 and 2.0.1 · 26 December
+**Players said:** 1.9 has bugs, shooting feels soulless, and you can see the pixels.
+**Built:** no new realm this time. One fight was made as good as possible first: the Kindler in The Drowned Cathedral. It got a sharp picture, simulated fire, heavier shots and better hands.
+
+### 1.6 to 1.9 · 25 and 26 December
+**Asked:** turn Asad's pictures into realms that each play differently.
+**Built:** four realms, one per version.
+
+| Version | Realm | What is special |
+|---|---|---|
+| 1.6 | The Stopped Hall | Shots hang in the air until the clock strikes |
+| 1.7 | The Kitchen Floor | You are as small as an ant, and a boot comes down |
+| 1.8 | The Unread Library | The paper floor burns, and the boss is a paper dragon |
+| 1.9 | The White Arena | Your steps draw a line, and a closed ring strikes |
+
+1.6 also brought dark music and a new main screen.
+
+### 1.4 and 1.5 · 25 December
+**Players said:** 1.3 is a 7 out of 10, and the second level is bad.
+**Built:** a lower camera, painted backgrounds and a new second level. You can throw your weapon. In 1.5 every hero got three weapons of their own.
+
+### 0.5 to 1.3 · 25 December
+**Asked:** play it yourself, judge it strictly, and keep improving.
+**Built:** nine versions in one night and morning.
+
+- A new story with spoken lines and two endings
+- 13 new monsters and seven kinds of halls
+- Heroes that change shape in every realm
+- Weapons with rarity and random powers
+- Two players on one keyboard
+
+### 0.4 · 24 December
+**Players said:** choosing a hero is still bad, the legs are in the ground, and the hand doesn't hold the sword.
+**Built:** hands that close round the weapon, heroes on a stone platform, a map, longer realms, and advice on which skill fits your hero.
+
+### 0.3 · 24 December
+**Players said:** 0.2 looks cheap, the camera is too low, and the controller doesn't work.
+**Built:** eight realms, four players on one screen, a view from above, flasks, an inventory, a forge, clothes and controller settings.
+
+![Weapons in the hand](pictures/progress/godot-0.3-weapons-in-hand.jpg)
+
+### 0.2 · 24 December
+**Asked, from a friend's list:** a workshop between runs, more weapons and spells, a boss for every level, and levels that play very differently.
+**Built:** five levels, among them a side-scroller, a black and white level and one with a grappling hook.
+
+![The Flat Page and The Quiet](pictures/progress/godot-0.2-flat-page-and-quiet.jpg)
+
+### 0.1 · 24 December
+**Asked:** a real 3D engine, and characters like Asad's dark paintings.
+**Built:** the first realm, The Drowned Cathedral, for Windows and Android.
+
+![The first fight in Godot](pictures/progress/godot-0.1-fight.jpg)
+
+---
+
+## The game in the browser (23 and 24 December)
+
+### Version 6 to 6.2 · 24 December
+**Asked:** look exactly like the stained-glass pictures.
+**Built:** heroes, monsters and floors of glass, and heroes that change shape in every realm. 6.2 added a tenth hero, the Glassblower.
+
+![Version 6.1 in play](pictures/progress/6.1-in-play.jpg)
+
+### Version 5 and 5.1 · 23 December
+**Players said:** 4.1 looks like an old console game, with a bad camera and stiff bodies.
+**Built:** recorded human movement, a new camera, real light, faces, and menus with pictures instead of text.
+
+![Version 5.1](pictures/progress/fights-5.1.jpg)
+
+### Version 4.1 · 23 December
+**Asked:** real 3D, longer levels, controllers and an inventory.
+**Built:** the first 3D version, with 3D heroes, monsters and weapons.
+
+![The first 3D version](pictures/progress/4-first-3d.jpg)
+
+### Version 3 · 23 December
+**Asked:** much better mechanics.
+**Built:** a perfect dodge, a big move for each hero, doors that show their reward, and elite monsters.
+
+![Version 3](pictures/progress/3-doors.jpg)
+
+### Version 2 · 23 December
+**Asked:** combat like Hades, more bosses, four players and a space realm.
+**Built:** all of these, with heroes that really walk and swing.
+
+### Version 1 · 23 December
+**Asked:** a roguelike in which every stage is a different kind of game, with a dark gothic look.
+**Built:** first a [design with pictures](design), then a game with nine heroes and four realms.
+
+---
+
+## What GitHub has of the older versions
+
+You can see how the files changed in the [list of changes](../../../commits/main). It has the full files of browser versions 1 to 6.2 and Godot versions 0.4, 1.5 and 2.3 to 2.5. For 1.0, 1.1 and 1.4 it has work in progress, and for 2.1 only the code. The other versions were not kept, so only their story is here. All of this was uploaded on 27 December, so GitHub shows that day for every older version.
