@@ -42,9 +42,9 @@ const HERO_TINT := Color(1, .62, .3)
 var mark: MeshInstance3D
 func foot_ring() -> void: # a thin ring under you with a point where you look: your eye finds it in any crowd
 	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 48
-	for i in n: var a := TAU * i / n; var b := TAU * (i + 1) / n; for v in [[a, .3], [b, .3], [b, .325], [a, .3], [b, .325], [a, .325]]: s.add_vertex(Vector3(sin(v[0]) * v[1], 0, cos(v[0]) * v[1]))
+	for i in n: var a := TAU * i / n; var b := TAU * (i + 1) / n; for v in [[a, .3], [b, .3], [b, .34], [a, .3], [b, .34], [a, .34]]: s.add_vertex(Vector3(sin(v[0]) * v[1], 0, cos(v[0]) * v[1]))
 	for v in [Vector3(-.075, 0, .34), Vector3(.075, 0, .34), Vector3(0, 0, .44)]: s.add_vertex(v)
-	mark = MeshInstance3D.new(); mark.mesh = s.commit(); var m := Fx.mat("foot"); m.set_shader_parameter("col", Color(G.TINT[seat] if G.seats else Color(1, .86, .55), .85)); mark.material_override = m; mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mark.position.y = .05; body.add_child(mark)
+	mark = MeshInstance3D.new(); mark.mesh = s.commit(); var m := Fx.mat("foot"); m.set_shader_parameter("col", Color(G.TINT[seat] if G.seats else Main_env.LINE.get(G.L.id, Main_env.GOLD), .95)); mark.material_override = m; mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mark.position.y = .05; body.add_child(mark)
 var G: Node3D # the main scene: foes, realm, shots
 var cls := ""; var weapon := ""; var held: Array = []; var D := {}; var w := {}; var body: Node3D; var mesh: MeshInstance3D; var skel: Skeleton3D; var ap: AnimationPlayer; var tree: AnimationTree; var glow: OmniLight3D
 var hp := 100.0; var mhp := 100.0; var vel := Vector3.ZERO; var kick := Vector3.ZERO; var aim := Vector3.ZERO; var face := Vector3.BACK; var yaw := 0.0
@@ -61,11 +61,11 @@ static func all_meshes(n: Node) -> Array: return n.find_children("*", "MeshInsta
 func setup(c: String, game: Node3D, arm := "") -> Hero:
 	weapon = arm; cls = c; G = game; D = G.HEROES[c]; mhp = float(D.hp); hp = mhp; dashes = int(D.da)
 	body = load("res://hero/%s.glb" % c).instantiate(); body.scale = Vector3.ONE * 2.0; add_child(body); skel = body.find_children("*", "Skeleton3D", true, false)[0]; mesh = all_meshes(body)[0]
-	var m := toon(c, "hero"); var ink := ShaderMaterial.new(); ink.shader = load("res://sh/ink.gdshader"); m.next_pass = ink; mesh.material_override = m; var xr := ShaderMaterial.new(); xr.shader = load("res://sh/xray.gdshader"); ink.next_pass = xr if not G.side else null; mesh.extra_cull_margin = 2; mesh.lod_bias = 1.0 if G.state in ["choose", "title"] else .25
-	if G.touch and G.state not in ["choose", "title"]: mesh.mesh = Lite.of(mesh.mesh, 10000)
+	var m := toon(c, "hero"); var ink := ShaderMaterial.new(); ink.shader = load("res://sh/ink.gdshader"); ink.set_shader_parameter("lit", float(G.state not in ["choose", "title", "hub", "lobby", "dress"])); m.next_pass = ink; mesh.material_override = m; var xr := ShaderMaterial.new(); xr.shader = load("res://sh/xray.gdshader"); ink.next_pass = xr if not G.side else null; mesh.extra_cull_margin = 2; mesh.lod_bias = 1.0 if G.state in ["choose", "title"] else .25
+	if G.state not in ["choose", "title"]: mesh.mesh = Lite.of(mesh.mesh, 10000 if G.touch else 40000)
 	ap = own_player(body)
 	take(weapon if weapon else D.weapon)
-	blend(); glow = OmniLight3D.new(); glow.position = Vector3(0, 2.0, 0); glow.light_color = HERO_TINT; glow.light_energy = 2.6; glow.light_specular = .03; glow.omni_range = 8; glow.omni_attenuation = 1.1; glow.shadow_enabled = not G.touch and G.seats.is_empty(); glow.light_size = .12; glow.light_volumetric_fog_energy = .7; glow.light_cull_mask = 1; glow.shadow_caster_mask = 1; add_child(glow)
+	blend(); glow = OmniLight3D.new(); glow.position = Vector3(0, 2.0, 0); glow.light_color = HERO_TINT; glow.light_energy = 2.6; glow.light_specular = .03; glow.omni_range = 8; glow.omni_attenuation = 1.1; glow.shadow_enabled = not G.touch and G.seats.is_empty() and Fx.quality > 1; glow.light_size = .12; glow.light_volumetric_fog_energy = .7; glow.light_cull_mask = 1; glow.shadow_caster_mask = 1; add_child(glow)
 	# the hero has a soft light of its own from the side of the camera, so the paint stays readable
 	for i in all_meshes(body): i.layers = 2
 	if G.has_method("arena"): foot_ring()
@@ -173,7 +173,7 @@ func tick(dt: float, inp: Dictionary) -> void:
 	if buf_dash > 0 and dashes > 0 and dash_t <= 0: go_dash(flat(mv) if mv.length() > .1 else flat(aim - position))
 	if dash_t > 0:
 		dash_t -= dt; vy = 0.0; if side: position = G.realm.step(position, dash_d * 1120 * U * (.5 + maxf(0, dash_t) / .17) * dt)
-		else: position += dash_d * 1120 * U * (.5 + maxf(0, dash_t) / .17) * dt; vel = dash_d * RUN; ghost_t += dt; if ghost_t > .035: ghost_t = 0; G.ghost(self)
+		else: position += dash_d * 1120 * U * (.5 + maxf(0, dash_t) / .17) * dt; vel = dash_d * RUN; ghost_t += dt; if ghost_t > (.035 if Fx.quality > 1 else .06): ghost_t = 0; G.ghost(self)
 		for e in G.foes.duplicate():
 			if not e.live() or G.gap(e, position) > e.r + .7: continue
 			if e.cracked > 0:
@@ -194,7 +194,7 @@ func tick(dt: float, inp: Dictionary) -> void:
 	if armless: inp = inp.merged({hit = false, hit_now = false, special = false, ult = false}, true)
 	if atk:
 		if atk.t < atk.h and atk.get("far", 0.0) > 0: # it arrives exactly when the blow lands
-			var st := minf(atk.far, atk.far * dt * quick / maxf(atk.h - atk.t, dt)); atk.far -= st; position = G.realm.step(position, face * st) if side else G.realm.fit(position + face * st, .32); if st > dt * 9: ghost_t += dt; if ghost_t > .035: ghost_t = 0; G.ghost(self)
+			var st := minf(atk.far, atk.far * dt * quick / maxf(atk.h - atk.t, dt)); atk.far -= st; position = G.realm.step(position, face * st) if side else G.realm.fit(position + face * st, .32); if st > dt * 9: ghost_t += dt; if ghost_t > (.035 if Fx.quality > 1 else .06): ghost_t = 0; G.ghost(self)
 		atk.t += dt * quick
 		if atk.push and atk.t >= atk.h - .06: kick += face * float(atk.push) * U * (1.15 if vel.length() > 1 else .8); atk.push = 0; trail_t = .16 + (atk.d - atk.h) * .45
 		if not atk.done and atk.t >= atk.h: atk.done = true; strike(atk.i)

@@ -1,0 +1,1 @@
+cd /tmp/f; (bash s.sh p1 cutter 3.2,3.9 level=1 hall=0 q=1 & bash s.sh p2 watcher 3.4,4.2 level=3 hall=0 q=1 & wait); python3 m.py v p1-0 p1-1 p2-0 p2-1; cat p1.log p2.log | grep -v "_process (res" | head

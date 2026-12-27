@@ -109,5 +109,5 @@ func _draw() -> void:
 	if G.state == "play" or G.trying(): edges(z)
 	if G.state == "hub" and G.done_i < G.STEPS.size(): steps(z)
 	var b: Foe = H.boss if H.boss and is_instance_valid(H.boss) and not H.boss.dead else null
-	if b and not hub: var w := 520.0 if touch else 760.0; var p := Vector2(z.x / 2 - w / 2, 58); say(Vector2(z.x / 2, 44), b.D.n, 38, Color(.95, .92, .86), true, true); gauge(p, w, 18, bhp, blag, Color(.72, .12, .1) if not b.low else Color(1, .35, .1)); for s in [-1, 1]: var e := Vector2(z.x / 2 + s * (w / 2 + 20), 67); gem(e, 14, GOLD); gem(e + Vector2(s * 18, 0), 7, GOLD.darkened(.3))
+	if b and not hub: var w := 520.0 if touch else 760.0; var p := Vector2(z.x / 2 - w / 2, 58); say(Vector2(z.x / 2, 44), b.D.n, 38, Color(.95, .92, .86), true, true); gauge(p, w, 18, bhp, blag, Color(.72, .12, .1) if not b.low else Color(1, .35, .1)); for s in [-1, 1]: var e := Vector2(z.x / 2 + s * (w / 2 + 20), 67); gem(e, 14, GOLD); gem(e + Vector2(s * 18, 0), 7, GOLD.darkened(.3)); gem(p + Vector2(w * (1.5 + s * .5) / 3, 9), 9, IRON if bhp < (1.5 + s * .5) / 3 else GOLD) # the two marks: there the hall changes
 	if b and not hub: var w := 520.0 if touch else 760.0; draw_line(Vector2(z.x / 2, 56), Vector2(z.x / 2, 78), Color(INK, .9), 3)

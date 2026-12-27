@@ -4,9 +4,9 @@ var phase := 0
 func next(L: Array) -> String:
 	if moves.is_empty(): moves = L.duplicate()
 	var m: String = moves.pop_front(); moves.append(m); return m
-func angry(a: String, b: String) -> bool: # once, at half
-	if low or hp > mhp * .5: return false
-	low = true; moves.clear(); G.hud.toast(a, b); Fx.sound("roar", position, 2); G.shake(.8); G.clear_shots(); Fx.ring(position + Vector3(0, tall * .5, 0), 9, Color(1, .4, .3), .7); return true
+func angry(_a: String, _b: String) -> bool: # once, when the second stage begins. what you read then stands in stage.gd
+	if low or hp > mhp * .66: return false
+	low = true; moves.clear(); G.clear_shots(); Fx.ring(position + Vector3(0, tall * .5, 0), 9, Color(1, .4, .3), .7); return true
 func strip_at(p: Vector3, d: Vector3, len: float, w: float, t: float, dm: float, c := Color(1, .23, .16)) -> void: # a line that burns when its time is up
 	var n := Fx.warn(p, d, len, w, c); warns.append({n = n, t = 0.0, m = t, free = true, f = func(): Fx.beam(p + (Vector3.ZERO if G.side else Vector3(0, .8, 0)), p + d * len + (Vector3.ZERO if G.side else Vector3(0, .8, 0)), w * 1.5, c.lightened(.4), .3); Fx.sound("laser", p, -6, .7); G.cut(p, d, len, w + .15, dm, p)})
 func mouth() -> Vector3: return position + Vector3(0, tall * .55, 0)
@@ -68,7 +68,7 @@ func rig(o: Node3D) -> void:
 	var s := Moves.skel_of(o); ap.add_animation_library("", Moves.library("isaude", "scythe", s, ap.get_node(ap.root_node))); Hero.hold(s, "weapon", "scythe"); ap.play("idle")
 	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(1.25, 1.25); q.mesh = m; var t := StandardMaterial3D.new(); t.albedo_texture = load("res://tex/rose.webp"); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.albedo_color = Color(2.6, 2.4, 2.2, .95); t.cull_mode = BaseMaterial3D.CULL_DISABLED; q.material_override = t; q.position = Vector3(0, 1.55, -.55); add_child(q); q.create_tween().set_loops().tween_property(q, "rotation:z", TAU, 16).as_relative()
 func isaude(to: Vector3, d: float, _dt: float) -> void:
-	if phase == 0 and hp < mhp * .66: phase = 1; turn_page("She takes the colours away", "The Quiet"); G.view(1, 0, 1.0); return
+	if phase == 0 and hp < mhp * .66: phase = 1; low = true; turn_page("She takes the colours away", "The Quiet"); G.view(1, 0, 1.0); return
 	if phase == 1 and hp < mhp * .33: phase = 2; low = true; turn_page("She draws you flat", "The Flat Page"); G.view(3.0, .8, 0); return
 	go(to, D.sp * (1.0 + phase * .15), 1.1 if d < 3.5 else .2); if cd > 0: return
 	match next([["cuts", "rose", "shards", "cuts", "panes"], ["cuts", "rings", "rose", "cuts", "mirrors"], ["cuts", "strokes", "mirrors", "cuts", "rose", "panes"]][phase]):

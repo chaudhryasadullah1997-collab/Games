@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c14girccsc668"
+path="res://.godot/imported/ef_wind01.efkefc-f57291c63e1a1b2b8a336644d9d059df.res"
+
+[deps]
+
+source_file="res://fx/effect-materials/ef_wind01.efkefc"
+dest_files=["res://.godot/imported/ef_wind01.efkefc-f57291c63e1a1b2b8a336644d9d059df.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

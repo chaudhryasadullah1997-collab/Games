@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://cnqoxikcyw36q"
+path="res://.godot/imported/RadiarNoise.efkmat-42de3300acbc2b925ca4e0e4725069d4.res"
+
+[deps]
+
+source_file="res://fx/sample-material2/Parts/RadiarNoise.efkmat"
+dest_files=["res://.godot/imported/RadiarNoise.efkmat-42de3300acbc2b925ca4e0e4725069d4.res"]
+
+[params]
+
+compress=true

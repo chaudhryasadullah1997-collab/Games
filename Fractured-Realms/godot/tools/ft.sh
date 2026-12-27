@@ -1,0 +1,1 @@
+cd /tmp/f; (FPS=30 bash s.sh w1 lamplighter 1.75,1.85,1.95,2.05 level=0 hall=0 q=1 swing & FPS=30 bash s.sh w2 cutter 1.75,1.85,1.95,2.05 level=0 hall=0 q=1 arm=scythe swing & wait); cat w?.log | grep -v "_process (res" | head; python3 m.py v w1-0 w1-1 w1-2 w1-3 w2-0 w2-1 w2-2 w2-3

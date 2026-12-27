@@ -1,0 +1,2 @@
+# cost.sh dir level q [touch] : env RES RM HALL
+cd $1; LEVEL=$2 HALL=${HALL:-2} Q=$3 TOUCH=$4 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout -s KILL ${TMO:-200} xvfb-run -a -s "-screen 0 1280x720x24" /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 ${RM:+--rendering-method $RM} --path . --windowed --resolution ${RES:-640x360} --audio-driver Dummy --fixed-fps 30 --script res://cost_test.gd 2>&1 | grep --line-buffered "COST\|SCRIPT"

@@ -1,0 +1,2 @@
+cd /root/gd/game; RES=1960x1100 bash ../near.sh /tmp/f/b1.jpg lamplighter blade idle 0 cutter cutters idle .3 inkwright spear idle .3 leadsmith maul idle .3 watcher bow idle .4 kindler staff idle 0 seamstress needle idle 0 & 
+RES=1960x1100 bash ../near.sh /tmp/f/b2.jpg bellringer bell idle 0 lensgrinder prism idle .3 inkwright scythe idle .3 leadsmith anchor idle .3 watcher rapier idle .4 seamstress crossbow idle 0 glassblower kiln idle 0;wait

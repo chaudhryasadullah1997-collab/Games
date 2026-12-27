@@ -1,0 +1,1 @@
+cd /tmp/f; printf '%s\n' "u-page watcher page 1 4" "u-page3 bellringer page 3 4" "u-page4 kindler page 4 6" "u-fall leadsmith fall 1 4" "u-fall4 cutter fall 4 6" "u-drowned lamplighter drowned 3 4 touch" | TMO=170 xargs -P3 -L1 bash st.sh; echo done > /tmp/f/lok/tour.done

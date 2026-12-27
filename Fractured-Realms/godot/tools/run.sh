@@ -1,0 +1,1 @@
+for l in ${@:-page fall}; do echo $l; done | xargs -P4 -I{} sh -c 'cd /root/gd/game; LEVEL={} timeout 100 /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --audio-driver Dummy --fixed-fps 30 --script res://run_test.gd 2>&1 | grep "^run\|SCRIPT" -A1 | head -5'

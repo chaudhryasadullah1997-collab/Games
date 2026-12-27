@@ -1,0 +1,1 @@
+cd /root/gd/game; printf '%s\n' "$@" | xargs -P4 -I{} sh -c 'LEVEL={} timeout 60 /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --audio-driver Dummy --fixed-fps 30 -s res://trap_test.gd > /tmp/f/trap-{}.log 2>&1; grep "^trap" /tmp/f/trap-{}.log; grep "SCRIPT" -A1 /tmp/f/trap-{}.log | sort | uniq -c | head -4' | cut -c1-200

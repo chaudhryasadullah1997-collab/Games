@@ -78,11 +78,11 @@ func lead_light(u: float) -> Vector3: var H: Dictionary = G.realm.halls[hall]; r
 func holds() -> bool: return KIND[k].has("holds") and not over
 func alive() -> Array: return L.filter(func(f): return is_instance_valid(f) and not f.dead)
 func feed(dt: float, every: float, most: int) -> void: # they keep coming
-	s -= dt * (1.5 if tw == "many" else 1.0); if s > 0 or G.foes.size() >= most + 3 * (G.heroes.size() - 1): return
+	s -= dt * (1.5 if tw == "many" else 1.0); if s > 0 or G.foes.size() >= ceili(most * .55) + 2 * (G.heroes.size() - 1): return
 	s = every; var at := Vector3.INF; var A := alive(); if k == "nests" and A: var q: Foe = A.pick_random(); at = G.realm.fit(q.position + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), .6, hall); Fx.shards(q.position + Vector3(0, 1.4, 0), 6, Color(1, .6, .25), 4); q.fl = .5
-	for i in 2:
-		n += 1; if n == 9: G.leader_due = true
-		G.spawn(pool.pick_random(), hall, at)
+	var q_: String = pool.pick_random(); for i in 2 if Foe.K[q_].has("weak") else 1: # one of the strong ones counts for two
+		n += 1; if n == 6: G.leader_due = true
+		G.spawn(q_, hall, at)
 func tick(dt: float) -> void:
 	if over: return
 	match k:
@@ -159,6 +159,6 @@ func leads(f: Foe, dt: float) -> bool:
 		return true
 	if k == "vigil" and f.get_instance_id() % 2 == 0 and not f.lead: # it does not even see you
 		var d: float = f.position.distance_to(c); f.face = G.hero.flat(c - f.position); if d > 1.7 + f.r: f.go(c, f.D.sp if f.D.sp > 0 else 60.0); return true
-		f.vel *= .7; hp -= dt * 2.6; if fmod(f.T, .35) < dt: Fx.beam(c + Vector3(0, 2.4, 0), f.position + Vector3(0, f.tall * .6, 0), .07, Color(1, .6, .2), .3)
+		f.vel *= .7; hp -= dt * 4.0; if fmod(f.T, .35) < dt: Fx.beam(c + Vector3(0, 2.4, 0), f.position + Vector3(0, f.tall * .6, 0), .07, Color(1, .6, .2), .3)
 		return true
 	return false

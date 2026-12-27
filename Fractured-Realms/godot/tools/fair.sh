@@ -1,0 +1,1 @@
+cd /root/gd/game; rm -f /tmp/f/fair-*.log; for i in "Easy kindler 1" "Easy lamplighter 2" "Normal kindler 3" "Normal cutter 4"; do set -- $i; timeout -s KILL 420 /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --audio-driver Dummy --fixed-fps 20 -- play $2 2400 mode=$1 seed=$3 > /tmp/f/fair-$1-$2.log 2>&1 & done; wait; echo done > /tmp/f/fair.done

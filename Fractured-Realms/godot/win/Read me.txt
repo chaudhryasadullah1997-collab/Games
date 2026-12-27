@@ -1,0 +1,146 @@
+FRACTURED REALMS 2.3
+
+NEW in 2.3: fights are easier to read. Fire burns behind the fighters, a bright line runs round
+your hero, and tips stand at the side. There are about half as many monsters, but they are stronger
+and work together: one guards the shooters, one comes at your back. Every boss now has three stages,
+marked on its health bar, and each stage changes its hall: water rises, lava runs over, the floor
+breaks away. Stay on the light, the stone or the paper that is left. Twelve bosses have
+music and a roar of their own.
+
+Start: double-click "Fractured Realms.exe". Windows may say it does not know the
+maker, because the file is not signed: choose "More info", then "Run anyway".
+Graphics is on Auto: the game lowers the picture by itself when the computer cannot
+keep up. To choose yourself: Settings, Graphics.
+To quit: the Quit button in the corner, or Quit in every menu. What you earned is kept.
+What you saved in earlier versions is kept.
+
+PLAYING TOGETHER, 2 TO 4 PLAYERS ON ONE SCREEN
+Title screen, Play together. Use a controller each, or share: one of you takes WASD and
+the mouse (Space joins), a second one the arrows and J, K, L (Enter joins). The lobby shows
+the buttons. On a controller, press A to join. Then choose your hero, weapon,
+spell and coat, and press A again when you are ready.
+Everybody has their own colour, health and flasks. When somebody falls, stand next to
+them for two seconds to help them up. The run ends when nobody stands any more.
+More players: more monsters, and they are stronger.
+
+BETWEEN TWO RUNS: THE WORKSHOP
+Tables      Left: the three weapons only your hero can lift. The third one costs glass.
+            Right: the spells you know. Take one.
+Anvil       Forge a weapon you own: every level makes it hit harder, for good.
+Kiln altar  Upgrades for yourself: more health, damage, dashes, a fourth flask...
+Wardrobe    Coats. Each one changes your numbers.
+Book        Your earlier runs.
+Chest       How hard it is, and vows: promises that make a run harder. Every vow pays
+            a fifth more glass.
+Straw knight  The first time, it teaches you the five moves. Try any weapon or spell on it. Your damage per second stands above it.
+Window in the floor  Your pattern. Every boss you beat leaves one pane; set it here, from
+            the middle outwards. Six of them change a rule of the fight and ask a price. You
+            can take them out and set them again as often as you like.
+Mirror      Choose which realm you go to, and start.
+
+A RUN
+Twelve realms, each with its own monsters and boss. Your hero is poured anew in every one:
+coral, porcelain, brass, amber, ink, stars, neon, embers, paper, candles, pen lines, stained glass. After every boss you choose the
+next one. The last one opens after four realms.
+Eleven realms have five halls each, the last one is a single great fight.
+The round map in the corner shows the halls, the monsters and the way on; the map
+button opens the whole realm. Settings can hide the small one.
+The halls differ in every run: holes in the floor, a great well, a trench, rows of columns.
+Throw monsters into a hole, or let them charge into it. A dash carries you across.
+When a hall is won, two panes stand before the gate. Each shows what waits in the next
+hall and what you get for it. The harder one pays better, and sometimes adds a twist.
+  The Hunt        Defeat everyone.
+  Black Nests     Break three nests. Monsters keep coming until the last one is gone.
+  The Vigil       Keep the great flame burning for 50 seconds.
+  Dead Lamps      Strike near a lamp to light it. They put them out again.
+  Walking Light   Stay inside the light that moves, the dark hurts.
+  Two Captains    Two strong ones at once.
+  Glass Thief     Catch it before it gets away.
+Golden arrows, and rings on the map, show where it has to be done.
+You carry three flasks. They fill again while you fight; a fountain fills one at once.
+A gold mark above a monster: it is cracked. Dash through it to shatter it and get your
+dashes back. The first blow after you change weapons is a double one.
+One monster in every hall leads the others: it has a name and two powers, and it calls them
+to strike all at once. Crack it before its ring is full. Below half its
+health every boss changes the hall you stand in.
+Whoever stands alone when a hall is won has something to tell you. So do the big things
+you find: a boat, a bell, a desk. What you learn is kept in the book in the workshop,
+and lights a pane in the window in its floor. Seven memories open the second ending.
+Weapons fall under a beam of light. White is plain, blue Fine, gold Masterwork, red Named.
+Better ones have powers of their own, and the card shows whether it beats yours. Only
+weapons somebody in your group can use fall. A weapon learns while you use it: after 40, 140
+and 320 monsters it knows one move more, for good. A named
+weapon you once found lies on your table for good. Carry two spare ones and change in the
+middle of a fight.
+In The White Arena you are the pen: your steps draw a line on the floor. Come back to where the
+line began and the ring closes: everyone inside is struck at once. Close it round a window in the
+floor and it gets its colour: red burns, blue freezes, yellow heals. Strike an ink pot and your
+line hits twice as hard for eight seconds. Wolves bite the line through; the giant wolf draws
+rings of its own. Dash across its line before it closes.
+  Colour It In    Three windows in the floor wait for their colour. Run a ring round each.
+
+In The Unread Library the floor is paper. Strike a candle stand and it falls: fire runs over the
+pages until it meets carpet or ink. Paper monsters burn twice as well and carry the fire along.
+Dash through fire and your weapon burns for six seconds. Strike the dragon's body with it and the
+fire runs up to its head. A new page turns over where one is gone.
+  The Last Word   Five books, five letters, one riddle. Strike them in the right order.
+
+On The Kitchen Floor you are as small as an ant, and somebody walks there. The foot comes down
+where you stand: lead the monsters under it and dash away. Strike a button and it flies through
+a whole crowd. Bread the foot breaks leaves crumbs that heal you.
+
+The Stopped Hall keeps clock time: shots hang in the air until the clock strikes. Hit one that
+hangs and it turns gold and flies back. The great hand sweeps the floor: jump it with a dash.
+In The Quiet a heavy blow turns the picture into ink for a blink. If you do not like flashes:
+Settings, Ink flashes in The Quiet.
+Throw your weapon at them. Your only one flies back to your hand; a spare one stays in the
+floor until you walk over it. In the bag you can drop a spare one for good.
+Barrels, bells, hydrants and glowing crystals can be struck: they hurt monsters, never you.
+Facets are cut stones: set one in your strike, your special or your spell and it changes
+how that works.
+Glass you earn stays yours when you die. A challenge you accept and fail ends the run.
+
+KEYS (all of them can be changed: Settings, Controls)
+                              CONTROLLER (Xbox / PlayStation)
+Move       W A S D or arrows  Left stick
+Strike     Left mouse         X / Square, or right trigger
+Special    Right mouse        Y / Triangle, or LB / L1
+Dash       Space or Shift     A / Cross
+Spell      E                  B / Circle, or left trigger
+Big move   R                  RB / R1
+Flask      Q                  D-pad up
+Next weapon X                 D-pad right
+Throw       G                 D-pad left
+Use, take  F or E             B / Circle
+Bag        I or Tab           View / Create
+Map        M                  D-pad down
+Menu       Escape             Menu / Options
+Turn the view   Z and C, or hold the middle mouse button    Right stick
+View behind you V             Press the right stick
+Nearer, further Mouse wheel
+
+The camera stands low now. Settings, Camera: Low, Middle or From above.
+
+Controllers: Settings, or Controller on the title screen. There you see your controller
+light up, and set the stick, the vibration, the aim help and Xbox or PlayStation names.
+
+CHOOSING A HERO: turn the hero with the right stick, or by holding the left mouse button
+and moving. Below stands what is recommended for that hero.
+
+"Recommended" on a weapon, a light or a spell: it goes well with your hero, weapon and
+what you already have. You can always take another one.
+
+IN THE LEVELS SEEN FROM THE SIDE
+Jump       Space (twice)      A / Cross
+Dash       Shift              B / Circle
+Spell      E                  Left trigger
+Hook       Hold right mouse   Hold Y / Triangle   (The Long Fall)
+Plunge     In the air: hold down and strike. What you land on throws you up again.
+
+A red arrow at the edge of the picture: a monster outside it is about to strike.
+The entrance of a boss can be skipped: strike or dash.
+
+Sounds, music and voices: made for this game with Mirelo and ElevenLabs (through Higgsfield).
+Movement of the characters, furniture and cars: KayKit and Quaternius (CC0).
+Spells: Effekseer (MIT). Pixel effects: pixelfx by Hugo Duprez, Patch (MIT).
+Engine: Godot (MIT), with Jolt Physics and Recast Navigation inside. Lettering: Grenze Gotisch and Alegreya Sans (SIL Open Font License).

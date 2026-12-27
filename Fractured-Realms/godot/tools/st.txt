@@ -1,0 +1,2 @@
+     0 s  drowned hall 1  light 115 flasks 3
+lamplighter/blade lost after 13 s, drowned hall 1 wave 1, kills 0, light 0/115, flasks 3, panes [], hardest 0, glass 0, warps 0, by Lamp Louse, hurt { "Lamp Louse": 42, "Rusted Knight": 69 }, boons [], curses [], left ["jelly 30", "knight 90", "jelly 30", "mite 16", "knight 90", "mite 16", "jelly 30", "knight 90", "jelly 30", "mite 16", "mite 16"]

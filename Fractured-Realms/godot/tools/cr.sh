@@ -1,0 +1,2 @@
+# cr.sh "parts" "classes" n : how often the engine falls over
+cd /root/gd/game; for i in 1 2 3 4; do (SKILL=$SK PARTS="$1" CLASSES="$2" timeout -s KILL ${3:-55} /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --audio-driver Dummy --fixed-fps 30 --script res://arms_test.gd > /tmp/f/cr-$4$i.log 2>&1) & done 2>/dev/null; wait; for i in 1 2 3 4; do echo "$1 | $(grep -c ' card ' /tmp/f/cr-$4$i.log) weapons, crash $(grep -c 'signal 11' /tmp/f/cr-$4$i.log) $(grep -h 'go (res' /tmp/f/cr-$4$i.log)"; done

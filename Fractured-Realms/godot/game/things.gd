@@ -36,7 +36,7 @@ static func hour() -> ArrayMesh:
 static func hourglass(R: Realm, p: Vector3, k: String) -> void:
 	var n := Node3D.new(); n.position = p; R.add_child(n); var g := model(n, "glass", Vector3(0, .35, 0), 0, 1.0, 6); var wood := StandardMaterial3D.new(); wood.albedo_color = Color(.14, .09, .06); wood.roughness = .6
 	var m := MeshInstance3D.new(); m.mesh = hour(); m.material_override = wood; n.add_child(m); g.create_tween().set_loops().tween_property(g, "rotation:y", TAU, 9).as_relative(); lamp(n, Vector3(0, 1.4, .8), Color(1, .7, .35), 2, 4)
-	var s := {p = p, r = 1.8, n = "The hourglass", t = ("Stay alive for 60 seconds" if k == "time" else "Defeat 20 monsters in 80 seconds") + " and take a rare light. Fail and your run ends here.", act = "Turn it over", i = 7}
+	var s := {p = p, r = 1.8, n = "The hourglass", t = ("Stay alive for 60 seconds" if k == "time" else "Defeat 12 monsters in 80 seconds") + " and take a rare light. Fail and your run ends here.", act = "Turn it over", i = 7}
 	s.f = func() -> void:
 		R.spots.erase(s); Fx.root.dare(k); var t := n.create_tween(); t.tween_property(n, "rotation:z", PI, .5).set_trans(Tween.TRANS_BACK); t.parallel().tween_property(n, "position:y", p.y + 2.0, .5)
 	R.spots.append(s)

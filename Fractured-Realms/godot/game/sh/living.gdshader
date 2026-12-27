@@ -15,7 +15,10 @@ void vertex() {
 	float s = length(MODEL_MATRIX[0].xyz); vec3 at = (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.)).xyz; vec2 x = vec2(cos(turn), sin(turn)); float along = 1.;
 	if (dot(dir, dir) > .01) { vec3 d = (VIEW_MATRIX * vec4(normalize(dir), 0.)).xyz; along = max(.35, length(d.xy)); x = d.xy / max(.001, length(d.xy)); }
 	vec2 p = VERTEX.xy - pivot; p.x *= along; p = x * p.x + vec2(-x.y, x.x) * p.y; vec3 v = at + vec3(p * s, 0.);
-	vec4 near = PROJECTION_MATRIX * vec4(v + normalize(-v) * s * .7, 1.); POSITION = PROJECTION_MATRIX * vec4(v, 1.); POSITION.z = near.z / near.w * POSITION.w; // drawn a little nearer, so that the floor does not cut it off
+	// fire lies behind whoever stands in it, so it never hides the fight: at most its own size further away, and never behind the floor
+	POSITION = PROJECTION_MATRIX * vec4(v, 1.); vec4 own = PROJECTION_MATRIX * vec4(v + normalize(v) * min(s, 2.5), 1.); float z = own.z / own.w;
+	if (abs(INV_VIEW_MATRIX[2].y) > .15) { vec3 d = mat3(INV_VIEW_MATRIX) * (v / -v.z); z = max(z, -PROJECTION_MATRIX[2][2] - PROJECTION_MATRIX[3][2] * d.y / max(.5, CAMERA_POSITION_WORLD.y - hero.y - .12)); }
+	POSITION.z = z * POSITION.w;
 	v_ = v; f_ = loop_ > .5 ? fract(TIME * loop_ / 36. + t) * 36. : min(t, .999) * 36.;
 }
 vec3 cell(vec2 uv, float i, vec2 dx, vec2 dy) { i = mod(floor(i), 36.); return textureGrad(sheet, (clamp(uv, .008, .992) + vec2(mod(i, 6.), floor(i / 6.))) / 6., dx / 6., dy / 6.).rgb; }

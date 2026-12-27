@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://dk0ue7375htrr"
+path="res://.godot/imported/mt_wind03_groundCrack.efkmat-99d005a9da2277a4c3e574567b84e222.res"
+
+[deps]
+
+source_file="res://fx/effect-materials/Materials/mt_wind03_groundCrack.efkmat"
+dest_files=["res://.godot/imported/mt_wind03_groundCrack.efkmat-99d005a9da2277a4c3e574567b84e222.res"]
+
+[params]
+
+compress=true

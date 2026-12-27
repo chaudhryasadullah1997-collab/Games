@@ -2,11 +2,13 @@
 extends SceneTree
 func _init() -> void: go.call_deferred()
 func go() -> void:
-	var id: String = OS.get_environment("LEVEL"); var G = load("res://main.tscn").instantiate(); root.add_child(G); for i in 2: await process_frame
-	var B = load("res://bot.gd").new(); B.A = PackedStringArray(["play", OS.get_environment("CLS") if OS.get_environment("CLS") else "kindler", "9999", "god", "level=" + id, "hall=4" if id != "window" else "hall=0"]); B.G = G; G.bot = B; G.add_child(B)
+	var id: String = OS.get_environment("LEVEL"); var G = load("res://main.tscn").instantiate(); root.add_child(G); if OS.get_environment("MODE"): G.mode = OS.get_environment("MODE")
+	for i in 2: await process_frame
+	var B = load("res://bot.gd").new(); B.A = PackedStringArray(["play", OS.get_environment("CLS") if OS.get_environment("CLS") else "kindler", "9999", "god", "level=" + id, "hall=" + (OS.get_environment("HALL") if OS.get_environment("HALL") else "4") if id != "window" else "hall=0", "real"]); B.G = G; G.bot = B; G.add_child(B)
 	var lost := 0.0; var worst := 0.0; var t := 0.0; var why := ""; var seen := false; var hp := 1.0; var last := 0
-	while t < 170:
-		await process_frame; t += 1 / 30.0; var b = G.hud.boss
+	while t < 230:
+		await process_frame; t += 1 / 30.0 if not OS.get_environment("FPS") else 1.0 / float(OS.get_environment("FPS")); if OS.get_environment("MASH"): (Input.action_press if Engine.get_process_frames() % 2 else Input.action_release).call("hit")
+		var b = G.hud.boss
 		if b == null or not is_instance_valid(b): if seen: break
 		if b == null or not is_instance_valid(b): continue
 		seen = true; hp = b.hp / b.mhp; if G.state != "play" or G.intro_t > 0: continue

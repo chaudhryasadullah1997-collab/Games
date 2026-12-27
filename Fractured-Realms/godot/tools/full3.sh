@@ -1,0 +1,1 @@
+cd /tmp/f; mkdir -p full; printf '%s\n' "$@" | xargs -P3 -I{} sh -c 'set -- {}; TMO=400 N=400 bash /tmp/f/runsnap.sh 1100 "$@" > /tmp/f/full/$1-$(echo "$*" | tr -c "a-z0-9\n" _).txt 2>&1'; echo all done >> full/end

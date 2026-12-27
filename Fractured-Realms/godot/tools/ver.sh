@@ -1,0 +1,2 @@
+# ver.sh dir q level times : seconds of the machine for the same fight
+cd $1; s=$(date +%s.%N); VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout -k 3 280 xvfb-run -a -s "-screen 0 1280x720x24" /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --windowed --resolution 960x540 --fixed-fps 15 -- shot /tmp/f/lok/ver-$5 kindler $4 level=$3 hall=2 q=$2 sc=1 god time ${W} >/tmp/f/lok/ver-$5.log 2>&1; echo "$5 q$2 $3 to $4 s: $(echo "$(date +%s.%N)-$s" | bc) s"

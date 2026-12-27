@@ -1,0 +1,2 @@
+# dr.sh q levels... : what a picture draws, two at a time, very small so that only the counting costs time
+Q=$1; shift; printf '%s\n' "$@" | xargs -P3 -I{} sh -c 'cd /root/gd/game; VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout -k 3 100 xvfb-run -a -s "-screen 0 640x360x24" /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --path . '"$RM"' --audio-driver Dummy --windowed --resolution 160x90 --fixed-fps 15 -- shot /tmp/f/lok/dr-{} kindler 3 level={} hall=2 q='$Q' sc=1 god time '"$W"' > /tmp/f/lok/dr-{}.log 2>&1; grep "^DR\|SCRIPT" /tmp/f/lok/dr-{}.log'

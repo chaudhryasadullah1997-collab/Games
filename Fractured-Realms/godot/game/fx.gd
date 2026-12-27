@@ -4,7 +4,7 @@ var root: Node3D; var side := false; var ball: SphereMesh; var orb_m: Material; 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for f in ["bell", "boom", "whoof", "bow", "crit", "dash", "die", "fell", "finish", "fire", "growl", "heavy", "hit", "hurt", "laser", "mend", "needle", "parry", "pickup", "power", "roar", "shatter", "shot", "slam", "step", "swing", "tick", "ui"]:
+	for f in ["bell", "boom", "whoof", "bow", "crit", "dash", "die", "fell", "finish", "fire", "growl", "heavy", "hit", "hurt", "laser", "mend", "needle", "parry", "pickup", "power", "roar", "shatter", "shot", "slam", "step", "swing", "tick", "ui"] + VOICES.map(func(v): return "roar_" + v):
 		snd[f] = ["", 0, 1, 2, 3].map(func(i): return "res://snd/%s%s.wav" % [f, i]).filter(func(p): return ResourceLoader.exists(p)).map(func(p): return load(p))
 	AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 	snd.flick = snd.pickup
@@ -22,16 +22,22 @@ func _ready() -> void:
 	quad = QuadMesh.new(); quad.size = Vector2.ONE * 2; font = load("res://ui/grenze.ttf")
 	ball = SphereMesh.new(); ball.radius = 1; ball.height = 2; ball.radial_segments = 16; ball.rings = 8; orb_m = mat("orb"); glow_m = mat("flat"); slash_m = mat("slash"); warn_m = mat("warn"); pillar_m = mat("pillar"); scorch_m = mat("scorch"); glint_m = mat("glint")
 
-func mat(n: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://sh/%s.gdshader" % n); return m
+var shaders := {} # held on to: a shader nobody uses for a moment would be made again from nothing at the next blow
+func mat(n: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); if not shaders.has(n): shaders[n] = load("res://sh/%s.gdshader" % n)
+	m.shader = shaders[n]; return m
 
+const VOICES := ["drowned", "page", "quiet", "fall", "space", "city", "forge", "clock", "kitchen", "library", "arena", "theatre"] # every boss roars with its own voice and has its own music (tools/bossmusic.py)
+var beast := "" # who rules this hall
 func sound(n: String, p := Vector3.INF, v := 0.0, pitch := 1.0) -> void:
+	if n == "roar" and beast: n = "roar_" + beast
 	var now := Time.get_ticks_msec(); if not snd.has(n) or now - last.get(n, -99) < 35: return
 	last[n] = now; for a in pools: if not a.playing: a.stream = snd[n].pick_random(); a.volume_db = v; a.pitch_scale = pitch * randf_range(.95, 1.06); a.global_position = p if p != Vector3.INF else get_viewport().get_camera_3d().global_position; a.play(); return
 func music(n: String) -> void:
 	if n and not songs.has(n): songs[n] = load("res://snd/music_%s.ogg" % n)
 	var f: AudioStream = songs.get(n)
 	if mus[0].stream == f and mus[0].playing: return
-	mus.reverse(); mus[0].stream = f; if f: f.loop = true; mus[0].play()
+	mus.reverse(); mus[0].stream = f; mus[0].pitch_scale = 1.0; if f: f.loop = true; mus[0].play()
 	if fading: fading.kill()
 	var t := create_tween().set_parallel(); fading = t; t.tween_property(mus[0], "volume_db", -7.0, 1.6).from(-40.0); t.tween_property(mus[1], "volume_db", -60.0, 1.6); t.chain().tween_callback(mus[1].stop)
 

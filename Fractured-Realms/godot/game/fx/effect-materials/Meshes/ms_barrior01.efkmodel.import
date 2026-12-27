@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://cjclbwop4ajwo"
+path="res://.godot/imported/ms_barrior01.efkmodel-b312d7b2c0ba8b697c921f9cbad35cac.res"
+
+[deps]
+
+source_file="res://fx/effect-materials/Meshes/ms_barrior01.efkmodel"
+dest_files=["res://.godot/imported/ms_barrior01.efkmodel-b312d7b2c0ba8b697c921f9cbad35cac.res"]
+
+[params]
+
+compress=true

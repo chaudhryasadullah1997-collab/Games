@@ -1,0 +1,1 @@
+mkdir -p /tmp/f/cores; ulimit -c unlimited; cd /root/gd/game; for i in 1 2 3 4; do (SKILL=1 CLASSES="$1" timeout -s KILL ${2:-55} /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --audio-driver Dummy --disable-crash-handler --fixed-fps 30 --script res://arms_test.gd > /tmp/f/co-$i.log 2>&1; echo "$i $? $(grep -c ' card ' /tmp/f/co-$i.log)") & done; wait

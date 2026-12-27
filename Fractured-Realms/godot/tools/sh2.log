@@ -1,0 +1,25 @@
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+     163800  x1365  ArrayMesh  120 shadow
+     136780  x14  stone_watcher.res @Node3D@186 9770
+      75750  x15  stone_inkwright.res @Node3D@186 5050
+      75348  x14  stone_seamstress.res @Node3D@186 5382
+      58608  x74  ArrayMesh  792 shadow
+      36720  x34  ArrayMesh  1080 shadow
+      32240  x26  ribcage.glb::ArrayMesh_ouwlf  1240
+      29506  x1  bigbell.glb::ArrayMesh_o184g bigbell 29506 shadow
+      26100  x50  ArrayMesh @Node3D@186 522 shadow
+      25000  x5  lampeater.glb::ArrayMesh_1pj2m lampeater 5000 shadow
+      20924  x1  beacon.glb::ArrayMesh_ljyun beacon 20924 shadow
+      20000  x4  wickless.glb::ArrayMesh_0ba0q wickless 5000 shadow
+      17568  x366  ArrayMesh  48 shadow
+      16800  x5  staff.glb::ArrayMesh_8r46o staff 3360
+      14243  x1  boat.glb::ArrayMesh_b20ty boat 14243 shadow
+       9792  x48  bone_A.glb::ArrayMesh_3yfna  204
+       9116  x53  ArrayMesh @Node3D@186 172 shadow
+       8760  x8  ArrayMesh @Node3D@186 1095
+       8314  x1  ArrayMesh Skeleton3D 8314 shadow
+       8314  x1  ArrayMesh @Skeleton3D@1686 8314
+       8314  x1  ArrayMesh Skeleton3D 8314
+       8314  x1  ArrayMesh @Skeleton3D@1671 8314
+COST drowned objects 1064 calls 629 triangles 677187 lights 91 nodes 1199

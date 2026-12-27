@@ -1,0 +1,1 @@
+cd /root/gd/game; for q in "$@"; do set -- $q; (timeout -s KILL 200 /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --audio-driver Dummy --fixed-fps 30 -- play $1 ${T:-150} god level=$2 ${@:3} > /tmp/f/fr-$1-$2.log 2>&1; echo "== $q"; grep -v "^$\|Godot E\|leaked" /tmp/f/fr-$1-$2.log | cut -c1-230 | tail -${LN:-12}) & done; wait

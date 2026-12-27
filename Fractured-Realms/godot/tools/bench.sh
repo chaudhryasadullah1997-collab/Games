@@ -1,0 +1,1 @@
+export BENCH="$1 $2 $3"; cd ${D:-/root/gd/game}; VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout -k 3 ${TMO:-580} xvfb-run -a -s "-screen 0 1280x720x24" /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --path . --rendering-method mobile --audio-driver Dummy --windowed --resolution 520x240 --script res://bench_test.gd 2>&1 | grep "BENCH\|SCRIPT\|at: G"

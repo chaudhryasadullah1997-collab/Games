@@ -1,0 +1,1 @@
+cd /tmp/f; rm -f b?-0.jpg; (bash s.sh b1 cutter 3.0 level=1 hall=2 q=1 & bash s.sh b2 watcher 3.6 level=2 hall=2 q=1 & wait); (bash s.sh b3 watcher 3.4 level=3 hall=2 q=1 & bash s.sh b4 bellringer 3.2 level=4 hall=0 q=1 & wait); cat b?.log | grep -v "_process (res" | head; python3 m.py v b1-0 b2-0 b3-0 b4-0; echo done

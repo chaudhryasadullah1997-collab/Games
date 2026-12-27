@@ -1,0 +1,1 @@
+cd /tmp/f; rm -f y?-0.jpg; (bash s.sh y1 cutter 1.2 hall=1 riddle swing q=1 & bash s.sh y2 cutter 1.9 level=2 hall=0 riddle swing q=1 & wait); cat y?.log | grep -v "_process (res" | head; python3 m.py v y1-0 y2-0; echo done

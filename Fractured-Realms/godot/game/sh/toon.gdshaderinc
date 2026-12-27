@@ -2,8 +2,12 @@
 #ifndef PAINT
 #define PAINT 0.
 #endif
+#ifndef KNEE
+#define KNEE 1.6
+#define SOFT .45
+#endif
 void light() {
-	float e = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) * ATTENUATION / PI; vec3 light_c = LIGHT_COLOR / (1. + max(e - 1.6, 0.) * .45); // a lamp close by brightens, it does not bleach
+	float e = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) * ATTENUATION / PI; vec3 light_c = LIGHT_COLOR / (1. + max(e - KNEE, 0.) * SOFT); // a lamp close by brightens, it does not bleach
 	vec3 lamp = mix(light_c, vec3(dot(light_c, vec3(.3, .59, .11))), PAINT);
 	float n = dot(NORMAL, LIGHT);
 	float s = smoothstep(-.12, .5, n) * .72 + smoothstep(.45, .8, n) * .28;

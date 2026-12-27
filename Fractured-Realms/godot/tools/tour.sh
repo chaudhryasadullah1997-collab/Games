@@ -1,0 +1,1 @@
+cd /tmp/f; printf '%s\n' "t-drowned bellringer drowned 2 4" "t-quiet watcher quiet 1 4" "t-space glassblower space 1 4" "t-city cutter city 2 4" "t-forge leadsmith forge 1 4" "t-kitchen seamstress kitchen 1 4" "t-library inkwright library 1 4" "t-arena lamplighter arena 1 4" "t-window kindler window 0 4" | TMO=170 xargs -P3 -L1 bash st.sh; echo done > /tmp/f/lok/tour.done

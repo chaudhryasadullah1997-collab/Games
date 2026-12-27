@@ -1,0 +1,1 @@
+cd /root/gd/game; for s in ${@}; do timeout 40 /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --headless --path . --check-only --script res://$s.gd 2>&1 | grep -A1 "SCRIPT ERROR" | grep -v "^--" | paste - - | grep -v 'not found: Fx\|"Fx"\|Could not resolve\|Could not parse global\|depended' | sed 's/SCRIPT ERROR: //;s/at: GDScript::reload//' | cut -c1-230 | head -12; done

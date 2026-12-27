@@ -50,7 +50,24 @@ func bag() -> void:
 	if seen.is_empty(): li.add_child(text("None yet. After every hall you choose one of three." if play else "In the workshop you carry none. They come back with every run.", 370, 19))
 	for k in seen: li.add_child(line(Data.BOONS[k].i, Data.BOONS[k].n + (" x%d" % seen[k] if seen[k] > 1 else ""), Data.BOONS[k].t, PALE))
 	for k in G.curses: li.add_child(line(Data.CURSES[k].i, Data.CURSES[k].n, Data.CURSES[k].t, Color(1, .45, .4)))
+	if rivals().size() > 1: M.add_child(button("Compare weapons", compare, 22))
 	var x := button("Close", G.shut, 24); R.add_child(x); first(one)
+func rivals() -> Array: # what you can choose from now: in the workshop all your own, in a run what you carry and what lies at your feet
+	var L: Array = [[G.weapon, G.made.get(G.weapon, {}), "In your hand"]]
+	if G.was == "hub": for n in Data.ARMS[G.cls]: if n != G.weapon: L.append([n, {}, "Yours" if Save.owned(n) else "Costs %d glass" % Data.LOCKED[n]])
+	if G.was != "hub": for n in G.bag: L.append([n, G.made.get(n, {}), "In your bag"])
+	if G.was != "hub" and G.near.has("found"): L.append([G.near.w, G.near.get("made", {}), "At your feet"])
+	return L.slice(0, 4)
+func to_hand(n: String) -> void:
+	if G.was != "hub": G.bag[G.bag.find(n)] = G.weapon
+	G.weapon = n; G.hero.take(n); Fx.sound("power"); compare()
+func compare() -> void:
+	open(); shade(.7); var L := rivals(); var v := box("Which weapon?"); var w := 230 if L.size() < 4 else 200; var g: GridContainer = versus(L, w); g.add_theme_constant_override("h_separation", 34); v.add_child(g); var one: Button
+	g.add_child(label("Good for", 19, DIM)); for q in L: var c := col(2); g.add_child(c); c.add_child(label(Data.WAY[q[0]][0], 20, GOLD)); c.add_child(text(Data.WAY[q[0]][1], w, 16, PALE))
+	g.add_child(label("Special", 19, DIM)); for q in L: var c := col(2); g.add_child(c); c.add_child(label(Hero.W[q[0]].sp, 20)); c.add_child(text(Hero.W[q[0]].spt, w, 15)); for t in Loot.words(q[1]): c.add_child(label("+ " + t, 16, Loot.colour(q[1])))
+	g.add_child(Control.new()); for i in L.size():
+		var n: String = L[i][0]; var can: bool = i > 0 and L[i][2] in ["Yours", "In your bag"]; var b := button("Take it" if can else L[i][2], to_hand.bind(n), 20); b.disabled = not can; mark(b, i == 0); g.add_child(b); if can and not one: one = b
+	var x := button("Back", bag, 24); v.add_child(x); first(one if one else x)
 func line(i: int, a: String, b: String, c: Color) -> Control: var r := row(12); r.add_child(badge(i, 50)); var v := col(0); v.add_child(label(a, 22, c)); v.add_child(text(b, 300, 16)); r.add_child(v); return r
 
 # ---------- the large map ----------

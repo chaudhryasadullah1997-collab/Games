@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://neg1580gw2w0"
+path="res://.godot/imported/mt_wind02.efkmat-606e87a0ef8e062240c0d801fa5f9064.res"
+
+[deps]
+
+source_file="res://fx/effect-materials/Materials/mt_wind02.efkmat"
+dest_files=["res://.godot/imported/mt_wind02.efkmat-606e87a0ef8e062240c0d801fa5f9064.res"]
+
+[params]
+
+compress=true

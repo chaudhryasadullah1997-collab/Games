@@ -1,0 +1,2 @@
+# copy of the source, without textures that do not change
+mkdir -p /mnt/project-files/fractured-realms/godot/work-1.4; cd /root/gd; tar czf /tmp/f/w14.tar.gz --exclude=.godot --exclude='*.keystore' --exclude=game/vid --exclude=game/kit --exclude=game/hero game; cp /tmp/f/w14.tar.gz /mnt/project-files/fractured-realms/godot/work-1.4/game-src.tar.gz; ls -la /mnt/project-files/fractured-realms/godot/work-1.4/

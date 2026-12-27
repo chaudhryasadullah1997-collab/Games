@@ -1,0 +1,2 @@
+# one.sh q level name : a real picture and what it costs
+cd /root/gd/game; VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout -k 3 110 xvfb-run -a -s "-screen 0 1280x720x24" /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --path . $RM --audio-driver Dummy --windowed --resolution 960x540 --fixed-fps 15 -- shot /tmp/f/lok/$3 ${C:-kindler} 3 level=$2 hall=${H:-2} q=$1 sc=1 god $W > /tmp/f/$3.txt 2>&1; ls /tmp/f/lok/$3*; grep "SCRIPT\|^DR" /tmp/f/$3.txt

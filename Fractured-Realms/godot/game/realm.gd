@@ -9,7 +9,7 @@ var links: Array = [] # {a, b, open, gate}
 var plan := {}; var start := Vector3(0, 0, 3.4); var spots: Array = []; var lands: Array = []; var kegs: Array = []; var blocks_: Array = [] # {c, x, z, a}: furniture you walk round
 var look_ := "stone" # stone, forge, space or city
 var lock := -1 # the hall the hero is shut in while there is a fight
-var hearths: Array = []; var stone: ShaderMaterial; var trim: ShaderMaterial; var dark: ShaderMaterial; var noise: Texture2D; var rips := PackedVector4Array(); var rip_i := 0
+var hearths: Array = []; var traps: Array = []; var stone: ShaderMaterial; var trim: ShaderMaterial; var dark: ShaderMaterial; var noise: Texture2D; var rips := PackedVector4Array(); var rip_i := 0
 
 static func ring_pos(c: Vector3, r: float, a: float) -> Vector3: return c + Vector3(cos(a) * r, 0, sin(a) * r)
 # how high the floor lies at a place, water level is WATER
