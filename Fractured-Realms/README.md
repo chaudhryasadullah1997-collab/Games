@@ -4,14 +4,16 @@ A 3D action roguelike for Windows and Android, for one to four players on one sc
 
 ![Bosses in their third stage](pictures/progress/2.3-bosses-stage-3.jpg)
 
-## Download version 2.5
+## Download the game
+
+**[Go to the downloads](../../../releases)** and pick the file for your device. The newest version is 2.5.
 
 | For | File | How to start |
 |---|---|---|
-| **Windows** | **[Download for Windows](../../../releases/download/fractured-realms-2.5/Fractured-Realms-2.5-Windows.zip)** (492 MB) | Unzip it, then double-click **Fractured Realms.exe**. If Windows warns you, choose *More info*, then *Run anyway*. |
-| **Android** | **[Download for Android](../../../releases/download/fractured-realms-2.5/Fractured-Realms-2.5-Android.apk)** (298 MB) | Open the file on your phone and allow the installation. |
+| **Windows** | The one that ends in **Windows.zip** (492 MB) | Unzip it, then double-click **Fractured Realms.exe**. If Windows warns you, choose *More info*, then *Run anyway*. |
+| **Android** | The one that ends in **Android.apk** (298 MB) | Open the file on your phone and allow the installation. |
 
-Older versions are on the [downloads page](../../../releases). The green *Code* button on GitHub gives you the files we build the game from, not the game itself.
+The green *Code* button on GitHub gives you the files we build the game from, not the game itself.
 
 ## What you do in it
 
