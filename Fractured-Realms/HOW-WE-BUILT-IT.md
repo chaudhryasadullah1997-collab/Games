@@ -58,7 +58,15 @@ The first version ran in a web browser on 23 December 2026. A day later the game
 
 The licence texts are in [licences](licences).
 
-### In the browser version
+### In version 2.7, the browser realm
+
+| What | What it does | Licence |
+|---|---|---|
+| [Babylon.js](https://github.com/BabylonJS/Babylon.js) | The engine it runs on | Apache 2.0 |
+
+Its models, movement, sounds and pictures come from the full game.
+
+### In the first browser version
 
 | What | What it does | Licence |
 |---|---|---|
@@ -80,7 +88,6 @@ The licence texts are in [licences](licences).
 
 | What | Why |
 |---|---|
-| [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Being tried out for a version in the browser |
 | [Terrain3D](https://github.com/TokisanGames/Terrain3D) | Meant for an outdoor realm that is not built yet |
 | [claude-code-game-studios](https://github.com/donchitos/claude-code-game-studios) and [godogen](https://github.com/htdt/godogen) | Read for advice and checklists |
 | [sprite-gen](https://github.com/aldegad/sprite-gen) | Its picture-cutting steps could help the pixel realm later |
