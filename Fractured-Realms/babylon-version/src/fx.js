@@ -27,35 +27,36 @@ else if (kind > 3.5 && kind < 4.5) { float an = abs(atan(u.y, u.x)), e = (wide -
 else if (kind > 4.5) { if (r > 1.) discard; float q = mix(.55, .97, p); hot = smoothstep(.02 + w, .0, abs(r - q)) + smoothstep(.012 + w, .0, abs(r - .55)) * .5; a = .22 * smoothstep(q, .5, r) * step(r, q); }
 else { if (r > 1.) discard; hot = smoothstep(.035 + w, .02, abs(r - .95)); a = smoothstep(.75, .95, r) * step(r, .95) * .45; }
 a += hot; gl_FragColor = vec4(mix(col.rgb, vec3(1.), .2 * min(hot, 1.)) * (.92 + hot * .4), clamp(a, 0., 1.) * col.a); }`, { ...U, blend: 'mix' })
-    this.warns = this.pool(20, () => this.mesh(flat(), warn(), { pull: .035, order: 2 }))
+    this.warns = this.pool(38, () => this.mesh(flat(), warn(), { pull: .035, order: 2 }))
     // a blow: a crescent that runs round
     const slashV = `precision highp float; attribute vec3 position; attribute vec2 uv; uniform mat4 world; uniform mat4 viewProjection; uniform float reach; uniform float wide; uniform float inn; varying vec2 vUV; varying vec3 wp; void main() { vUV = uv; float a = (position.x - .5) * wide, r = reach * mix(inn, 1., position.y); vec4 w = world * vec4(sin(a) * r, .12 * sin(position.x * 3.14159), cos(a) * r, 1.); wp = w.xyz; gl_Position = viewProjection * w; }`
     const slash = shader('slash', `uniform float p; uniform vec4 col; float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1., 0.), vec2(12.9, 78.2)), dot(i + vec2(0., 1.), vec2(12.9, 78.2)), dot(i + 1., vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void main() { float head = p * 1.9 + .06, x = vUV.x, y = vUV.y, back = head - x - abs(y - .93) * .3, on = smoothstep(0., .07, back) * exp(-back * 2.6), thin = smoothstep(0., .25, x) * smoothstep(1.02, .9, x), in_ = 1. - .92 * pow(max(sin(clamp(x, 0., 1.) * 3.14159), 0.), .7);
 float body = smoothstep(in_, in_ + .45, y) * pow(clamp(y, 0., 1.), 2.) * smoothstep(1., .96, y) + smoothstep(.05, 0., abs(y - .93)) * 1.7, streak = .55 + .75 * n2(vec2(x * 5. - p * 6., y * 22.)), a = body * streak * on * thin * (1. - smoothstep(.55, 1., p)); gl_FragColor = vec4(mix(col.rgb, vec3(1.), smoothstep(.75, 1., y) * .45 * on) * a * 1.7, a); }`, { vert: slashV, uniforms: ['p', 'col', 'reach', 'wide', 'inn'] })
-    this.slashes = this.pool(12, () => this.mesh(strip(28), slash(), { order: 5 }))
+    this.slashes = this.pool(16, () => this.mesh(strip(28), slash(), { order: 5 }))
     // sparks and shards
     const spark = shader('spark', `varying vec4 col; varying vec4 more; void main() { vec2 u = vUV * 2. - 1.; float r = more.x > .5 ? max(abs(u.x) + abs(u.y) * .8, 0.) : length(u), a = more.x > .5 ? smoothstep(1., .8, r) : smoothstep(1., 0., r); a *= a; gl_FragColor = vec4(mix(col.rgb, vec3(1.), more.x > .5 ? 0. : smoothstep(.55, 1., a) * .6) * a * col.a, a * col.a); }`, { vert: manyV })
-    this.sparks = this.crowd('sparks', spark(), max.sparks, 6); this.bits = []
+    this.sparks = this.crowd('sparks', spark(), max.sparks + 40, 6); this.bits = []
     const puff = shader('puff', `uniform sampler2D wav; varying vec4 col; varying vec4 more; void main() { vec2 u = vUV * 2. - 1.; float r = length(u), n = texture2D(wav, vUV * .35 + more.x).x; float a = smoothstep(1., .25, r + (n - .5) * .9) * col.a; gl_FragColor = vec4(col.rgb * (.7 + n * .6), a); }`, { vert: manyV, blend: 'mix', samplers: ['wav'] })
     const pm = puff(); pm.setTexture('wav', noise()); this.puffs = this.crowd('puffs', pm, 40, 4); this.clouds = []
     // fire: a sheet of 6 x 6 pictures. red is heat, green how thick it is, blue the light on its smoke
     const fire = shader('fire', `uniform sampler2D sheet; varying vec4 col; varying vec4 more; vec3 cell(vec2 uv, float i) { i = mod(floor(i), 36.); return texture2D(sheet, (clamp(vec2(uv.x, 1. - uv.y), .01, .99) + vec2(mod(i, 6.), floor(i / 6.))) / 6.).rgb; }
 void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more.x)); float heat = clamp(a.r * 1.5, 0., 1.); vec3 c = pow(max(col.rgb, vec3(.004)), vec3(mix(1.7, .36, smoothstep(.15, .95, heat)))) * mix(.5, 1.7, heat * heat) * smoothstep(.02, .3, heat); float cover = clamp(a.g * mix(.35, 1., smoothstep(.05, .4, heat)), 0., .94) * col.a; gl_FragColor = vec4(c * col.a + vec3(.05, .055, .06) * a.b * col.a * .5, cover); }`, { vert: manyV, blend: 'premul', samplers: ['sheet'] })
-    const fm = fire(); fm.setTexture('sheet', tex('flame', { mips: true })); this.flames = this.crowd('flames', fm, 48, 3); const bm = fire(); bm.setTexture('sheet', tex('burst', { mips: true })); this.bursts = this.crowd('bursts', bm, 14, 5); this.booms = []
-    const halo = shader('halo', `varying vec4 col; void main() { float r = length(vUV * 2. - 1.), a = pow(max(0., 1. - r), 2.2) * col.a; gl_FragColor = vec4(col.rgb * a, a); }`, { vert: manyV }); this.halos = this.crowd('halos', halo(), 40, 3); this.glows = []
+    const fm = fire(); fm.setTexture('sheet', tex('flame', { mips: true })); this.flames = this.crowd('flames', fm, 72, 3); const bm = fire(); bm.setTexture('sheet', tex('burst', { mips: true })); this.bursts = this.crowd('bursts', bm, 20, 5); this.booms = []
+    // a soft light, or with more.x a straight ray
+    const halo = shader('halo', `varying vec4 col; varying vec4 more; void main() { vec2 u = abs(vUV * 2. - 1.); float r = length(u), a = (more.x > .5 ? pow(1. - u.y, 1.4) * smoothstep(1., .82, u.x) : pow(max(0., 1. - r), 2.2)) * col.a; gl_FragColor = vec4(col.rgb * a, a); }`, { vert: manyV }); this.halos = this.crowd('halos', halo(), 150, 3); this.glows = []; this.rays = []; this.blazes = []
     // the ribbon a swung weapon leaves
     const trail = shader('trail', `uniform vec4 col; float h1(float p) { return fract(sin(p * 91.7) * 43758.5); } void main() { float a = pow(clamp(1. - vUV.x, 0., 1.), 1.5) * smoothstep(0., .22, vUV.x), y = clamp(vUV.y, 0., 1.), line = mix(h1(floor(y * 13.)), h1(floor(y * 13.) + 1.), fract(y * 13.)), body = pow(y, 1.6) * (.35 + .75 * line) + smoothstep(.12, 0., abs(y - .94)) * 1.3; a *= body; gl_FragColor = vec4(mix(col.rgb, vec3(1.), smoothstep(.8, 1., y) * a * .35) * a, a); }`, { uniforms: ['col'] })
     this.trailMat = trail
     // shots: a small white heart, a body in its own colour, a dark edge so it stands out on any floor
-    const orb = shader('orb', `varying vec4 col; varying vec4 more; void main() { float r = length(vUV * 2. - 1.); if (r > 1.) discard; float f = 1. - r; vec3 c = mix(col.rgb * .1, col.rgb * (.6 + .7 * f), smoothstep(.10, .24, f)); gl_FragColor = vec4(mix(c, vec3(1.), smoothstep(.45, .7, f)), 1.); }`, { vert: manyV, blend: 'mix' }); this.orbs = this.crowd('orbs', orb(), 48, 6)
+    const orb = shader('orb', `varying vec4 col; varying vec4 more; void main() { float r = length(vUV * 2. - 1.); if (r > 1.) discard; float f = 1. - r; vec3 c = mix(col.rgb * .1, col.rgb * (.6 + .7 * f), smoothstep(.10, .24, f)); gl_FragColor = vec4(mix(c, vec3(1.), smoothstep(.45, .7, f)), 1.); }`, { vert: manyV, blend: 'mix' }); this.orbs = this.crowd('orbs', orb(), 90, 6)
     // a wall of water that crosses the hall
     const tide = shader('tide', `uniform sampler2D wav; uniform float p; uniform float pTime; uniform vec4 col; void main() { float n = texture2D(wav, vec2(wp.x * .09, vUV.y * .4 - pTime * .5) + wp.zz * .03).x, y = vUV.y + (n - .5) * .5; float a = smoothstep(1., .55, y) * (.35 + .65 * smoothstep(.35, .7, n + (1. - vUV.y) * .3)); float foam = smoothstep(.16, .0, abs(y - .72)); gl_FragColor = vec4(mix(col.rgb * (.35 + n * .7), vec3(.8, 1., .97), foam * .8), a * p); }`, { blend: 'mix', uniforms: ['p', 'col'], samplers: ['wav'] })
     this.tides = this.pool(4, () => { const m = tide(); m.setTexture('wav', noise()); return this.mesh(upright(), m, { order: 4 }) })
     // moonlight that falls in
-    const ray = shader('ray', `uniform sampler2D wav; uniform float pTime; void main() { float n = texture2D(wav, vec2(wp.x * .06 + pTime * .012, wp.y * .05 - pTime * .008)).x, s = smoothstep(0., .35, vUV.x) * smoothstep(1., .65, vUV.x); float a = s * smoothstep(0., .5, vUV.y) * smoothstep(1., .8, vUV.y) * (.35 + n * .9) * .085; gl_FragColor = vec4(vec3(.45, .85, .88) * a, a); }`, { samplers: ['wav'] })
+    const ray = shader('ray', `uniform vec3 tint; uniform sampler2D wav; uniform float pTime; void main() { float n = texture2D(wav, vec2(wp.x * .06 + pTime * .012, wp.y * .05 - pTime * .008)).x, s = smoothstep(0., .35, vUV.x) * smoothstep(1., .65, vUV.x); float a = s * smoothstep(0., .5, vUV.y) * smoothstep(1., .8, vUV.y) * (.35 + n * .9) * .085; gl_FragColor = vec4(tint * a, a); }`, { uniforms: ['tint'], samplers: ['wav'] })
     this.ray = () => { const m = ray(); m.setTexture('wav', noise()); return this.mesh(upright(), m, { order: 7 }) }
-    this.lights = []; this.hot = []
+    this.lights = []
   }
   mesh (d, mat, { pull = 0, order = 3 } = {}) { const m = new Mesh('fx', this.scene); d.applyToMesh(m, true); mat.setFloat('pull', pull); m.material = mat; m.isPickable = false; m.alphaIndex = order; m.alwaysSelectAsActiveMesh = true; m.doNotSyncBoundingInfo = true; return m }
   pool (n, make) { const L = []; for (let i = 0; i < n; i++) { const m = make(); m.setEnabled(false); L.push({ m, free: true }) } return L }
@@ -67,8 +68,9 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
   end () { for (const c of [this.sparks, this.puffs, this.flames, this.bursts, this.halos, this.orbs]) { c.m.setEnabled(c.i > 0); c.m.thinInstanceCount = c.i; if (c.i) c.m.thinInstanceBufferUpdated('matrix') } }
 
   // a warning on the floor. shape: circle, strip, fan, gold
-  warn (shape, p, { r = 1, dir = 0, wide = .5, col = [1, .20, .13] } = {}) {
-    const o = this.take(this.warns), M = o.m.material, kind = { circle: 0, strip: 1, ring: 2, fan: 4, gold: 5 }[shape]; o.y = (p.y ?? 0) + .1; M.setFloat('kind', kind); M.setFloat('p', 0); M.setFloat('wide', wide); M.setVector4("col", { x: col[0], y: col[1], z: col[2], w: 1 })
+  warn (shape, p, o) { return this.shape(this.take(this.warns), shape, p, o) }
+  shape (o, shape, p, { r = 1, dir = 0, wide = .5, col = [1, .20, .13] } = {}) {
+    const M = o.m.material, kind = { circle: 0, strip: 1, ring: 2, sound: 3, fan: 4, gold: 5 }[shape]; o.y = (p.y ?? 0) + .1; M.setFloat('kind', kind); M.setFloat('p', 0); M.setFloat('wide', wide); M.setVector4("col", { x: col[0], y: col[1], z: col[2], w: 1 })
     o.m.rotation.set(0, dir - Math.PI / 2, 0); if (shape === 'strip') { o.m.scaling.set(r / 2, 1, wide); o.m.position.set(p.x + Math.sin(dir) * r / 2, o.y, p.z + Math.cos(dir) * r / 2) } else { o.m.scaling.set(r, 1, r); o.m.position.set(p.x, o.y, p.z) }
     o.set = v => M.setFloat('p', clamp(v, 0, 1)); o.done = () => { if (!o.free) this.give(o); o.done = () => {} }; return o
   }
@@ -83,17 +85,21 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
   boom (x, y, z, r, col = [1, .45, .14], t = .7) { this.booms.push({ x, y, z, r, c: col, t: 0, m: t }); this.flash(x, y, z, col, r * 3.4, 3.2, .35); this.sparksAt(x, y, z, 14, [1, .7, .3], 8, .1) }
   flash (x, y, z, col, r = 7, k = 3, t = .3) { this.lights.push({ x, y, z, c: col, r, k, t: 0, m: t }) }
   glint (x, y, z, s = 1.2, col = [1, .95, .85], t = .22) { this.glows.push({ x, y, z, s, c: col, t: 0, m: t }) }
-  run (t, f, end) { f(0); this.later.push({ t: 0, m: t, f, end }) }
+  beam (a, b, wide, col, t = .15) { if (this.rays.length < 60) this.rays.push({ a: { ...a }, b: { ...b }, w: wide, c: col, t: 0, m: t }) } // a straight ray of light from a to b
+  blaze (x, y, z, s, col, t = .3) { if (this.blazes.length < 30) this.blazes.push({ x, y, z, s, c: col, t: 0, m: t, k: rand(0, 36) }) }
+  run (t, f, end) { f(0, 0); this.later.push({ t: 0, m: t, f, end }) }
   wait (t, f) { this.later.push({ t: 0, m: t, end: f }) }
   tick (dt) {
-    this.t += dt; const L = this.later; for (let i = 0; i < L.length; i++) { const o = L[i]; o.t += dt; if (o.f) o.f(Math.min(1, o.t / o.m)); if (o.t >= o.m) { L.splice(i--, 1); o.end?.() } }
+    this.t += dt; const L = this.later; for (let i = 0; i < L.length; i++) { const o = L[i]; o.t += dt; if (o.f) o.f(Math.min(1, o.t / o.m), dt); if (o.t >= o.m) { L.splice(i--, 1); o.end?.() } }
     const old = q => q.t < q.m; for (const b of this.bits) { b.t += dt; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt } this.bits = this.bits.filter(old)
-    for (const c of this.clouds) { c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt } this.clouds = this.clouds.filter(old); for (const b of this.booms) b.t += dt; this.booms = this.booms.filter(old); for (const b of this.glows) b.t += dt; this.glows = this.glows.filter(old); for (const b of this.lights) b.t += dt; this.lights = this.lights.filter(old)
+    for (const c of this.clouds) { c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt } this.clouds = this.clouds.filter(old); for (const b of this.booms) b.t += dt; this.booms = this.booms.filter(old); for (const b of this.glows) b.t += dt; this.glows = this.glows.filter(old); for (const b of this.lights) b.t += dt; this.lights = this.lights.filter(old); for (const b of this.rays) b.t += dt; this.rays = this.rays.filter(old); for (const b of this.blazes) b.t += dt; this.blazes = this.blazes.filter(old)
   }
   draw () { // after everything has moved
     for (const b of this.bits) { const k = 1 - b.t / b.m; this.one(this.sparks, b.x, b.y, b.z, b.s * (b.k ? 1 : .5 + .5 * k), b.c, Math.min(1, k * 2), b.k ? { f: 1, turn: b.turn + b.t * 9, tall: .55 } : { vx: b.vx, vy: b.vy, vz: b.vz, long: .22 }) }
     for (const c of this.clouds) { const k = c.t / c.m; this.one(this.puffs, c.x, c.y, c.z, c.s * (.6 + k), c.c, c.a * (1 - k), { f: c.k, turn: c.k }) }
     for (const b of this.booms) { const k = b.t / b.m; this.one(this.bursts, b.x, b.y, b.z, b.r * 1.25, b.c, 1 - Math.max(0, k * 3 - 2), { f: Math.min(34.9, k * 36), near: .4 }) }
+    for (const b of this.rays) { const k = 1 - b.t / b.m, v = [b.b.x - b.a.x, b.b.y - b.a.y, b.b.z - b.a.z], s = b.w * (.4 + .6 * k); this.one(this.halos, (b.a.x + b.b.x) / 2, (b.a.y + b.b.y) / 2, (b.a.z + b.b.z) / 2, s, b.c, k, { vx: v[0], vy: v[1], vz: v[2], long: .5 / s, f: 1, near: .3 }) }
+    for (const b of this.blazes) { const k = b.t / b.m; this.one(this.flames, b.x, b.y, b.z, b.s * (.7 + .5 * k), b.c, 1 - k * k, { f: (b.k + this.t * 40) % 36, near: .3 }) }
     for (const g of this.glows) { const k = g.t / g.m, s = Math.sin(k * Math.PI); this.one(this.halos, g.x, g.y, g.z, g.s * s, g.c, 1, { near: .8 }); this.one(this.halos, g.x, g.y, g.z, g.s * 1.9 * s, [1, 1, 1], 1, { tall: .05, near: .8 }); this.one(this.halos, g.x, g.y, g.z, g.s * 1.9 * s, [1, 1, 1], 1, { tall: .05, turn: Math.PI / 2, near: .8 }) }
   }
 }
@@ -104,6 +110,7 @@ export class Trail {
     const n = this.n = 42, d = strip(n); this.mat = fx.trailMat(); this.mat.setVector4('col', { x: col[0], y: col[1], z: col[2], w: 1 }); this.m = new Mesh('trail', fx.scene); d.applyToMesh(this.m, true); this.m.material = this.mat; this.m.alphaIndex = 5; this.m.isPickable = false; this.m.alwaysSelectAsActiveMesh = true; this.m.doNotSyncBoundingInfo = true
     this.P = new Float32Array((n + 1) * 6); this.U = new Float32Array((n + 1) * 4); this.L = []; this.from = from; this.to = to; this.on = 0; this.m.setEnabled(false)
   }
+  dispose () { this.m.dispose() }
   tick (dt, node, o) { // o: the shoulder; between two pictures the ribbon goes round it, not straight
     this.on -= dt; for (const q of this.L) q.t += dt; this.L = this.L.filter(q => q.t < .2)
     if (this.on > 0) { const w = node.computeWorldMatrix(true).m, at = l => [w[0] * l + w[12] - o.x, w[1] * l + w[13] - o.y, w[2] * l + w[14] - o.z]; this.L.unshift({ a: at(this.from), b: at(this.to), t: 0, o }) }

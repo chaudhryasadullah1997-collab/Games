@@ -1,37 +1,53 @@
 // Takes what the browser needs out of the Godot project and makes it light: fewer corners, smaller pictures, mp3 sound.
+// Everything lands in a folder of public/a: core (always loaded), h-NAME (one hero with three weapons), knight, r-NAME (one realm). The game loads a folder when it needs it.
 import { NodeIO } from '@gltf-transform/core'
 import { weld, simplify, prune, dedup, quantize } from '@gltf-transform/functions'
-import { KHRMeshQuantization } from '@gltf-transform/extensions'
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, copyFileSync, writeFileSync, readFileSync, statSync } from 'node:fs'
+import { mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
+import { HEROES, REALMS } from '../src/data.js'
 const SRC = process.env.GODOT || '../godot/game', OUT = 'public/a'
-mkdirSync(OUT, { recursive: true }); await MeshoptSimplifier.ready
-const io = new NodeIO().registerExtensions([KHRMeshQuantization])
-const kb = f => Math.round(statSync(f).size / 1024) + ' KB'
-// name: [file, triangles to keep]
-const MODELS = { lamplighter: ['hero/lamplighter', 12000], knight: ['foe/knight', 7000], halberd: ['foe/halberd', 7000], wickless: ['foe/wickless', 7000], snuffer: ['foe/snuffer', 8000], lampeater: ['foe/lampeater', 4000], jelly: ['foe/jelly', 3000], statue: ['hero/watcher', 2600],
-  blade: ['prop/blade', 1700], spear: ['prop/spear', 1400], anchor: ['prop/anchor', 2300] }
-const quiet = { debug() {}, info() {}, warn: console.warn, error: console.error }
-for (const [n, [f, tris]] of Object.entries(MODELS)) {
-  const d = await io.read(`${SRC}/${f}.glb`); d.setLogger(quiet)
-  if (!process.env.KEEP_CLIPS) for (const a of d.getRoot().listAnimations()) if (!['idle', 'walk', 'run', 'hit', 'death', 'dash', 'cast', 'cheer', 'parry'].includes(a.getName()) || !['lamplighter', 'knight'].includes(n)) a.dispose() // blows come from swings.json
-  const count = () => d.getRoot().listMeshes().flatMap(m => m.listPrimitives()).reduce((s, p) => s + (p.getIndices() ?? p.getAttribute('POSITION')).getCount() / 3, 0), had = count()
-  await d.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, tris / had), error: .02 }), dedup(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeWeight: 8, pattern: /^(NORMAL|TEXCOORD_0|WEIGHTS_0)$/ }))
-  await io.write(`${OUT}/${n}.glb`, d); console.log(n, had, '->', count(), kb(`${OUT}/${n}.glb`))
+rmSync(OUT, { recursive: true, force: true }); await MeshoptSimplifier.ready
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), quiet = { debug () {}, info () {}, warn: console.warn, error: console.error }
+const to = p => { mkdirSync(`${OUT}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); return `${OUT}/${p}` }
+const LOOPS = ['idle', 'walk', 'run', 'hit', 'death', 'dash', 'cast', 'cheer'] // the blows come from swings.json
+async function model (out, from, tris, clips = false, bones = false) {
+  const d = await io.read(`${SRC}/${from}.glb`), R = d.getRoot(); d.setLogger(quiet)
+  for (const a of R.listAnimations()) if (!clips || !LOOPS.includes(a.getName())) a.dispose()
+  for (const m of R.listMaterials()) m.dispose(); for (const t of R.listTextures()) t.dispose()
+  if (bones) for (const n of R.listNodes()) { n.setMesh(null); n.setSkin(null) }
+  const count = () => R.listMeshes().flatMap(m => m.listPrimitives()).reduce((s, p) => s + (p.getIndices() ?? p.getAttribute('POSITION')).getCount() / 3, 0), had = count()
+  await d.transform(weld(), ...(had > tris ? [simplify({ simplifier: MeshoptSimplifier, ratio: tris / had, error: .02 })] : []), dedup(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeWeight: 8, pattern: /^(NORMAL|TEXCOORD_0|WEIGHTS_0)$/ }))
+  await io.write(to(out + '.glb'), d); console.log(out, had, '->', count())
 }
-// name: [file, width, quality]
-const PICS = { 'm-lamplighter': ['hero/m-lamplighter', 2048, 84], 'm-knight': ['foe/m-knight', 1024, 84], 'm-halberd': ['foe/m-halberd', 1024, 84], 'm-wickless': ['foe/m-wickless', 2048, 84], 'm-snuffer': ['foe/m-snuffer', 1024, 86], 'm-lampeater': ['foe/m-lampeater', 1024, 82], 'm-jelly': ['foe/m-jelly', 512, 82],
-  't-blade': ['prop/t-blade', 512, 84], 't-spear': ['prop/t-spear', 512, 84], 't-anchor': ['prop/t-anchor', 512, 84],
-  floor: ['tex/floor', 2048, 78], floor_n: ['tex/floor_n', 1024, 80], block: ['tex/block', 1024, 80], block_n: ['tex/block_n', 1024, 78], up_nave: ['tex/up_nave', 1024, 80], far: ['tex/far-drowned', 3072, 84],
-  flame: ['fire/flame', 1024, 76], burst: ['fire/burst', 1024, 76], logo: ['ui/logo', 1000, 86], face: ['ui/p-lamplighter', 480, 82] }
-for (const [n, [f, w, q]] of Object.entries(PICS)) { await sharp(`${SRC}/${f}.webp`).resize({ width: w, height: w === 2048 && n === 'm-wickless' ? 1024 : undefined, withoutEnlargement: false }).webp({ quality: q, alphaQuality: 90 }).toFile(`${OUT}/${n}.webp`) }
-for (const i of [35, 33, 19, 7, 5, 8, 10, 6, 32, 0, 1, 2, 3, 4]) copyFileSync(`${SRC}/ui/i${i}.webp`, `${OUT}/i${i}.webp`)
-for (const f of ['grenze', 'a5', 'a8']) copyFileSync(`${SRC}/ui/${f}.ttf`, `${OUT}/${f}.ttf`)
-const snd = [...'boom0 boom1 dash0 dash1 die0 fell0 fell1 finish0 finish1 fire0 growl0 growl1 growl2 heavy0 heavy1 hit0 hit1 hit2 hit3 hurt0 hurt1 mend0 parry0 pickup0 power0 roar_drowned shatter0 shatter1 shot0 slam0 slam1 step0 step1 step2 step3 swing0 swing1 swing2 swing3 tick ui0 bell0 crit0'.split(' ')]
-for (const s of snd) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${SRC}/snd/${s}.wav`, '-ac', '1', '-b:a', '80k', `${OUT}/${s}.mp3`])
-for (const [n, s] of [['music_walk', 'snd/music_walk'], ['music_battle', 'snd/music_battle'], ['music_boss', 'snd/music_boss_drowned'], ['v_boss', 'vo/b_drowned'], ['v_hero', 'vo/h_lamplighter'], ['v_e0', 'vo/e_drowned0'], ['v_e1', 'vo/e_drowned1']]) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${SRC}/${s}.ogg`, '-b:a', '112k', `${OUT}/${n}.mp3`])
-// the recorded blows (Quaternius, CC0), only the ones used here
-const all = JSON.parse(readFileSync(`${SRC}/hero/swings.json`)), use = 'Sword_Idle Sword_Regular_A Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Sword_Heavy_A Sword_Heavy_A_Rec Sword_Heavy_B Sword_Heavy_B_Rec Sword_Heavy_C Sword_Heavy_C_Rec Sword_Heavy_D Sword_Light_C Sword_Light_C_Rec Sword_UpperCut Sword_GroundPound Sword_Dash Punch_Cross Melee_Hook Melee_Hook_Rec OverhandThrow Spell_Simple_Shoot Hit_Chest Zombie_Scratch Zombie_Bite Zombie_Idle_Loop Zombie_Walk_Fwd_Loop Zombie_Run_Fwd_Loop'.split(' ')
-writeFileSync(`${OUT}/swings.json`, JSON.stringify(Object.fromEntries(use.map(k => [k, all[k]])))); console.log('swings', kb(`${OUT}/swings.json`))
+const pic = (out, from, width, quality = 82, height) => sharp(`${SRC}/${from}.webp`).resize({ width, height, withoutEnlargement: true }).webp({ quality, alphaQuality: 90 }).toFile(to(out + '.webp'))
+const mp3 = (out, from, rate, mono) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${SRC}/${from}`, ...(mono ? ['-ac', '1'] : []), '-b:a', rate, to(out + '.mp3')])
+const weapon = async (g, w) => { await model(`${g}/${w}`, `prop/${w}`, 2400); await pic(`${g}/${w}`, `prop/t-${w}`, 512, 82) }
+
+// ---- heroes ----
+for (const [h, H] of Object.entries(HEROES)) {
+  await model(`h-${h}/body`, `hero/${h}`, 10000, true); await pic(`h-${h}/body`, `hero/m-${h}`, 1536, 82); mp3(`h-${h}/voice`, `vo/h_${h}.ogg`, '96k')
+  if (h === 'glassblower') await model('h-glassblower/moves', 'hero/kilnmoves', 1e9, true, true)
+  for (const w of H.arms) { await weapon(`h-${h}`, w); await pic(`core/w-${w}`, `ui/w-${w}`, 160, 84) } await pic(`core/p-${h}`, `ui/p-${h}`, 256, 82)
+}
+// ---- monsters: [file, corners to keep, width of its picture] ----
+const FOES = { knight: { knight: [7000, 1024, true], halberd: [7000, 1024] }, 'r-drowned': { wickless: [7000, 1024], lampeater: [4000, 1024], jelly: [3000, 512], spider: [2400, 512], snuffer: [8000, 1024] },
+  'r-forge': { ant: [4500, 768], spark: [2600, 512], ram: [6000, 768], bob: [9000, 1024] }, 'r-quiet': { listener: [5000, 768], gazer: [6500, 768], goat: [5000, 768], metronome: [4000, 768], choir: [11000, 1024] }, 'r-space': { comet: [2600, 512], voidjelly: [4000, 768], starmoth: [4000, 768], pull: [4000, 768], sentry: [5000, 768], orrery: [9000, 1024] } }
+for (const [g, L] of Object.entries(FOES)) for (const [k, [t, w, clips]] of Object.entries(L)) { await model(`${g}/${k}`, `foe/${k}`, t, !!clips); await pic(`${g}/${k}`, `foe/m-${k}`, w, 84) }
+await weapon('knight', 'blade'); await weapon('knight', 'spear'); await weapon('r-drowned', 'anchor')
+// ---- what stands about ----
+await model('core/statue', 'hero/watcher', 2600); for (const [g, n, f, t] of [['r-forge', 'crucible', 'prop/crucible', 3000], ['r-quiet', 'bigbell', 'prop/bigbell', 2600], ['r-quiet', 'tree', 'kit/tree_dead_large', 900], ['r-quiet', 'grave', 'kit/grave_A', 700], ['r-space', 'arch', 'kit/arch', 900], ['r-space', 'scope', 'prop/scope', 2600]]) await model(`${g}/${n}`, f, t)
+// ---- realms ----
+for (const r of Object.keys(REALMS)) { await pic(`r-${r}/far`, `tex/far-${r}`, 3072, 82); await pic(`core/r-${r}`, `ui/r-${r}`, 480, 80); mp3(`r-${r}/music_boss`, `snd/music_boss_${r}.ogg`, '96k'); if (r !== 'drowned') mp3(`r-${r}/music`, `snd/music_${r}.ogg`, '96k'); mp3(`r-${r}/roar`, `snd/roar_${r}.wav`, '80k', true); mp3(`r-${r}/v_boss`, `vo/b_${r}.ogg`, '96k') }
+// ---- always there ----
+for (const [n, f, w, q, h] of [['floor', 'tex/floor', 2048, 78], ['floor_n', 'tex/floor_n', 1024, 80], ['block', 'tex/block', 1024, 80], ['block_n', 'tex/block_n', 1024, 78], ['up_nave', 'tex/up_nave', 1024, 80], ['flame', 'fire/flame', 1024, 76], ['burst', 'fire/burst', 1024, 76], ['logo', 'ui/logo', 1000, 86]]) await pic(`core/${n}`, f, w, q, h)
+for (let i = 0; i < 38; i++) await pic(`core/i${i}`, `ui/i${i}`, 168, 84); for (const f of ['grenze', 'a5', 'a8']) copyFileSync(`${SRC}/ui/${f}.ttf`, to(`core/${f}.ttf`))
+for (const s of 'boom0 boom1 dash0 dash1 die0 fell0 fell1 finish0 finish1 fire0 growl0 growl1 growl2 heavy0 heavy1 hit0 hit1 hit2 hit3 hurt0 hurt1 mend0 parry0 pickup0 power0 shatter0 shatter1 shot0 slam0 slam1 step0 step1 step2 step3 swing0 swing1 swing2 swing3 tick ui0 bell0 crit0 bow0 needle laser0 whoof0'.split(' ')) mp3(`core/${s}`, `snd/${s}.wav`, '80k', true)
+mp3('core/music_walk', 'snd/music_walk.ogg', '96k'); mp3('core/music_battle', 'snd/music_battle.ogg', '96k')
+// the recorded blows (Quaternius, CC0), only the ones used here, three decimals
+const all = JSON.parse(readFileSync(`${SRC}/hero/swings.json`)), use = 'Sword_Idle Sword_Regular_A Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Sword_Heavy_A Sword_Heavy_A_Rec Sword_Heavy_B Sword_Heavy_B_Rec Sword_Heavy_C Sword_Heavy_C_Rec Sword_Heavy_D Sword_Light_A Sword_Light_A_Rec Sword_Light_B Sword_Light_B_Rec Sword_Light_C Sword_Light_C_Rec Sword_Light_D Sword_UpperCut Sword_GroundPound Sword_Dash Punch_Jab Punch_Cross Melee_Hook Melee_Hook_Rec Melee_Uppercut OverhandThrow Spell_Simple_Shoot Pistol_Shoot Hit_Chest Zombie_Scratch Zombie_Bite Zombie_Idle_Loop Zombie_Walk_Fwd_Loop Zombie_Run_Fwd_Loop'.split(' ')
+for (const k of use) if (!all[k]) throw new Error('no blow called ' + k)
+writeFileSync(to('core/swings.json'), JSON.stringify(Object.fromEntries(use.map(k => [k, all[k].map(f => f.map(v => Math.round(v * 1000) / 1000))]))))
+for (const g of readdirSync(OUT)) console.log(g, Math.round(readdirSync(`${OUT}/${g}`).reduce((s, f) => s + statSync(`${OUT}/${g}/${f}`).size, 0) / 1024), 'KB')

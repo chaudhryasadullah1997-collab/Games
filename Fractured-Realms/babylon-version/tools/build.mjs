@@ -1,12 +1,13 @@
-// Puts the game together: public/ for the web, and with --one a single file that starts with a double-click.
+// Puts the game together: public/ to try it, and with --one the page for the web (dist/web) and a single file that starts with a double-click.
 import { build } from 'esbuild'
-import { copyFileSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { serve } from './serve.mjs'
+const { version } = JSON.parse(readFileSync('package.json')), v = version.replace(/\.0$/, '')
 await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: 'public/game.js', logLevel: 'warning', legalComments: 'none', ignoreAnnotations: true }) // the package says some of its files do nothing on load, and then bones are missing
 copyFileSync('src/index.html', 'public/index.html'); console.log('game.js', (readFileSync('public/game.js').length / 1e6).toFixed(2), 'MB')
 if (process.argv.includes('--one')) {
-  const pack = Object.fromEntries(readdirSync('public/a').map(f => [f, readFileSync('public/a/' + f).toString('base64')])), js = readFileSync('public/game.js', 'utf8').replaceAll('</script', '<\\/script'); mkdirSync('dist', { recursive: true })
-  writeFileSync('dist/Fractured Realms 2.7.html', readFileSync('src/index.html', 'utf8').replace('<script src="game.js"></script>', () => `<script>PACK=${JSON.stringify(pack)}</script><script>${js}</script>`)); // the same for a web page that may only load scripts beside it
-  mkdirSync('dist/web', { recursive: true }); copyFileSync('public/game.js', 'dist/web/game.js'); writeFileSync('dist/web/pack.js', `PACK=${JSON.stringify(pack)}`); writeFileSync('dist/web/index.html', readFileSync('src/index.html', 'utf8').replace('<script src="game.js">', '<script src="pack.js"></script><script src="game.js">')); console.log('one file made')
+  const page = readFileSync('src/index.html', 'utf8'), tag = '<script src="game.js"></script>', js = readFileSync('public/game.js', 'utf8').replaceAll('</script', '<\\/script'), packs = readdirSync('public/a').map(d => [d, JSON.stringify(Object.fromEntries(readdirSync(`public/a/${d}`).map(f => [`${d}/${f}`, readFileSync(`public/a/${d}/${f}`).toString('base64')])))])
+  rmSync('dist', { recursive: true, force: true }); mkdirSync('dist/web', { recursive: true }); copyFileSync('public/game.js', 'dist/web/game.js'); writeFileSync('dist/web/index.html', page.replace(tag, `<script>PACK={}</script>${tag}`)); for (const [d, s] of packs) writeFileSync(`dist/web/pack-${d}.js`, `Object.assign(PACK,${s})`)
+  writeFileSync(`dist/Fractured Realms ${v}.html`, page.replace(tag, () => `${packs.map(([d, s]) => `<script type="text/plain" id="pack-${d}">${s}</script>`).join('\n')}\n<script>PACK={}</script><script>${js}</script>`)); console.log('one file and the page for the web made')
 }
-if (process.argv.includes('--serve')) { const T = { html: 'text/html', js: 'text/javascript', webp: 'image/webp', mp3: 'audio/mpeg', json: 'application/json', glb: 'model/gltf-binary', ttf: 'font/ttf' }; createServer((q, r) => { const f = 'public' + (q.url.split('?')[0] === '/' ? '/index.html' : decodeURIComponent(q.url.split('?')[0])); if (f.includes('..')) { r.writeHead(403).end(); return } try { const b = readFileSync(f); r.writeHead(200, { 'content-type': T[f.split('.').pop()] ?? 'application/octet-stream' }).end(b) } catch { r.writeHead(404).end() } }).listen(8127, () => console.log('http://localhost:8127')) }
+if (process.argv.includes('--serve')) serve('public', 8127).then(() => console.log('http://localhost:8127'))

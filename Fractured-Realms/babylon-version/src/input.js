@@ -2,7 +2,7 @@
 export class Input {
   constructor (canvas, pad) {
     this.k = {}; this.press = {}; this.mode = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys'; this.mouse = { x: innerWidth / 2, y: innerHeight / 2 }; this.stick = { x: 0, y: 0 }; this.was = []; this.pad = pad; this.held = {}
-    const K = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'dash', KeyE: 'spell', KeyR: 'big', KeyQ: 'flask', KeyJ: 'hit', KeyK: 'special', KeyF: 'use', Enter: 'ok', Escape: 'menu', Digit1: 'one', Digit2: 'two', Digit3: 'three' }
+    const K = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'dash', KeyE: 'spell', KeyR: 'big', KeyQ: 'flask', KeyJ: 'hit', KeyK: 'special', KeyF: 'use', Enter: 'ok', Escape: 'menu', Digit1: 'one', Digit2: 'two', Digit3: 'three', Digit4: 'four', Digit5: 'five' }
     addEventListener('keydown', e => { const a = K[e.code]; if (!a || /INPUT|SELECT/.test(e.target.tagName)) return; if (a !== 'ok' && !(a === 'dash' && e.target.tagName === 'BUTTON')) e.preventDefault(); if (!e.repeat) { this.k[a] = true; this.hit(a) } this.set('keys') })
     addEventListener('keyup', e => { const a = K[e.code]; if (a) this.k[a] = false }); addEventListener('blur', () => { this.k = {}; this.held = {}; this.stick = { x: 0, y: 0 } })
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) this.set('keys'); this.mouse = { x: e.clientX, y: e.clientY } } })

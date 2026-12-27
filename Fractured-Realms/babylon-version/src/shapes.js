@@ -3,7 +3,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
 import { add, sub, mul, cross, norm, qrot, TAU, clamp } from './math.js'
 
-const ID = { p: [0, 0, 0], q: [0, 0, 0, 1], s: [1, 1, 1] }
+export const ID = { p: [0, 0, 0], q: [0, 0, 0, 1], s: [1, 1, 1] }
 export const at = (x, y, z, q = ID.q, s = ID.s) => ({ p: [x, y, z], q, s: typeof s === 'number' ? [s, s, s] : s })
 export class Stones {
   constructor (size = .26) { this.v = []; this.n = []; this.uv = []; this.i = []; this.size = size }

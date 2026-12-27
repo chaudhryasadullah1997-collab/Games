@@ -1,6 +1,6 @@
 // Sounds near and far, and music that changes with the fight.
 import { bytes } from './files.js'
-const SETS = { boom: 2, dash: 2, die: 1, fell: 2, finish: 2, fire: 1, growl: 3, heavy: 2, hit: 4, hurt: 2, mend: 1, parry: 1, pickup: 1, power: 1, shatter: 2, shot: 1, slam: 2, step: 4, swing: 4, ui: 1, bell: 1, crit: 1 }
+const SETS = { boom: 2, dash: 2, die: 1, fell: 2, finish: 2, fire: 1, growl: 3, heavy: 2, hit: 4, hurt: 2, mend: 1, parry: 1, pickup: 1, power: 1, shatter: 2, shot: 1, slam: 2, step: 4, swing: 4, ui: 1, bell: 1, crit: 1, bow: 1, laser: 1, whoof: 1 }
 export class Sound {
   constructor () { this.buf = {}; this.vol = { fx: .8, music: .5 }; this.last = {}; this.ear = { x: 0, z: 0 } }
   wake () { // only a press may start sound
@@ -8,7 +8,8 @@ export class Sound {
     const c = this.c; this.out = c.createDynamicsCompressor(); this.out.connect(c.destination); this.fx = c.createGain(); this.mu = c.createGain(); this.fx.connect(this.out); this.mu.connect(this.out); this.level(); for (const n of Object.keys(this.raw ?? {})) this.decode(n)
   }
   level () { if (this.c) { this.fx.gain.value = this.vol.fx; this.mu.gain.value = this.vol.music * .55 } }
-  names () { return [...Object.entries(SETS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => n + i)), 'tick', 'roar_drowned', 'music_walk', 'music_battle', 'music_boss', 'v_boss', 'v_hero', 'v_e0', 'v_e1'] }
+  names () { return [...Object.entries(SETS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => n + i)), 'tick', 'needle', 'music_walk', 'music_battle'] }
+  forget (folder) { for (const L of [this.buf, this.raw ?? {}]) for (const n in L) if (n.startsWith(folder + '/') && n !== this.now) delete L[n] }
   async load (name) { try { (this.raw ??= {})[name] = await bytes(name + '.mp3'); if (this.c) await this.decode(name) } catch (e) { console.warn('sound', name, e.message) } }
   async decode (n) { const r = this.raw[n]; if (!r) return; delete this.raw[n]; try { this.buf[n] = await this.c.decodeAudioData(r); if (this.want === n) { this.want = null; this.music(n) } } catch { } }
   play (name, { p = null, v = 1, rate = 1, gap = .035 } = {}) {
