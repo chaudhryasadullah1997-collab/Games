@@ -41,7 +41,12 @@ export class Hud {
   open (id) { for (const e of document.querySelectorAll('.sheet')) e.hidden = e.id !== id; this.sheet = id; this.at = 0; if (this.G.input?.mode !== 'touch' && id) this.focus(0) }
   close () { this.open(null); document.activeElement?.blur?.() }
   list () { return this.sheet ? [...$(this.sheet).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent) : [] }
-  focus (d) { const L = this.list(); if (!L.length) return; let i = L.indexOf(document.activeElement); i = i < 0 ? (this.sheet === 'title' ? L.findIndex(b => b.id === (this.G.save.run ? 'on' : 'go')) : 0) : (i + d + L.length) % L.length; L[i].focus({ preventScroll: true, focusVisible: true }) }
+  focus (d) { const L = this.list(); if (!L.length) return; let i = L.indexOf(document.activeElement); i = i < 0 ? (this.sheet === 'title' ? L.findIndex(b => b.id === (this.G.save.run ? 'on' : 'go')) : 0) : (i + d + L.length) % L.length; L[i].focus({ preventScroll: true, focusVisible: true }); L[i].scrollIntoView({ block: 'nearest' }) }
+  // to the row above or below, whatever is nearest there
+  row (d) {
+    const a = document.activeElement, L = this.list(); if (!L.includes(a)) return this.focus(0); const q = a.getBoundingClientRect(), mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [x, y] = mid(q); let to = null, best = 1e9
+    for (const b of L) { const [u, v] = mid(b.getBoundingClientRect()), far = (v - y) * d, w = far * 4 + Math.abs(u - x); if (b !== a && far > q.height * .5 && w < best) { best = w; to = b } } if (to) { to.focus({ preventScroll: true, focusVisible: true }); to.scrollIntoView({ block: 'nearest' }) }
+  }
   title () { const s = this.G.save; $('load').hidden = true; $('hud').hidden = true; this.pickMode(s.mode); const o = s.run; $('on').hidden = !o; if (o) $('on').textContent = `Go on: ${HEROES[o.cls].n}, realm ${o.n + 1}`; $('go').className = o ? 'plain' : 'go'; $('best').textContent = s.best ? `Best time ${time(s.best)}` : ''; $('fx').value = s.fx; $('music').value = s.music; $('fpsC').checked = s.fps; $('stillC').checked = !!s.still; $('fps').hidden = !s.fps; this.open('title') }
   play () { const G = this.G, H = G.hero, W = H.w, D = G.R; $('face').src = file(`p-${H.cls}.webp`); for (const [k, n] of [['special', W.sp], ['spell', SPELLS[H.spell].n], ['big', H.H.ul]]) for (const q of ['c-', 't-']) $(q + k).textContent = n; for (const e of document.querySelectorAll('.hitN')) e.textContent = W.k === 'melee' ? 'Strike' : W.k === 'gun' ? 'Shoot' : 'Hold'; document.body.dataset.thing = D.thing; $('bossH').style.background = `linear-gradient(#fff9,#0000),rgb(${D.c.map(v => v * 230 | 0)})`
     this.close(); $('hud').hidden = false; $('bossB').hidden = true; this.stopped = false; this.shown = {} }
@@ -59,7 +64,7 @@ export class Hud {
   fps (f, slow) { if (!$('fps').hidden) $('fps').textContent = `${Math.round(f)} pictures a second, slowest ${Math.round(slow)} ms, ${$('fineN').textContent}, ${this.G.engine.getRenderWidth()} x ${this.G.engine.getRenderHeight()}` }
   tick (dt, I) {
     if (this.wait > 0) this.wait -= dt; const p = I.press; if (p.menu && (this.G.state === 'play')) { this.menu(!this.stopped); p.menu = false }
-    if (this.sheet) { if (p.left1 || p.left && !['menu', 'pick'].includes(this.sheet)) this.focus(-1); if (p.right1 || p.right && !['menu', 'pick'].includes(this.sheet)) this.focus(1); if (this.G.input.mode === 'pad' && (p.up || p.down)) this.focus(p.up ? -1 : 1); const n = p.one ? 0 : p.two ? 1 : p.three ? 2 : p.four ? 3 : p.five ? 4 : -1; if (this.sheet === 'choose' && !(this.wait > 0)) { if (n >= 0) this.list()[n]?.click(); } if (p.ok && this.G.input.mode === 'pad' && !(this.wait > 0)) { const b = document.activeElement; this.list().includes(b) ? b.click() : this.focus(0) } I.press = {} }
+    if (this.sheet) { if (p.left1 || p.left && !['menu', 'pick'].includes(this.sheet)) this.focus(-1); if (p.right1 || p.right && !['menu', 'pick'].includes(this.sheet)) this.focus(1); if (this.G.input.mode === 'pad' && (p.up || p.down)) this.row(p.up ? -1 : 1); const n = p.one ? 0 : p.two ? 1 : p.three ? 2 : p.four ? 3 : p.five ? 4 : -1; if (this.sheet === 'choose' && !(this.wait > 0)) { if (n >= 0) this.list()[n]?.click(); } if (p.ok && this.G.input.mode === 'pad' && !(this.wait > 0)) { const b = document.activeElement; this.list().includes(b) ? b.click() : this.focus(0) } I.press = {} }
     if (this.tip > 0 && (this.tip -= dt) <= 0) $('toast').classList.remove('on')
   }
   put (id, v, f) { if (this.shown?.[id] !== v) { (this.shown ??= {})[id] = v; f($(id), v) } }

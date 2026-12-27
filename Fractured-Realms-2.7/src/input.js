@@ -24,7 +24,7 @@ export class Input {
     let g = null; try { for (const q of navigator.getGamepads?.() ?? []) if (q?.connected && q.buttons.length > 9) { g = q; break } } catch { }
     if (g) {
       const M = { 0: 'dash', 1: 'spell', 2: 'hit', 3: 'special', 5: 'big', 7: 'hit', 6: 'dash', 12: 'flask', 9: 'menu', 14: 'left1', 15: 'right1' }, now = g.buttons.map(b => b.pressed), dead = v => Math.abs(v) < .18 ? 0 : v, sx = dead(g.axes[0]), sy = dead(g.axes[1]); let any = sx || sy
-      now.forEach((d, i) => { if (d && !this.was[i]) { any = true; if (M[i]) p[M[i]] = true; if (i === 0) p.ok = true } if (d && M[i]) h[M[i]] = true }); if (Math.abs(sx) > .6 && Math.abs(this.sx ?? 0) <= .6) p[sx < 0 ? 'left1' : 'right1'] = true; this.sx = sx; this.was = now; if (any) this.set('pad')
+      now.forEach((d, i) => { if (d && !this.was[i]) { any = true; if (M[i]) p[M[i]] = true; if (i === 0) p.ok = true; if (i === 12) p.up = true; if (i === 13) p.down = true } if (d && M[i]) h[M[i]] = true }); if (Math.abs(sx) > .6 && Math.abs(this.sx ?? 0) <= .6) p[sx < 0 ? 'left1' : 'right1'] = true; this.sx = sx; if (Math.abs(sy) > .6 && Math.abs(this.sy ?? 0) <= .6) p[sy < 0 ? 'up' : 'down'] = true; this.sy = sy; this.was = now; if (any) this.set('pad')
       if (this.mode === 'pad') { x = sx; y = sy; ax = dead(g.axes[2]); ay = dead(g.axes[3]) } this.live = g
     }
     if (this.mode === 'touch') { x = this.stick.x; y = this.stick.y }

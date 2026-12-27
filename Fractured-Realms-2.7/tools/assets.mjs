@@ -8,7 +8,7 @@ import sharp from 'sharp'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
 import { HEROES, REALMS } from '../src/data.js'
-const SRC = process.env.GODOT || '../godot/game', OUT = 'public/a'
+const SRC = process.env.GODOT || '../Fractured-Realms/godot/game', OUT = 'public/a'
 rmSync(OUT, { recursive: true, force: true }); await MeshoptSimplifier.ready
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), quiet = { debug () {}, info () {}, warn: console.warn, error: console.error }
 const to = p => { mkdirSync(`${OUT}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); return `${OUT}/${p}` }

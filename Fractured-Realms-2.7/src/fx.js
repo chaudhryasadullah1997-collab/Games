@@ -97,7 +97,7 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
   draw () { // after everything has moved
     for (const b of this.bits) { const k = 1 - b.t / b.m; this.one(this.sparks, b.x, b.y, b.z, b.s * (b.k ? 1 : .5 + .5 * k), b.c, Math.min(1, k * 2), b.k ? { f: 1, turn: b.turn + b.t * 9, tall: .55 } : { vx: b.vx, vy: b.vy, vz: b.vz, long: .22 }) }
     for (const c of this.clouds) { const k = c.t / c.m; this.one(this.puffs, c.x, c.y, c.z, c.s * (.6 + k), c.c, c.a * (1 - k), { f: c.k, turn: c.k }) }
-    for (const b of this.booms) { const k = b.t / b.m; this.one(this.bursts, b.x, b.y, b.z, b.r * 1.25, b.c, 1 - Math.max(0, k * 3 - 2), { f: Math.min(34.9, k * 36), near: .4 }) }
+    for (const b of this.booms) { const k = b.t / b.m, h = Math.max(.1, 1 - k * 1.5); this.one(this.bursts, b.x, b.y, b.z, b.r * 1.25, [b.c[0] * h, b.c[1] * h, b.c[2] * h], Math.min(1, 1.5 - k * 1.5), { f: Math.min(34.9, k * 36), near: .4 }) }
     for (const b of this.rays) { const k = 1 - b.t / b.m, v = [b.b.x - b.a.x, b.b.y - b.a.y, b.b.z - b.a.z], s = b.w * (.4 + .6 * k); this.one(this.halos, (b.a.x + b.b.x) / 2, (b.a.y + b.b.y) / 2, (b.a.z + b.b.z) / 2, s, b.c, k, { vx: v[0], vy: v[1], vz: v[2], long: .5 / s, f: 1, near: .3 }) }
     for (const b of this.blazes) { const k = b.t / b.m; this.one(this.flames, b.x, b.y, b.z, b.s * (.7 + .5 * k), b.c, 1 - k * k, { f: (b.k + this.t * 40) % 36, near: .3 }) }
     for (const g of this.glows) { const k = g.t / g.m, s = Math.sin(k * Math.PI); this.one(this.halos, g.x, g.y, g.z, g.s * s, g.c, 1, { near: .8 }); this.one(this.halos, g.x, g.y, g.z, g.s * 1.9 * s, [1, 1, 1], 1, { tall: .05, near: .8 }); this.one(this.halos, g.x, g.y, g.z, g.s * 1.9 * s, [1, 1, 1], 1, { tall: .05, turn: Math.PI / 2, near: .8 }) }

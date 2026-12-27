@@ -2,7 +2,7 @@
 # Makes the playable Windows game again from the files on GitHub. Runs on Linux (or WSL on Windows).
 #   bash build.sh        the newest version
 #   bash build.sh 2.4    version 2.4 (also 2.3, 2.5 and 2.6)
-# Needs git, curl, unzip, python3, about 6 GB of space and 10 to 30 minutes.
+# Needs git, curl, unzip, python3, xvfb and mesa-vulkan-drivers, about 6 GB of space and 10 to 30 minutes.
 set -euo pipefail
 cd "$(dirname "$0")"
 V=${1:-newest}; REF=HEAD
@@ -20,6 +20,8 @@ mkdir -p "$W" "$GD" "$T"
 git archive "$REF" godot | tar x -C "$W" --strip-components=1
 cd "$W"; sed -i "s#/root/gd#$W#g" sync.py; python3 sync.py > sync.log
 "$G" --headless --path exp --import > build.log 2>&1 || true   # the first import may end with a warning code; the export below is the real check
-"$G" --headless --path exp --export-release Win "../win/Fractured Realms.exe" >> build.log 2>&1
+# since 2.6 the light programs are built in too, and that needs a screen: a real one, or xvfb with software Vulkan
+S=(); [ -n "${DISPLAY:-}" ] || S=(xvfb-run -a)
+"${S[@]}" "$G" --editor --rendering-method forward_plus --audio-driver Dummy --path exp --export-release Win "../win/Fractured Realms.exe" >> build.log 2>&1
 [ "$(stat -c %s "win/Fractured Realms.exe")" -gt 400000000 ] || { echo "The build is not complete, see $W/build.log"; exit 1; }
 echo "Ready: $W/win"
