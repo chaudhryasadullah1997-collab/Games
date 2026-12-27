@@ -104,6 +104,12 @@ Every realm plays differently, and has its own monsters, music and boss.
 
 ![The thirty weapons](pictures/page/weapons.jpg)
 
+## The monsters
+
+Many of them began as a picture by Asad. [See how a picture becomes a monster](HOW-WE-BUILT-IT.md#how-a-picture-becomes-a-monster).
+
+![Monsters of version 2.6](pictures/progress/2.6-new-monsters.jpg)
+
 ## The bosses
 
 Each boss strikes in rows, and changes the hall twice before it falls.

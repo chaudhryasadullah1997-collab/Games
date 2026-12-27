@@ -24,7 +24,7 @@ The first version ran in a web browser on 23 December 2026. A day later the game
 
 1. **Describe it.** We write a text for the picture. It asks for a view from the front, arms away from the body and a plain background. [See the texts](pictures/monsters/more-prompts.md).
 2. **Paint it.** Asad makes the picture with an AI picture tool.
-3. **Give it depth.** Our own script cuts the picture into parts, such as coat, legs and head, and gives each part its thickness ([relief.py](godot/tools/relief.py)).
+3. **Give it depth.** Our own script blows up the outline of the picture until it is a round body ([puff.py](godot/tools/puff.py)).
 4. **Give it bones.** A second script puts 19 bones in it ([rigfoe.py](godot/tools/rigfoe.py)).
 5. **Make it move.** It gets recorded movements, and we choose which one belongs to which blow ([moves.gd](godot/game/moves.gd)).
 

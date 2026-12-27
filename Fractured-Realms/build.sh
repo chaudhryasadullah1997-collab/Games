@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes the playable Windows game again from the files on GitHub. Runs on Linux (or WSL on Windows).
 #   bash build.sh        the newest version
-#   bash build.sh 2.4    version 2.4 (also 2.3 and 2.5)
+#   bash build.sh 2.4    version 2.4 (also 2.3, 2.5 and 2.6)
 # Needs git, curl, unzip, python3, about 6 GB of space and 10 to 30 minutes.
 set -euo pipefail
 cd "$(dirname "$0")"

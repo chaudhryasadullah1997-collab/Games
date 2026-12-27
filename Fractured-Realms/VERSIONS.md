@@ -10,13 +10,14 @@ These are the files the game is made from. The finished game for Windows and And
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
+| **2.6** | 27 December | Moving freely in a fight, less lag, new monsters and halls | [Look](../../../tree/0249ce9e87dd2dbe54a6e7e5dc626e214231d1e6/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/0249ce9e87dd2dbe54a6e7e5dc626e214231d1e6.zip) |
 | **2.5** | 27 December | Two monsters from Asad's pictures | [Look](../../../tree/81937c33d0be19f48628207c456bbd14a14fc870/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/81937c33d0be19f48628207c456bbd14a14fc870.zip) |
 | **2.4** | 27 December | Better swings, bosses strike in rows | [Look](../../../tree/02ce10855814e66872218e42362c0ea4280b3704/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/02ce10855814e66872218e42362c0ea4280b3704.zip) |
 | **2.3** | 27 December | Clearer fights, bosses in three stages | [Look](../../../tree/fb84fd55146d7d94532dcd63683c1cef7edb8e2c/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/fb84fd55146d7d94532dcd63683c1cef7edb8e2c.zip) |
 | **1.5** | 25 December | Every hero gets three weapons of their own. The game only, without our tools | [Look](../../../tree/d2bbe3281c724d6eb4184b25794ab3b529e3647b/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/d2bbe3281c724d6eb4184b25794ab3b529e3647b.zip) |
 | **0.4** | 24 December | Hands that hold the weapon, a map | [Look](../../../tree/4638cbdcd5d3908437312735f2f812caa137649f/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/4638cbdcd5d3908437312735f2f812caa137649f.zip) |
 
-**To play one of these again:** run `bash build.sh 2.5` in the folder `Fractured-Realms`, on Linux or in WSL on Windows. It makes the Windows game from the files on GitHub. This works for 2.3 and newer. You can also open the version's `godot/game/project.godot` in [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable).
+**To play one of these again:** run `bash build.sh 2.6` in the folder `Fractured-Realms`, on Linux or in WSL on Windows. It makes the Windows game from the files on GitHub. This works for 2.3 and newer. You can also open the version's `godot/game/project.godot` in [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable).
 
 ## In the browser, one realm
 

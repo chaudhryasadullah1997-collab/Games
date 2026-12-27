@@ -22,10 +22,16 @@ The newest version is at the top. For each one you can read what Asad asked for,
 
 ## The game in Godot (24 December to now)
 
+### 2.6 · 27 December
+**Asked:** repair the movement and the lag of 2.5, and use the new monster pictures.  
+**Built:** a blow no longer pulls the hero forward when you walk another way. Monsters and chests are loaded before a realm starts, not in the middle of a fight. Twelve monsters and four bosses are made anew from Asad's pictures, and there are three new halls: The Bait, The Scarecrow and The Lighthouse Keeper.
+
+![The new monsters of 2.6](pictures/progress/2.6-new-monsters.jpg)
+
 ### 2.5 · 27 December
 **Asked:** use the two monster pictures Asad made.  
 **Built:** the Wickless and the Night Walker are made anew from those pictures, with real arms and legs. They stagger towards you and swing one claw after the other.  
-**Players said:** in a fight the hero only moves forward, and the game lags. Both are being repaired in 2.6.  
+**Players said:** in a fight the hero only moves forward, and the game lags. Both were taken on in 2.6.  
 
 ![From picture to monster](pictures/progress/2.5-pictures-to-monsters.jpg)
 
