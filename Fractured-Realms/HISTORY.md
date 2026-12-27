@@ -14,7 +14,8 @@ The newest version is at the top. For each one you can read what Asad asked for,
 
 ### 2.7 · 27 December
 **Asked:** make the new version with Babylon.js, an engine that runs in the browser.  
-**Built:** one realm to compare with the full game: the Drowned Cathedral with its boss, the Snuffer. The hero runs in every direction while striking, and the models are much lighter. Its speed on a real PC is not measured yet.
+**Built:** one realm to compare with the full game: the Drowned Cathedral with its boss, the Snuffer. The hero runs in every direction while striking, and the models are much lighter. Its speed on a real PC is not measured yet.  
+**Players said:** it runs smoothly in the browser of a phone. It will now grow step by step into the full game.
 
 ![The Snuffer in version 2.7](pictures/progress/2.7-boss.jpg)
 
