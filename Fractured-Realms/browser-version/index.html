@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Fractured Realms</title>
-<meta name="claude:search" content="Play Fractured Realms, a dark gothic action roguelike seen from above. Fight through a shattered window where every pane is a different kind of game: horror survival, physics brawler, stealth and a dash through a giant kitchen. Combo combat with dash strikes, perfect dodges and ultimates, nine classes, thirteen weapons that can each be reforged two ways, doors that show their reward, eight bosses, a space realm, four difficulty modes, and co-op for up to four players. Playable browser game with keyboard, mouse or touch.">
+<meta name="claude:search" content="Play Fractured Realms, a dark gothic 3D action roguelike seen from above. Fight through a shattered window where every pane is a different kind of game: horror survival, physics brawler, stealth and a dash through a giant kitchen. Long levels with stairs, bridges and drops, combo combat, perfect dodges and ultimates, nine classes, thirteen weapons, rare relics, eight bosses, four difficulty modes. Xbox and PlayStation controllers, up to four players on one screen or online. Playable browser game with controller, keyboard, mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
-<canvas id="cv" tabindex="-1" aria-label="Game view"></canvas><canvas id="post" aria-hidden="true" hidden></canvas>
+<canvas id="g3" aria-hidden="true"></canvas><canvas id="cv" tabindex="-1" aria-label="Game view"></canvas>
 <div id="hud" hidden>
  <div id="goal"></div><div id="wax"></div><div id="boss" hidden></div><div id="toast" role="status"></div>
  <div id="party"></div>
@@ -12,8 +12,8 @@
  <div id="cut" aria-hidden="true"></div>
  <div id="slots"></div>
  <div id="tc"><div class="nub" id="nm" hidden><i></i></div><div class="nub" id="na" hidden><i></i></div>
- <button id="tD">Dash</button><button id="tS"></button><button id="tE"></button><button id="tR"></button><button id="tQ" hidden>Steal</button><button id="tU" hidden>Ultimate</button><button id="tF" hidden>Take</button></div><button id="tP">Pause</button>
+ <button id="tD">Dash</button><button id="tS"></button><button id="tE"></button><button id="tR"></button><button id="tQ" hidden>Steal</button><button id="tX" hidden>Switch</button><button id="tV" hidden>Jar</button><button id="tB">Bag</button><button id="tU" hidden>Ultimate</button><button id="tF" hidden>Take</button></div><button id="tP">Pause</button>
 </div>
 <div id="ui"></div><div id="load"><b>Fractured Realms</b><div class="bar"><i></i></div></div>
-<script src="js/core.js"></script><script src="js/data.js"></script><script src="js/game.js"></script><script src="js/world.js"></script><script src="js/bosses.js"></script><script src="js/power.js"></script><script src="js/net.js"></script><script src="js/rig.js"></script><script src="js/draw.js"></script><script src="js/post.js"></script><script src="js/ui.js"></script>
+<script src="js/three.min.js"></script><script src="js/core.js"></script><script src="js/data.js"></script><script src="js/game.js"></script><script src="js/level.js"></script><script src="js/world.js"></script><script src="js/bosses.js"></script><script src="js/power.js"></script><script src="js/moves.js"></script><script src="js/couch.js"></script><script src="js/net.js"></script><script src="js/view3d.js"></script><script src="js/models.js"></script><script src="js/arms.js"></script><script src="js/draw.js"></script><script src="js/ui.js"></script><script src="js/controls.js"></script><script src="js/relics.js"></script><script src="js/bag.js"></script>
 </body></html>

@@ -20,7 +20,7 @@ Object.assign(AI,{
     if(m==='spit'){e.cd=2.6;wind(e,.6,()=>{for(let k=0;k<(low(e)?3:2);k++)later(k*.38,alive(e,()=>{burst(e.x,e.y-20,G.t,TAU,11,250,{d:8*e.dm,r:10,c:'#b7a2ff',curl:k%2?1.1:-1.1,life:3.4})}))},.7)}},
   // The Plumb Bob: a pendulum the size of the room
   bob(e,T,d){const I=G.room.ins;go(e,T,e.sp,d<200?1.4:.2);if(e.cd>0)return;const m=next(e,['swing','drop','tip','strings']);
-    if(m==='swing'){e.cd=4.2;const L=Math.random()<.5,li=2.1;wind(e,.5,()=>{const f=(k)=>haz({k:'b',x:G.room.w/2,y:I[1]-60,a:k?.22:PI-.22,spin:(k?1:-1)*(PI-.44)/li,len:930,w:36,t:.8,life:li,d:dmgOf(e)*1.3,c:'#a98fe0',ball:1});f(L);if(low(e))later(li*.75,alive(e,()=>f(!L)))},.6)}
+    if(m==='swing'){e.cd=4.2;const L=Math.random()<.5,li=2.1;wind(e,.5,()=>{const f=(k)=>haz({k:'b',x:G.room.cx,y:I[1]-60,a:k?.22:PI-.22,spin:(k?1:-1)*(PI-.44)/li,len:930,w:36,t:.8,life:li,d:dmgOf(e)*1.3,c:'#a98fe0',ball:1});f(L);if(low(e))later(li*.75,alive(e,()=>f(!L)))},.6)}
     if(m==='drop'){const n=low(e)?3:2;e.cd=n*1.6+1;let i=0;const one=alive(e,()=>{const p=someone(),z=haz({k:'c',x:p.x,y:p.y,r:118,t:1.15,d:dmgOf(e)*1.3,fol:idOf(p)});wind(e,.2,()=>{},.1);later(.72,alive(e,()=>hopTo(e,z.x,z.y,.42,460,()=>{ring(z.x,z.y,430,420,dmgOf(e)*.8,{c:'#a98fe0',w:20});if(++i<n)later(.25,one)})))});one()}
     if(m==='tip'){e.cd=3;tipSoon()}
     if(m==='strings'){e.cd=3;wind(e,.4,()=>{const p=someone(),k=low(e)?7:5;for(let i=0;i<k;i++)later(i*.16,alive(e,()=>haz({k:'l',x:p.x+(i-(k-1)/2)*105,y:I[1],a:PI/2,len:I[3]-I[1],w:22,t:.75,d:dmgOf(e),c:'#c9b4ff'})))},.7)}},
@@ -37,7 +37,7 @@ Object.assign(AI,{
     if(m==='accent'){e.cd=2.6;wind(e,.4,()=>{[0,.35,.7].forEach((t,i)=>later(t,alive(e,()=>ring(e.x,e.y,640,330+i*70,dmgOf(e)*.8,{c:'#e79aa8',w:15,open:.55,oa:atan2(T.y-e.y,T.x-e.x)+(i-1)*1.3}))))},.8)}
     if(m==='count'){e.cd=2.8;const p=someone();[1,2,3,4].forEach((_,i)=>later(i*.3,alive(e,()=>{Snd.play('tick');cone(e,atan2(p.y-e.y,p.x-e.x)+(i-1.5)*.62,470,.6,.7,.9)})));wind(e,1.3,()=>{},.5)}},
   // The Orrery: a small, angry solar system
-  orrery(e,T,d){const I=G.room.ins;go(e,{x:G.room.w/2+cos(G.t*.3)*220,y:G.room.h/2+sin(G.t*.3)*130},e.sp);
+  orrery(e,T,d){const I=G.room.ins;go(e,{x:G.room.cx+cos(G.t*.3)*220,y:G.room.cy+sin(G.t*.3)*130},e.sp);
     if(!(e.n1>G.t)){e.n1=G.t+10;haz({k:'O',on:1,own:e,x:e.x,y:e.y,a:0,n:low(e)?5:3,r:low(e)?255:205,w:30,spin:1.15,t:1,life:9.4,d:dmgOf(e)*.8,c:'#9db4ff'})}
     if(e.cd>0)return;const m=next(e,['eye','pull','rain','eclipse']);
     if(m==='eye'){e.cd=5;const s=Math.random()<.5?1:-1,a=e.face-s*.95;wind(e,1.1,()=>{},3);haz({k:'b',on:1,own:e,x:e.x,y:e.y,a,n:low(e)?2:1,spin:s*(low(e)?.85:.7),len:1500,w:17,t:1.1,life:2.9,d:dmgOf(e)*1.2,c:'#ffd6a0'})}

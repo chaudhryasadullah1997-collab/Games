@@ -13,25 +13,16 @@ function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=c
 
 // ---------- saved progress (this browser only) ----------
 const SAVE='fractured-realms-play';
-const meta=Object.assign({wax:0,up:{},mem:[],runs:0,wins:0,seen:{},cls:'lamplighter',sound:true,shake:true,fx:true,dif:'hard',name:''},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
+const meta=Object.assign({wax:0,up:{},mem:[],runs:0,wins:0,seen:{},cls:'lamplighter',sound:true,shake:true,fx:true,gfx:'high',dif:'hard',name:''},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
 const saveMeta=()=>{try{localStorage.setItem(SAVE,JSON.stringify(meta))}catch(e){}};
 
 addEventListener('pagehide',()=>{if(run&&run.wax>0)UI.bank()});
 // ---------- input ----------
-const keys={},pressed={};
-const mouse={x:0,y:0,l:false,r:false,lp:false,rp:false};
-const touch={on:false,mx:0,my:0,ax:0,ay:0,fire:false};
-const KEYMAP={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'};
-addEventListener('keydown',e=>{
-  const k=KEYMAP[e.code]||e.code;
-  if(['Space','Tab','KeyW','KeyA','KeyS','KeyD'].includes(k)&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&!(k==='Tab'&&!inPlay())&&!(k==='Space'&&e.target.tagName==='BUTTON'&&!inPlay()))e.preventDefault();
-  if(!e.repeat){keys[k]=true;pressed[k]=true}
-  Snd.wake();
-  if(!e.repeat&&e.target.tagName!=='INPUT')onKey(k);
-});
-addEventListener('keyup',e=>{keys[KEYMAP[e.code]||e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false;if(inPlay()&&!Net.on)showPause()});
-addEventListener('contextmenu',e=>e.preventDefault());
+// these four are lent to each player in turn when several share this computer
+let keys={},pressed={};
+let mouse={x:0,y:0,l:false,r:false,lp:false,rp:false};
+let touch={on:false,mx:0,my:0,ax:0,ay:0,fire:false};
+// what each key and button does is in controls.js
 
 // ---------- sound: everything is synthesised ----------
 const Snd={
