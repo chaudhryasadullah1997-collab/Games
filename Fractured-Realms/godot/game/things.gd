@@ -79,7 +79,9 @@ static func drop_arm(R: Realm, p: Vector3, n: String, M := {}) -> void: # a weap
 	p = Loot.spot(Fx.root, p); if M.get("r", 0): Fx.sound("power" if M.r > 1 else "pickup", p, -4, .8)
 	var o := Node3D.new(); o.position = p + Vector3(0, 1.0, 0); R.add_child(o); model(o, n, Vector3.ZERO, 0, 1.6).rotation.z = .5; o.create_tween().set_loops().tween_property(o, "rotation:y", TAU, 5).as_relative(); lamp(o, Vector3(0, .6, 0), Loot.colour(M) if M else Hero.W[n].c, 2.5, 4); Loot.sign_(o, Loot.name_(n, M), Loot.colour(M)); if M.get("r", 0): Loot.shaft(o, Loot.colour(M), 5.0 + 2 * M.r)
 	var s := {p = p, r = 1.5, w = n, found = 1, made = M}
-	s.f = func() -> void: R.spots.erase(s); o.queue_free(); Fx.root.hold(n, M)
+	s.f = func() -> void:
+		var own: String = Data.owner_of(n); if Fx.root.cls != own: Fx.sound("growl", p, -6); Fx.root.hud.toast("It will not let you lift it", "Only the %s can." % Fx.root.HEROES[own].n); return
+		R.spots.erase(s); o.queue_free(); Fx.root.hold(n, M)
 	R.spots.append(s)
 # after a boss: a basin that gives back one flask. now and then its water is gold, and fills them all
 static func fountain(G: Node3D) -> void:

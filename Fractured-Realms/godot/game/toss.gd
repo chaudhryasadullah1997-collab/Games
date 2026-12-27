@@ -46,7 +46,7 @@ func lie() -> void:
 	if T < .25: return
 	for h in G.standing():
 		var off: float = foot().distance_to(h.position); var home: bool = h == H and (off > 17 or G.realm.lock < 0 and T > 6) # far behind, or the hall is quiet: it flies to you by itself
-		if off > 1.5 and not home: continue
+		if off > 1.5 and not home or n not in Data.ARMS[h.cls]: continue
 		G.as_(h); done = true; h.toss_cd = minf(h.toss_cd, .6); queue_free()
 		if n == G.weapon or n in G.bag or G.bag.size() >= 2: Things.drop_arm(G.realm, h.position + h.face * 1.2, n, made); return
 		G.bag.append(n); if made: G.made[n] = made

@@ -9,7 +9,7 @@ func _process(_d: float) -> void:
 	if part == 2 and G.state != "play" and n == 0 or part == 4 and G.state != "play" and n == 0: return
 	n += 1
 	if part == 1: match n: # the workshop: walk to a weapon and take it
-		5: H.position = Vector3(3.75 - 2 * .72, .2, -.95)
+		5: H.position = Vector3(-3.75, .2, -.95)
 		10: print("popup: ", G.near.get("w", "none"), " ", G.hud.pop != null); tap(1, T.spot("ability"), true)
 		12: tap(1, Vector2.ZERO, false); print("took it: ", G.weapon == G.near.get("w", "")); H.position = Vector3(0, .2, -7.2)
 		20: tap(1, T.spot("ability"), true)
@@ -22,10 +22,11 @@ func _process(_d: float) -> void:
 		48: print("dashes: ", H.dash_t > 0 or H.dashes < 2); tap(2, Vector2.ZERO, false)
 		90: print("stops: ", H.vel.length() < .1); tap(3, T.spot("pause"), true); tap(3, Vector2.ZERO, false)
 		94: print("pauses: ", G.state == "pause"); G.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-		96: print("back button goes on: ", G.state == "play"); H.hp = 30; tap(1, T.spot("flask"), true)
+		96: print("back button goes on: ", G.state == "play"); G.queue = []; for f in G.foes: f.queue_free()
+		97: G.queue = []; H.hp = 30; H.inv = 9.0; tap(1, T.spot("flask"), true)
 		98: tap(1, Vector2.ZERO, false)
-		170: print("drinks: ", H.hp > 30, " ", G.flasks); G.bag = ["bow"]; tap(1, T.spot("swap"), true)
-		174: tap(1, Vector2.ZERO, false); print("other weapon: ", H.weapon == "bow"); tap(1, T.spot("bag"), true)
+		170: print("drinks: ", H.hp > 30, " ", G.flasks); G.bag = ["rapier"]; tap(1, T.spot("swap"), true)
+		174: tap(1, Vector2.ZERO, false); print("other weapon: ", H.weapon == "rapier"); tap(1, T.spot("bag"), true)
 		180: tap(1, Vector2.ZERO, false); print("opens the bag: ", G.state); G.resume(); tap(1, T.spot("map"), true)
 		183: tap(1, Vector2.ZERO, false); print("opens the map: ", G.state == "chart"); G.back(false); print("map closes: ", G.state == "play")
 		186: n = 0; part = 4; G.begin(G.index("fall"))

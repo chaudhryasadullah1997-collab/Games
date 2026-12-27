@@ -10,7 +10,7 @@ func setup(weapon: String, cls: String) -> void:
 	var s := get_skeleton(); for b in ["chest", "arm_l", "fore_l", "hand_l", "arm_r", "fore_r", "hand_r", "weapon", "weapon2"]: ids[b] = s.find_bone(b)
 	var P: Array = Moves.PLAN.get(weapon, []); two = P.back().get("two", INF) if P and weapon != "blade" else INF; left = weapon == "bow"; pair = weapon in ["kiln", "cutters"]; H = Hands.H[cls]
 	match weapon: # where the thumb points, seen from the weapon. a gauntlet is worn, so there the hand itself points along it
-		"bow", "bell": line = Vector3.UP
+		"bow", "bell", "pavise", "owl": line = Vector3.UP
 		"kiln": line = Vector3.ZERO
 # turns the wrist so that the fist closes round the shaft; gives the middle of the fist
 func close(s: Skeleton3D, side: String, W: Basis, either: bool, on := 1.0) -> Vector3:

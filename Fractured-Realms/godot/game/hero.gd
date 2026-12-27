@@ -12,12 +12,28 @@ const W := {
 	bow = {n = "Shard Bow", c = Color(.62, .88, 1), k = "bow", hold = .62, sp = "Falling glass", spt = "Nine shards rain on where you aim.", scd = 5.0},
 	staff = {n = "Cinder Staff", c = Color(1, .48, .18), k = "gun", rate = 1.4, v = 560, d = 34, R = 92, life = 1.0, shot = "fire", sp = "Meteors", spt = "Three burning rocks fall where you aim.", scd = 5.5},
 	needle = {n = "Needle and Thread", c = Color(1, .5, .7), k = "gun", rate = 6.0, v = 980, d = 9, R = 0, life = .55, shot = "needle", sp = "Pull the thread", spt = "Rips every needle out again. More needles, more damage.", scd = .9},
-	bell = {n = "Handbell", c = Color(1, .82, .5), k = "gun", rate = 2.2, v = 560, d = 14, R = 235, life = 1.0, shot = "ring", sp = "Toll", spt = "A great ring that stuns.", scd = 5.0},
+	bell = {n = "Handbell", c = Color(1, .82, .5), k = "gun", rate = 2.2, v = 560, d = 17, R = 235, life = 1.0, shot = "ring", sp = "Toll", spt = "A great ring that stuns.", scd = 5.0},
 	scythe = {n = "Drowned Scythe", c = Color(.55, .95, .8), k = "melee", life = 1, tm = [[.18, .5, 200], [.18, .5, 200], [.26, .74, 160]], an = [["atk2", 1.25], ["atk2", 1.25], ["atk2", .85]], hits = [[150, 3.3, 25, 150, 1.3], [150, 3.3, 25, 150, 1.3], [170, 7, 48, 330, 2.6]], sp = "Reap", spt = "Drags everyone near to you and cuts them all.", scd = 4.0},
 	anchor = {n = "Ship's Anchor", c = Color(1, .7, .42), k = "melee", tm = [[.24, .66, 260], [.24, .66, 260], [.3, .9, 340]], an = [["atk0", 1.0], ["atk_dash", .8], ["atk0", .75]], hits = [[165, 2.4, 40, 380, 2.6], [165, 2.6, 44, 380, 2.8], [150, 7, 78, 600, 4.4]], sp = "Cast the anchor", spt = "Throws it in a line and hauls the first ones it hits back to you.", scd = 3.6},
 	rapier = {n = "Glass Rapier", c = Color(.7, 1, .88), k = "melee", tm = [[.06, .19, 200], [.06, .19, 200], [.06, .19, 200], [.12, .42, 460]], an = [["atk0", 1.0], ["atk1", 1.0], ["atk0", 1.0], ["atk_dash", 1.0]], hits = [[165, 0, 14, 40, .7], [165, 0, 14, 40, .7], [165, 0, 14, 40, .7], [215, 0, 36, 280, 2.1]], sp = "Flurry", spt = "Eight thrusts in half a second. Nothing can hit you meanwhile.", scd = 3.4},
-	crossbow = {n = "Moon Crossbow", c = Color(.75, .85, 1), k = "gun", rate = 2.3, v = 1250, d = 15, R = 0, life = .7, shot = "bolt", sp = "Moon bolt", spt = "One heavy bolt that bursts where it lands.", scd = 4.0},
-	prism = {n = "Prism Lens", c = Color(.75, .95, 1), k = "gun", rate = 10.0, v = 0, d = 6, R = 0, life = 0.0, shot = "beam", sp = "Overload", spt = "Five beams at once.", scd = 6.0}}
+	crossbow = {n = "Moon Crossbow", c = Color(.75, .85, 1), k = "gun", rate = 2.3, v = 1250, d = 21, R = 0, life = .7, shot = "bolt", sp = "Moon bolt", spt = "One heavy bolt that bursts where it lands.", scd = 4.0},
+	prism = {n = "Prism Lens", c = Color(.75, .95, 1), k = "gun", rate = 10.0, v = 0, d = 6, R = 0, life = 0.0, shot = "beam", sp = "Overload", spt = "Five beams at once.", scd = 6.0},
+	pole = {n = "Lighter's Pole", c = Color(1, .8, .42), k = "melee", tm = [[.12, .36, 200], [.12, .38, 200], [.2, .66, 160]], hits = [[190, 0, 24, 150, 1.0], [165, 2.4, 26, 200, 1.4], [178, 7, 48, 380, 2.7]], lamp = 1, sp = "Throw the lantern", spt = "It bursts where you aim, blinds them and lights every lamp near it.", scd = 4.5},
+	censer = {n = "Burning Censer", c = Color(1, .55, .2), k = "melee", burn = 1, tm = [[.16, .46, 160], [.16, .46, 160], [.24, .74, 120]], hits = [[172, 3.4, 22, 130, 1.1], [172, 3.4, 22, 130, 1.1], [185, 7, 44, 320, 2.4]], floor = 2.2, sp = "Procession", spt = "Swings it round you three times and leaves a ring of fire.", scd = 4.4},
+	candles = {n = "Candelabrum", c = Color(1, .72, .34), k = "gun", rate = 2.0, v = 520, d = 13, R = 0, life = 1.5, shot = "flame", fan = [-.5, 0, .5], sp = "Blow them out", spt = "Everyone who burns goes up in one breath. Nobody burning? Then a ring of fire.", scd = 4.0},
+	shards = {n = "Throwing Shards", c = Color(.5, .9, 1), k = "gun", rate = 2.7, v = 1150, d = 12, R = 0, life = .5, shot = "bolt", back = 1.6, fan = [-.17, 0, .17], sp = "Out and home", spt = "Twelve knives fly out in a circle, and all of them come back.", scd = 4.0},
+	pavise = {n = "Window Shield", c = Color(.62, .78, 1), k = "melee", tm = [[.1, .32, 260], [.1, .34, 260], [.2, .62, 420]], hits = [[112, 2.4, 22, 300, 2.0], [112, 2.6, 24, 320, 2.2], [128, 3.2, 50, 560, 4.0]], guard = .5, sp = "Charge", spt = "Runs over everyone in front of you. Nothing gets through meanwhile.", scd = 3.4},
+	owl = {n = "Owl Ring", c = Color(.75, .9, 1), k = "gun", rate = 1.25, v = 900, d = 36, R = 0, life = 2.0, shot = "disc", sp = "Night flight", spt = "The ring circles you for two seconds and cuts everyone it passes.", scd = 5.0},
+	shears = {n = "Great Shears", c = Color(1, .45, .55), k = "melee", snip = .2, tm = [[.12, .36, 260], [.12, .38, 200], [.2, .62, 340]], hits = [[172, 0, 24, 120, 1.2], [140, 2.6, 27, 180, 1.3], [165, 2.2, 58, 340, 3.0]], sp = "Snip", spt = "One cut through everyone in front. Whoever is under a third of their life falls.", scd = 4.0},
+	whip = {n = "Thread Whip", c = Color(1, .3, .4), k = "melee", tm = [[.15, .38, 0], [.15, .38, 0], [.22, .62, 0]], hits = [[400, 0, 21, -260, .9], [400, 0, 21, -260, .9], [300, 3.0, 40, -420, 2.2]], lash = 1, sp = "Lasso", spt = "Pulls everyone in front of you to your feet and trips them.", scd = 3.8},
+	clapper = {n = "Bell Clapper", c = Color(1, .78, .42), k = "melee", tm = [[.18, .5, 260], [.18, .5, 260], [.28, .82, 300]], hits = [[145, 2.5, 34, 300, 2.2], [145, 2.5, 34, 300, 2.2], [150, 3.0, 62, 520, 3.8]], toll = 1, sp = "Strike the hour", spt = "Hits the floor. Three rings roll out, one after another, and stun.", scd = 5.0},
+	fork = {n = "Tuning Fork", c = Color(.82, .92, 1), k = "melee", tm = [[.1, .32, 180], [.1, .34, 180], [.18, .58, 220]], hits = [[160, 0, 17, 120, 1.0], [150, 2.0, 18, 140, 1.0], [180, 0, 34, 300, 2.4]], hum = 9, sp = "The right note", spt = "A wall of sound to three sides. It cracks whatever is brittle.", scd = 4.2},
+	brush = {n = "Great Brush", c = Color(.62, .45, 1), k = "melee", tm = [[.15, .42, 200], [.15, .42, 200], [.24, .72, 160]], hits = [[175, 3.0, 20, 140, 1.0], [175, 3.0, 20, 140, 1.0], [185, 7, 42, 340, 2.4]], floor = 2.6, ink = 1, sp = "Spill", spt = "Throws the whole pot of ink ahead. It burns where it lies.", scd = 4.6},
+	drafts = {n = "Book of Drafts", c = Color(1, .95, .8), k = "gun", rate = 2.6, v = 420, d = 21, R = 0, life = 2.0, shot = "bird", fan = [-.35, .35], sp = "Loose pages", spt = "Twelve birds at once.", scd = 5.5},
+	wheel = {n = "Grinding Wheel", c = Color(1, .82, .5), k = "melee", tm = [[.06, .17, 90], [.05, .16, 60], [.05, .16, 60], [.05, .16, 60], [.05, .16, 60], [.12, .42, 380]], hits = [[112, 1.8, 11, 30, .9], [112, 1.8, 11, 30, .9], [112, 1.8, 11, 30, .9], [112, 1.8, 11, 30, .9], [112, 1.8, 11, 30, .9], [130, 2.4, 36, 320, 2.6]], sp = "Let it roll", spt = "The stone rolls on by itself and grinds through everyone.", scd = 3.8},
+	telescope = {n = "Star Telescope", c = Color(.6, .8, 1), k = "gun", rate = 1.05, v = 0, d = 66, R = 0, life = 0.0, shot = "ray", sp = "Bring it down", spt = "You saw which star. It falls where you look.", scd = 5.5},
+	blowpipe = {n = "Blowpipe", c = Color(1, .6, .22), k = "gun", rate = 1.25, v = 330, d = 36, R = 120, life = 1.5, shot = "bubble", floor = 2.4, sp = "The great bubble", spt = "Lifts everyone where you aim into the air, then bursts.", scd = 5.0},
+	greatpane = {n = "Greatpane", c = Color(.55, .8, 1), k = "melee", tm = [[.17, .5, 260], [.17, .5, 260], [.28, .86, 340]], hits = [[168, 2.8, 32, 260, 1.8], [168, 2.8, 32, 260, 1.8], [175, 3.0, 58, 480, 3.2]], glass = 1, sp = "Break the pane", spt = "Fourteen pieces fly in every direction. The blade grows again.", scd = 4.6}}
 const AB := {
 	boot = ["Boot", "A giant boot comes down where you aim.", 10.0], flare = ["Flare", "A burst of light that stuns and lights every lamp.", 7.0], pyre = ["Pyre", "Three rings of fire roll out from you.", 7.0], snuff = ["Snuff", "Vanish. Your next hit does triple damage.", 9.0], tilt = ["Tilt", "The room tips. Everyone falls the way you aim.", 5.0], float = ["Float", "Lifts everyone off the floor. They take half as much again.", 9.0], leash = ["Leash", "Threads tie everyone near you together and pull.", 9.0], toll = ["Bell", "Shoves and stuns everyone round you.", 6.0], ink = ["Ink", "A burning line of ink that runs ahead of you.", 6.0], reflect = ["Reflect", "Your reflection fights beside you for seven seconds.", 14.0],
 	frost = ["Frost", "Cold rolls out of you. Whoever is hit three times freezes.", 8.0], spears = ["Spears", "Three spears of glass follow your blows, then fly off by themselves.", 9.0], ravens = ["Ravens", "Six ink birds hunt whoever is nearest.", 8.0]}
@@ -90,7 +106,7 @@ func draw_string(dt: float) -> void:
 	var aim := (Vector3(.03, nock.y * .3, 0) - nock).normalized(); strung.arrow.visible = charge > .1; strung.arrow.transform = Transform3D(Basis(Quaternion(Vector3.RIGHT, aim)), nock + aim * .26)
 # another weapon in the hand, and its movements in the body
 func take(n: String) -> void:
-	armless = false; weapon = n; w = W[n]; G.forged = Save.forged(n); for h in held: h.queue_free()
+	armless = false; weapon = n; w = W[n]; G.forged = Save.forged(n); G.skill = Save.skill(n); for h in held: h.queue_free()
 	held = [hold(skel, "weapon", n)]; if n in ["kiln", "cutters"]: held.append(hold(skel, "weapon2", n))
 	strung = {}; if n == "bow": string()
 	grip = Grip.give(skel, n, cls); for h in held: for i in all_meshes(h): i.layers = 2
@@ -188,7 +204,7 @@ func tick(dt: float, inp: Dictionary) -> void:
 			if charge > .18: release(minf(charge, 1), charge >= .95 and charge < 1.25)
 			else: rest()
 			charge = -1
-	elif (inp.hit or buf_hit > 0) and acd <= 0 and dash_t <= 0: buf_hit = 0; snap(4); gun(ds); after_dash = 0; acd = 1 / float(w.rate) / quick
+	elif (inp.hit or buf_hit > 0) and acd <= 0 and dash_t <= 0 and held[0].visible: buf_hit = 0; snap(4); gun(ds); after_dash = 0; acd = 1 / float(w.rate) / quick
 	if twin > 0: twin -= dt; if twin <= 0 and twin_n: twin_n.queue_free(); twin_n = null
 	if twin_n: twin_n.position = position + Vector3(sin(T * .9), 0, cos(T * .9)) * 2.2
 	follow(dt); pose(dt, mv)
@@ -201,6 +217,7 @@ func pose(dt: float, mv := Vector3.ZERO) -> void:
 	var want := atan2(face.x, face.z); yaw = lerp_angle(yaw, want, 1 - exp(-dt * (30 if atk else 18))); body.rotation = Vector3(0, yaw, 0); if mark: mark.visible = play and not dead and not G.side and G.fight
 	if G.side and play: body.rotation.z = lerpf(body.rotation.z, -clampf(vel.x * .02, -.12, .12), .3)
 	if sp > 1 and not G.side: step_t += dt * sp; if step_t > 1.35: step_t = 0; Fx.sound("step", position); G.realm.ripple(position); if G.realm.wet(position): Fx.sparks(position + Vector3(0, .1, 0), 6, Color(.45, .75, .72, .5), 2.2, .07)
+	if weapon == "wheel" and held: grind += dt * (26 if atk else 4); (held[0].find_child("spin", true, false) as Node3D).transform = Transform3D(Basis(), Vector3(.36, 0, 0)) * Transform3D(Basis(Vector3.BACK, -grind), Vector3.ZERO) * Transform3D(Basis(), Vector3(-.36, 0, 0))
 	draw_trail(dt); if strung: draw_string(dt)
 	if G.heroes.size() < 2 or G.lead() == self: RenderingServer.global_shader_parameter_set("hero", position)
 	glow.light_energy = lerpf(glow.light_energy, (2.8 if hidden_t <= 0 else .5) * (.55 + .45 * hp / mhp) + sin(T * 13) * .08, 1 - exp(-dt * 7)); glow.omni_range = light_r() + 2.4
@@ -209,7 +226,7 @@ func light_r() -> float: return (130 + 215 * hp / mhp) * U * (.35 if hidden_t > 
 func draw_trail(dt: float) -> void:
 	trail_t -= dt; for q in tips: q[2] += dt
 	tips = tips.filter(func(q): return q[2] < .16); var M: ImmediateMesh = trail.mesh; M.clear_surfaces()
-	if trail_t > 0 and held and held[0].visible and weapon != "rapier": var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16}.get(weapon, .5); var o := position + Vector3(0, 1.1, 0); tips.append([X.global_transform * Vector3(len * .3, 0, 0) - o, X.global_transform * Vector3(len, 0, 0) - o, 0.0, o])
+	if trail_t > 0 and held and held[0].visible and weapon != "rapier": var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16, pole = .62, censer = .72, brush = .74, greatpane = .74, clapper = .66, whip = .8, pavise = .25}.get(weapon, .5); var o := position + Vector3(0, 1.1, 0); tips.append([X.global_transform * Vector3(len * .3, 0, 0) - o, X.global_transform * Vector3(len, 0, 0) - o, 0.0, o])
 	if tips.size() < 3: return
 	trail.material_override.set_shader_parameter("col", w.c); M.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in tips.size() - 1:
@@ -230,7 +247,7 @@ func rest_all() -> void:
 	spears_n = []
 
 # in the side realms: down and strike in the air. Whatever you land on throws you up again
-var diving := false
+var diving := false; var grind := 0.0; var second := false
 func plunge(inp: Dictionary) -> void:
 	if not diving:
 		if foot > 0 or rope or inp.move.z < .5 or buf_hit <= 0 or (atk and not atk.done): return
@@ -251,27 +268,49 @@ func go_dash(d: Vector3) -> void:
 
 func strike(i: int, part := 0.0) -> void:
 	G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.2, func(): if not dead: strike(i, .35))
-	var c: Color = w.c; hits_n += 1
+	var c: Color = w.c; hits_n += 1; if i == 99 and not part and G.skill > 0: G.later(.17, func(): if not dead: act("atk_dash", 1.6, true); strike(99, .6))
 	if w.k == "maul" or w.k == "bow": # dash strike of the two you hold
 		if w.k == "maul": G.blast(ahead(70), 135, 62, {kn = 560, po = 4, c = c}); Fx.slash(position, face, 2.4, 2.8, c); G.realm.wave(ahead(70), c, 1.4)
 		else: for q in [-.2, 0, .2]: arrow(fan(way(), q), .8, false)
 		return
 	Fx.sound("heavy" if atk.get("big", false) else "swing", position)
 	if i == 99:
-		if weapon in ["blade", "spear", "rapier"]: thrust({blade = 225, spear = 290, rapier = 270}[weapon], 26, 42, 190, 1.4)
+		if weapon in ["blade", "spear", "rapier", "pole", "fork", "shears", "wheel"]: thrust({blade = 225, spear = 290, rapier = 270, pole = 280, fork = 260, shears = 235, wheel = 200}[weapon], 26, 42, 190, 1.4); mark_floor(false)
 		elif weapon == "scythe": G.arc(self, 160, 4.0, 40, 200, 2.0); Fx.slash(position, face, 2.7, 4.2, c, false, .1)
+		elif weapon in ["censer", "brush", "greatpane", "whip", "clapper"]: G.arc(self, 170, 7, 42, 260, 2.0); Fx.slash(position, face, 2.8, 6, c, false, .1); mark_floor(true)
 		elif weapon == "anchor": G.arc(self, 150, 7, 60, 500, 3.6); Fx.slash(position, face, 2.6, 6, c); G.shake(.4)
 		elif weapon == "cutters": G.arc(self, 125, 7, 26, 90, 1.6); Fx.slash(position, face, 125 * U, 6, c)
-		else: G.blast(ahead(60), 115, 38, {kn = 420, po = 3, burn = 1, c = c})
+		else: G.blast(ahead(60), 115, 38, {kn = 420, po = 3, burn = w.get("burn", 0), c = c})
 		return
 	var h: Array = w.hits[i]
-	if h[1] == 0: thrust(h[0], 20, h[2], h[3], h[4]); return
+	if w.has("lash"): lash(h[0] * U)
+	mark_floor(i == w.hits.size() - 1)
+	if h[1] == 0:
+		thrust(h[0], 20, h[2], h[3], h[4]); if i == w.hits.size() - 1: G.shake(.2); G.echo(h[2] * .4)
+		return
 	G.arc(self, h[0], h[1], h[2], h[3], h[4]); Fx.slash(position, face, h[0] * U * up.area * (1 + G.better("reach")) * 1.12, minf(h[1] + .5, 6), Color(c, .5), i % 2 == 1, .1 if h[1] > 3 else .32, .34 if i == w.hits.size() - 1 else .26)
 	if i == w.hits.size() - 1:
 		G.shake(.25); G.echo(h[2] * .4)
 		if w.has("wave"): G.shoot({p = ahead(50), v = face * 640 * U, r = .45, d = w.wave, life = .55, pierce = true, k = "wave", c = c, kn = 200, po = 1.0})
 		if w.has("burst"): G.blast(ahead(w.burst[0]), w.burst[1], w.burst[2], {kn = 320, po = 1.7, burn = 1, c = c})
+		if w.has("lamp"): G.light_lamps(position, 6); Fx.light(position + Vector3(0, 2, 0), c, 8, 9, .4)
+		if w.has("toll"): Fx.sound("bell", position, -3, .8); G.ring(position, 330, 620, 24, {c = c, kn = 160, po = 1.2, stun = .7, w = 1})
+		if w.has("glass"): shatter(7, .55, 15)
 	if twin > 0 and twin_n: G.blast(twin_n.position + face * 1.4, 80, h[2] * .6, {kn = 60, po = .5, c = Color(.5, .9, .85), quiet = 1})
+# what some weapons leave behind with every blow: fire, ink, a wave of sound
+func mark_floor(big: bool) -> void:
+	if w.has("floor"): for q in ([-1.0, -.35, .35, 1.0] if big else [0.0]): G.fire(position + fan(face, q) * (2.1 if big else 1.8), float(w.floor), Color(.55, .35, 1) if w.has("ink") else Color(1, .45, .15))
+	if w.has("hum"): G.shoot({p = ahead(60), v = way() * 11, r = .4, d = float(w.hum) * (2.0 if big else 1.0), life = .5, pierce = true, k = "wave", c = w.c, kn = 120, po = .8 if not big else 2.0})
+# the thread of the whip: a bent line that runs out and is gone
+func lash(len: float) -> void:
+	var a: Vector3 = held[0].global_position; var d := way(); var s := d.cross(Vector3.BACK if G.side else Vector3.UP); var last := a; len *= up.area * (1 + G.better("reach"))
+	for k in 9: var u := (k + 1) / 9.0; var p := a + d * len * u + s * sin(u * TAU) * .5 * (1 - u); Fx.beam(last, p, .07, w.c, .2); last = p
+	Fx.glint(last, 1.4, w.c)
+# the glass blade breaks, and is whole again a moment later
+func shatter(n: int, wide: float, d: float) -> void:
+	Fx.sound("shatter", position, -2, .9); Fx.shards(ahead(100) + Vector3(0, 1, 0), 12, Color(.6, .85, 1), 6)
+	for k in n: G.shoot({p = position + face * .5, v = fan(way(), (k / float(n - 1) - .5) * 2 * wide) * randf_range(13, 17), r = .16, d = d, life = .55, k = "arrow", c = [Color(.5, .8, 1), Color(1, .7, .35), Color(1, .4, .45)][k % 3], po = .5, kn = 90, pierce = true})
+	var g: Node3D = held[0].find_child("glass", true, false); if g: g.scale = Vector3(.12, 1, 1); g.create_tween().tween_property(g, "scale", Vector3.ONE, .5).set_delay(.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func thrust(len: float, wd: float, d: float, kn: float, po: float) -> void: len *= up.area * (1 + G.better("reach")); Fx.thrust(position, way(), len * U, .34, Color(w.c, .8)); G.line_hit(position, way(), len * U, wd * U, d, {kn = kn, po = po, w = 1})
 func arrow(d: Vector3, ch: float, perfect: bool) -> void: G.shoot({p = position + d * .5, v = d * (620 + 560 * ch) * U, r = .16, d = 14 + 34 * ch, life = 1.1, pierce = true, k = "arrow", c = Color(1, .91, .69) if perfect else w.c, crit = perfect, kn = 120 + 160 * ch, po = 1 + 2 * ch})
 func release(ch: float, perfect: bool) -> void:
@@ -284,7 +323,7 @@ func release(ch: float, perfect: bool) -> void:
 func gun(ds: bool, part := 0.0) -> void:
 	var o := w; G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.5 / w.rate, func(): if not dead and is_same(w, o): gun(ds, .35)) # unless he changed weapons in between
 	act("shoot", 1.0 if w.rate < 3 else 2.0, true); var fw := way(); var p := position + fw * .7
-	for q in ([-.24, 0, .24] if ds and w.shot != "beam" else [0]):
+	for q in (w.get("fan", [0]) if not ds or w.shot in ["beam", "ray", "disc"] else ([-.24, 0, .24] if not w.has("fan") else [-.6, -.3, 0, .3, .6])):
 		var d := fan(fw, q)
 		match w.shot:
 			"fire": Fx.sound("bow", p); G.shoot({p = p, v = d * w.v * U, r = .22, d = w.d, R = w.R, life = w.life, k = "fire", c = w.c, burn = 1})
@@ -292,6 +331,11 @@ func gun(ds: bool, part := 0.0) -> void:
 			"bolt": Fx.sound("bow", p); G.shoot({p = p, v = d * w.v * U, r = .16, d = w.d, life = w.life, pierce = true, k = "arrow", c = w.c, po = .8, kn = 60})
 			"ring": Fx.sound("bell", p, -9, 1.6); G.ring(position, w.R * up.area, w.v, w.d, {c = w.c, kn = 160, po = .8, w = 1})
 			"beam": Fx.sound("laser", p, -8); G.beam(p, d, 560, w.d, w.c, 2)
+			"flame": Fx.sound("fire", p, -12, 1.5); G.shoot({p = p, v = d * w.v * U, r = .2, d = w.d, life = w.life, k = "candle", c = w.c, burn = 1, home = 1, po = .6, kn = 40})
+			"bird": Fx.sound("dash", p, -12, 1.7); G.shoot({p = p, v = d * w.v * U, r = .25, d = w.d, life = w.life, k = "paper", c = w.c, home = 1, po = .8, kn = 60})
+			"bubble": Fx.sound("fire", p, -9, .7); G.shoot({p = p, v = d * w.v * U, r = .3, d = w.d, R = w.R, life = w.life, k = "bubble", c = w.c, burn = 1, floor = w.floor})
+			"disc": Fx.sound("swing", p, 0, 1.3); held[0].visible = false; G.shoot({p = p, v = d * w.v * U, r = .55, d = w.d, life = w.life, turn = .42, pierce = true, k = "disc", c = w.c, po = 1.3, kn = 130})
+			"ray": Fx.sound("laser", p, 0, .6); var L_: float = 15.0 if not G.side else 11.0; Fx.beam(p + Vector3(0, 1, 0), p + d * L_ + Vector3(0, 1, 0), .34, w.c, .35); Fx.glint(p + Vector3(0, 1, 0) + d * .5, 2.4, w.c); G.line_hit(p, d, L_, .3, w.d, {kn = 260, po = 2.8, w = 1}); for z in 8: G.light_lamps(p + d * z * 1.8, 1.0)
 
 func special_cd() -> float: return w.scd * up.cd * G.wait("special")
 func spell_cd() -> float: return AB[G.spell][2] * up.cd * G.wait("spell")
@@ -300,8 +344,10 @@ func special(part := 0.0) -> void: # part: the echo of one
 	if G.has("whirl"): for e in G.foes: if e.live() and not e.big and G.gap(e, position) < 6: e.kick = (position - e.position) * 2.6
 	if w.k != "melee": G.later(.2, G.echo.bind(16.0))
 	if not part and G.web.has("echo"): ecd *= .35
-	scd = left if part else special_cd(); snap(2); var c: Color = w.c; var a := aim; if a.distance_to(position) > 7: a = position + flat(a - position) * 7
-	if weapon in ["bow", "needle", "bell", "prism", "staff", "crossbow"]: act("cast" if weapon != "bow" else "rain", 1.2 if weapon != "bow" else 1.0, true)
+	scd = left if part else special_cd(); snap(2); if not part and G.skill > 2: second = not second; scd = .35 if second else scd
+	if not part and G.skill > 1: G.later(.7, func(): sure = true)
+	var c: Color = w.c; var a := aim; if a.distance_to(position) > 7: a = position + flat(a - position) * 7
+	if w.k in ["bow", "gun"]: act("cast" if weapon != "bow" else "rain", 1.2 if weapon != "bow" else 1.0, true)
 	else: act("atk_special" if weapon != "blade" else "parry", 1.1); atk = {i = 0, t = 0.0, h = 9.0, d = .36, push = 0, big = true, done = true}; trail_t = .3
 	match weapon:
 		"kiln": Fx.sound("heavy", position); G.arc(self, 115, 2.2, 60, 40, 4, true); Fx.slash(position, face, 2.2, 2.6, c, false, 1.1, .36); kick += face * 200 * U; G.shake(.2)
@@ -323,6 +369,44 @@ func special(part := 0.0) -> void: # part: the echo of one
 		"anchor": cast_anchor()
 		"rapier": inv = maxf(inv, .55); for i in 8: G.later(i * .06, func(): if not dead: act("atk%d" % (i % 3), 2.4, true); Fx.thrust(position + Vector3(0, randf_range(-.3, .3), 0), fan(way(), randf_range(-.12, .12)), 2.9, .16, c); G.line_hit(position, way(), 2.9 * up.area, .35, 11, {kn = 20, po = .7, w = 1}); Fx.sound("needle", position))
 		"crossbow": Fx.sound("heavy", position); kick -= face * 3; G.shoot({p = position + way() * .6, v = way() * 15, r = .35, d = 90, R = 150, life = .8, k = "fire", c = c})
+		"pole": G.fall(a, 120, 42, c, .3); G.later(.32, func(): Fx.light(a + Vector3(0, 2, 0), c, 14, 12, .8); G.light_lamps(a, 7); G.blast(a, 190, 12, {kn = 80, po = 1, stun = 1.3, c = c}); for i in 3: G.fire(a + Vector3.RIGHT.rotated(Vector3.UP, i * 2.1) * (1.0 if not G.side else 0.0), 3.0))
+		"censer":
+			for i in 3: G.later(i * .2, func(): if not dead: trail_t = .22; act("atk2", 1.6, true); Fx.slash(position, face, 3.1, 6, c, i % 2 == 1, .1); Fx.sound("swing", position, 0, .8); G.arc(self, 190, 7, 20, 160, 1.4); for k in 3: G.fire(position + Vector3.RIGHT.rotated(Vector3.UP, (i + k * 3) * TAU / 9) * 2.4 * (1.0 if not G.side else .6), 3.0))
+		"candles":
+			var N: Array = G.foes.filter(func(e): return e.live() and e.burn_t > 0 and G.gap(e, position) < 10); Fx.sound("fire", position)
+			for e in N.slice(0, 8): e.burn_t = 0; G.blast(e.position, 95, 34, {kn = 180, po = 1.6, c = c, quiet = 1})
+			if N.is_empty(): G.ring(position, 330, 600, 26, {c = c, kn = 160, po = 1.0, burn = 1})
+		"shards": for i in 12: var d := fan(face, i * TAU / 12); G.shoot({p = position + d * .4, v = d * 14, r = .2, d = 15, life = 1.1, turn = .65, pierce = true, k = "arrow", c = c, po = .7, kn = 40})
+		"pavise": Fx.sound("heavy", position); inv = maxf(inv, .55); dash_d = face; dash_t = .3; for i in 6: G.later(i * .05, func(): if not dead: G.arc(self, 118, 3.4, 14, 420, 1.7); Fx.ring(position + face, 1.4, c, .2))
+		"owl": held[0].visible = false; for i in 12: G.later(i * .17, circle.bind(i))
+		"shears":
+			Fx.sound("heavy", position); G.later(.12, snip); for q in [false, true]: Fx.slash(position, face, 3.4, 1.0, c, q, .4)
+		"whip":
+			Fx.sound("swing", position, 0, .7); var was := face
+			for q in [-.45, -.15, .15, .45]: face = fan(was, q); lash(6.8)
+			face = was
+			for e in G.foes.duplicate(): if e.live() and before_me(e, 7.4, .8): G.hit(e, 28, {w = 1, po = 1.6, kn = 0, stun = 1.0}); e.kick = (position + face * 1.4 - e.position) * (3.4 if not e.big else 0.0)
+		"clapper": G.shake(.4); G.realm.wave(position, c, 1.6); for i in 3: G.later(.08 + i * .3, func(): Fx.sound("bell", position, -2, .7 + i * .12); G.ring(position, 420, 560, 24, {c = c, kn = 180, po = 1.4, stun = .9, w = 1}))
+		"fork": Fx.sound("bell", position, 0, 1.9); for q in [-.7, 0, .7]: G.shoot({p = position + face * .5, v = fan(way(), q) * 12, r = .7, d = 30, life = .7, pierce = true, k = "wave", c = c, kn = 260, po = 3.2})
+		"brush": Fx.sound("slam", position, -4, .8); for i in 9: G.later(i * .025, func(): var d := fan(face, [-.5, 0, .5][i % 3]); var q := position + d * (1.6 + i / 3 * 1.6); G.fire(q, 4.0, Color(.55, .35, 1)); G.blast(q, 85, 17, {kn = 120, po = .9, c = c, quiet = 1}))
+		"drafts": for i in 12: G.later(i * .05, func(): if not dead: G.shoot({p = position + Vector3(0, .3, 0), v = fan(face, i * TAU / 12) * 7, r = .25, d = 21, life = 2.4, k = "paper", c = c, home = 1, po = .8, kn = 70})); if i % 3 == 0: Fx.sound("dash", position, -10, 1.6)
+		"wheel": Fx.sound("heavy", position); G.shoot({p = position + face * .6, v = face * 8.5, r = .7, d = 13, life = 1.25, every = .14, pierce = true, k = "roll", c = c, po = 1.3, kn = 30})
+		"telescope": Fx.sound("power", position); G.fall(a, 175, 105, c, .7)
+		"blowpipe": G.well(a, .45, bubble.bind(a))
+		"greatpane": shatter(14, PI * 13 / 14.0, 24); G.blast(position + face * 1.2, 120, 34, {kn = 340, po = 2.4, c = c})
+func before_me(e: Foe, far: float, wide: float) -> bool: return G.gap(e, position) < far + e.r and absf(face.signed_angle_to(flat(e.position - position), Vector3.UP)) < wide
+func circle(i: int) -> void: # the owl ring on its way round you
+	if dead or weapon != "owl": return
+	Fx.slash(position, fan(face, i * 2.1), 2.9, 3.4, w.c, false, .08, .22); G.arc(self, 175, 7, 12, 60, .8); if i % 3 == 0: Fx.sound("swing", position, -6, 1.5)
+	if i == 11 and held and not armless: held[0].visible = true
+func snip() -> void:
+	Fx.sound("finish", position, -2, 1.3)
+	for e in G.foes.duplicate():
+		if not e.live() or not before_me(e, 3.7, .75): continue
+		G.hit(e, 46, {w = 1, po = 2.4, kn = 120}); if e.live() and not e.big and e.hp < e.mhp / 3: Fx.text(e.position + Vector3(0, 2.4, 0), "Snip", w.c, 44); G.hit(e, 9999, {w = 1, kn = 0})
+func bubble(a: Vector3) -> void:
+	Fx.flash(a + Vector3(0, 1.4, 0), 3.4, w.c, .5); for e in G.foes: if e.live() and not e.big and e.position.distance_to(a) < 3.4: e.lift = 1.5
+	G.later(.75, G.blast.bind(a, 175, 52, {kn = 320, po = 3, burn = 1, c = w.c}))
 func ability() -> void: ecd = spell_cd(); again = G.has("twice"); cast(G.spell)
 func cast(n: String, part := 0.0) -> void:
 	G.src = G.use("spell", part); if not part and G.facets.spell == "twice": G.later(.5, func(): if not dead: cast(n, .55))
@@ -395,6 +479,7 @@ func hurt(d: float, from := Vector3.INF) -> void:
 	if parry > 0: parry = 0; inv = .5; scd = 0; G.slow(.15, .12); Fx.text(position + Vector3(0, 2.3, 0), "Parry", Color(1, .82, .48), 50); G.turn_shots(position); Fx.sound("parry", position, 3); Fx.punch = 1.5; G.blast(position, 150, 60, {kn = 480, po = 3, c = w.c}); return
 	if G.has("ward") and ward <= 0: ward = 10; inv = .5; Fx.text(position + Vector3(0, 2.3, 0), "Warded", Color(.8, .85, .95), 40); Fx.ring(position, 1.6, Color(.8, .85, .95)); Fx.sound("tick", position); return
 	G.steps = 0
+	if w.has("guard") and from != Vector3.INF and face.dot(flat(from - position)) > .3: d *= w.guard; Fx.sound("parry", position, -4, .7); Fx.sparks(position + face * .7 + Vector3(0, 1.1, 0), 12, w.c, 5, .14); Fx.text(position + Vector3(0, 2.3, 0), "Blocked", w.c, 34)
 	if cls == "leadsmith": d *= .85
 	if G.curses.has("brittle"): d *= 1.33
 	if G.twisted("brittle"): d *= 1.4

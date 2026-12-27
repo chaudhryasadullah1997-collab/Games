@@ -19,6 +19,7 @@ static func forged(w: String) -> int: return int(get_("lv_" + w, 0))
 static func forge(w: String) -> bool:
 	var n := forged(w); if not owned(w) or n >= Data.FORGE or glass() < Data.forge_price(n): return false
 	c.set_value("s", "glass", glass() - Data.forge_price(n)); put("lv_" + w, n + 1); return true
+static func skill(w: String) -> int: return Data.LEARN.filter(func(q): return int(get_("k_" + w, 0)) >= q[0]).size() # what it has learned
 static func has_coat(k: String) -> bool: var C: Dictionary = Data.COATS[k]; return k in get_("coats", []) or (int(get_("n_won", 0)) > 0 if C.has("need") else int(C.c) == 0)
 static func coat() -> String: var k := str(get_("coat", "wool")); return k if Data.COATS.has(k) and has_coat(k) else "none"
 static func wear(k: String) -> bool: # buys it first, if need be

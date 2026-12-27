@@ -9,6 +9,7 @@ instance uniform vec4 flash : source_color, instance_index(0) = vec4(1., 1., 1.,
 instance uniform float gone : instance_index(1) = 0.;
 uniform vec3 tint = vec3(1.);
 uniform float glow = 0.;
+global uniform vec4 foe_rim : source_color; // the colour that stands out most in this realm
 uniform vec4 burn : source_color = vec4(1., .6, .3, 1.);
 float hh(vec3 p) { return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); }
 float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(mix(hh(i), hh(i + vec3(1., 0., 0.)), f.x), mix(hh(i + vec3(0., 1., 0.)), hh(i + vec3(1., 1., 0.)), f.x), f.y), mix(mix(hh(i + vec3(0., 0., 1.)), hh(i + vec3(1., 0., 1.)), f.x), mix(hh(i + vec3(0., 1., 1.)), hh(i + vec3(1.)), f.x), f.y), f.z); }
@@ -24,6 +25,6 @@ void fragment() {
 	float edge = cut.w > .5 ? exp(-side * 26.) * 5. : 0.;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	float f = pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 2.5);
-	EMISSION = burn.rgb * rim_ * 4. + t.rgb * (.2 + glow + (1. - t.a) * 3.) + mix(burn.rgb, vec3(.5, .75, .8), .5) * f * .2 + vec3(1., .55, .2) * edge + flash.rgb * flash.a;
+	EMISSION = burn.rgb * rim_ * 4. + t.rgb * (.2 + glow + (1. - t.a) * 3.) + mix(burn.rgb, vec3(.5, .75, .8), .5) * f * .2 + vec3(1., .55, .2) * edge + flash.rgb * flash.a + foe_rim.rgb * pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 2.) * .62 * step(gone, .02);
 }
 #include "toon.gdshaderinc"

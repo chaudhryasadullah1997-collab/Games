@@ -2,7 +2,7 @@ class_name Lobby extends Control
 # who plays along? up to four, each on a controller, or one of them on the keyboard. Everyone picks a hero, a weapon, a spell and a coat
 const ROWS := ["Hero", "Weapon", "Spell", "Coat"]
 var G: Node3D; var H: Screens; var seats: Array = []; var tilted := {}; var go := 0.0; var T := 0.0; var note := ""
-func lists(s: Dictionary) -> Array: return [G.ORDER, Data.TABLE.filter(Save.owned), G.spells(), Data.COATS.keys().filter(Save.has_coat)]
+func lists(s: Dictionary) -> Array: return [G.ORDER, Data.ARMS[s.cls].filter(Save.owned), G.spells(), Data.COATS.keys().filter(Save.has_coat)]
 func suit(s: Dictionary) -> void: s.weapon = G.HEROES[s.cls].weapon; s.spell = str(G.HEROES[s.cls].s)
 func command(e: InputEvent) -> Array: # which device, and what it wants
 	if e is InputEventKey and e.pressed:
@@ -56,7 +56,7 @@ func _draw() -> void:
 			var y := p.y + h + 16 + r * 66; var sel: bool = s.row == r and not s.ready; if sel: draw_style_box(Hud.pane(Color(.4, .25, .2, .55), c, 2, 0), Rect2(p.x + 10, y, W - 20, 60)); for q in [-1, 1]: var m := Vector2(p.x + W / 2 + q * (W / 2 - 26), y + 30); draw_colored_polygon(PackedVector2Array([m + Vector2(q * 9, 0), m + Vector2(-q * 5, -11), m + Vector2(-q * 5, 11)]), c)
 			if r == 3: Screens.cloth(self, Vector2(p.x + 51, y + 30), Data.COATS[s.wear], .7)
 			elif im[r]: draw_texture_rect(D.pic(im[r]), Rect2(p.x + 48, y + 6, 48, 48), false)
-			var x := p.x + (106 if im[r] else 52); var good: bool = (r == 1 and G.suits(s.weapon, s.cls)) or (r == 2 and s.spell in G.suited(s.cls)[1]); draw_string(H.th.default_font, Vector2(x, y + 20), ROWS[r] + (", recommended" if good else ""), 0, -1, 15, Hud.GOLD if good else Hud.DIM); draw_string(H.head, Vector2(x, y + 47), B[r], 0, W - (x - p.x) - 40, 26, Hud.PALE if r else Hud.GOLD)
+			var x := p.x + (106 if im[r] else 52); var good: bool = (r == 2 and s.spell in G.suited(s.cls)[1]); draw_string(H.th.default_font, Vector2(x, y + 20), ROWS[r] + (", recommended" if good else ""), 0, -1, 15, Hud.GOLD if good else Hud.DIM); draw_string(H.head, Vector2(x, y + 47), B[r], 0, W - (x - p.x) - 40, 26, Hud.PALE if r else Hud.GOLD)
 		var y1 := p.y + h + 290; var f: Array = Screens.coat_facts(Data.COATS[s.wear]).map(func(q): return q[0]); f.push_front(Hero.W[s.weapon].sp + ": " + Hero.W[s.weapon].spt); draw_multiline_string(H.th.default_font, Vector2(p.x + 20, y1 + 12), "\n".join([f[0], ", ".join(f.slice(1))]) if s.dev != Keys.RIGHT else "Walk: arrows. Strike: %s. Special, hook: %s. Dash, jump: %s. Spell: %s. Big move: %s. Drink: %s. Use: %s. Next weapon: %s. Dash in the side view: %s." % ["hit", "special", "dash", "ability", "ult", "flask", "use", "swap", "zip"].map(func(a): return Keys.of(a, false, Keys.RIGHT)), HORIZONTAL_ALIGNMENT_LEFT, W - 40, 17, 4, Hud.PALE)
 		word(p + Vector2(W / 2, hh - 18), "Ready" if s.ready else ("A: ready    B: leave" if s.dev >= 0 else ("Enter: ready    Backspace: leave" if s.dev == Keys.RIGHT else "Space: ready    Escape: leave")), 30 if s.ready else 18, c if s.ready else Hud.DIM, s.ready)
 	word(Vector2(size.x / 2, size.y - 66), "Into the workshop" if go > 0 else (note if note else "Up and down: what to change. Left and right: change it. When everyone is ready, you go in."), 34 if go > 0 else 21, Hud.GOLD if go > 0 or note else Hud.PALE, go > 0)

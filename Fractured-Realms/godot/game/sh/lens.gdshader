@@ -6,10 +6,15 @@ uniform float paper = 0.; // how much of it is ink on paper
 uniform float grey = 0.;  // how much colour is forgotten
 uniform float warmth = .3; // how far colour spreads round the hero
 uniform vec2 who = vec2(.5);
+uniform float drawn = 0.; // 1 black figures on white, 2 the same on black
+uniform vec2 drawn_at = vec2(.5);
+uniform float seed = 0.;
+float h1(float n) { return fract(sin(n * 91.7 + seed) * 4375.5); }
 uniform vec4 quake[4]; // where on the screen, how wide, how strong
 const mat4 B = mat4(vec4(0., 8., 2., 10.), vec4(12., 4., 14., 6.), vec4(3., 11., 1., 9.), vec4(15., 7., 13., 5.));
 void fragment() {
 	vec2 sz = 1. / SCREEN_PIXEL_SIZE; vec2 uv = SCREEN_UV; vec3 c; vec2 split = vec2(0.);
+	if (drawn > .5) uv = drawn_at + (uv - drawn_at) * (drawn < 1.5 ? .9 : .95); // a step closer, for as long as it lasts
 	for (int i = 0; i < 4; i++) if (quake[i].w > .001) {
 		vec2 q = (uv - quake[i].xy) * vec2(sz.x / sz.y, 1.); float l = length(q) + .0001, b = (l - quake[i].z) / .07, k = exp(-b * b) * quake[i].w; vec2 d = q / l * vec2(sz.y / sz.x, 1.); uv -= d * k * .035 * sign(b + .001) * min(1., abs(b) * 1.5); split += d * k * .006;
 	}
@@ -27,6 +32,13 @@ void fragment() {
 		vec2 q = (uv - who) * vec2(sz.x / sz.y, 1.); float near = 1. - smoothstep(warmth * .55, warmth, length(q));
 		float g = smoothstep(.0, .85, pow(l, .85) * 1.25); g = mix(l, g * g * (3. - 2. * g), .7);
 		c = mix(c, mix(vec3(g), c, clamp(max(warm, near * .9), 0., 1.)), grey);
+	}
+	if (drawn > .5) {
+		vec2 q = (uv - drawn_at) * vec2(sz.x / sz.y, 1.); float r = length(q), a = (atan(q.y, q.x) / 6.28318 + .5), ink = smoothstep(.5, .62, pow(l, .7)); // the pale monsters become the ink
+		float n = 34., s = floor(a * n), f = abs(fract(a * n) - .5) * 2., from = .2 + .3 * h1(s), spike = step(from, r) * step(f, clamp((r - from) * (.7 + 1.5 * h1(s + 7.)), 0., .62)) * step(.35, h1(s + 3.));
+		float red = step(.72, h1(s + 11.)), near = 1. - smoothstep(.2, .34, r); ink = max(ink * max(near, .55 * step(.5, ink)), 0.);
+		vec3 paper_ = vec3(.96, .95, .92), black = vec3(.02), blood = vec3(.86, .07, .05);
+		c = drawn < 1.5 ? mix(paper_, black, ink) : mix(black, paper_, ink); c = mix(c, red > .5 ? blood : (drawn < 1.5 ? black : paper_), spike);
 	}
 	COLOR = vec4(c, 1.);
 }

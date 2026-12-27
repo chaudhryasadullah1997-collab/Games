@@ -1,6 +1,7 @@
 class_name Moves
-# Every hero can swing every weapon: the movements belong to the weapon and are fitted to the body that uses it.
-const OWNER := {kiln = "kilnmoves", blade = "lamplighter", cutters = "cutter", spear = "inkwright", maul = "leadsmith", bow = "watcher", staff = "kindler", needle = "seamstress", bell = "bellringer", prism = "lensgrinder", scythe = "inkwright", anchor = "leadsmith", rapier = "lamplighter", crossbow = "seamstress"}
+# The movements belong to the weapon and are fitted to the body that uses it.
+const OWNER := {kiln = "kilnmoves", blade = "lamplighter", cutters = "cutter", spear = "inkwright", maul = "leadsmith", bow = "watcher", staff = "kindler", needle = "seamstress", bell = "bellringer", prism = "lensgrinder", scythe = "inkwright", anchor = "leadsmith", rapier = "lamplighter", crossbow = "seamstress",
+	pole = "inkwright", censer = "lamplighter", candles = "kindler", shards = "cutter", pavise = "lamplighter", owl = "lamplighter", shears = "leadsmith", whip = "lamplighter", clapper = "leadsmith", fork = "inkwright", brush = "inkwright", drafts = "bellringer", wheel = "leadsmith", telescope = "seamstress", blowpipe = "seamstress", greatpane = "leadsmith"}
 static var made := {}
 static func skel_of(n: Node) -> Skeleton3D: return n.find_children("*", "Skeleton3D", true, false)[0]
 static func player_of(n: Node) -> AnimationPlayer: return n.find_children("*", "AnimationPlayer", true, false)[0]
@@ -47,7 +48,11 @@ const STAND := {
 	maul = [Vector3(.0, -.17, .17), Vector3(-.5, .68, -.5), Vector3(.5, .7, .4), LOOSE], anchor = [Vector3(.0, -.17, .17), Vector3(-.5, .68, -.5), Vector3(.5, .7, .4), LOOSE],
 	staff = [Vector3(.0, -.12, .18), Vector3(-.4, .9, .15), Vector3(0, .2, -1), LOOSE], needle = [Vector3(-.09, -.23, .08), Vector3(-.42, -.6, .65), Vector3(0, .7, .7), Vector3(.05, -.17, .15)],
 	bell = [Vector3(-.05, -.17, .17), Vector3(-.2, 0, 1), Vector3.UP, LOOSE], prism = [Vector3(-.07, -.13, .18), Vector3(-.25, .9, .35), Vector3(0, .3, -.9), Vector3(.06, -.18, .15)],
-	bow = [LOOSE * Vector3(-1, 1, 1), Vector3(.5, -.1, .85), Vector3(-.25, .95, .1), Vector3(.09, -.2, .13)], crossbow = [Vector3(.0, -.2, .12), Vector3(.45, -.2, .85), Vector3.UP, LOOSE]}
+	bow = [LOOSE * Vector3(-1, 1, 1), Vector3(.5, -.1, .85), Vector3(-.25, .95, .1), Vector3(.09, -.2, .13)], crossbow = [Vector3(.0, -.2, .12), Vector3(.45, -.2, .85), Vector3.UP, LOOSE],
+	pole = [Vector3(-.03, -.16, .17), Vector3(-.3, .93, .2), Vector3(0, .2, -1), LOOSE], censer = [Vector3(-.09, -.12, .15), Vector3(-.3, -.75, .5), Vector3(0, .7, .7), LOOSE], candles = [Vector3(-.05, -.12, .18), Vector3(-.12, .97, .2), Vector3(1, .1, 0), LOOSE], shards = [Vector3(-.09, -.21, .11), Vector3(-.35, .62, .7), Vector3(0, .7, -.7), LOOSE],
+	pavise = [Vector3(.02, -.16, .19), Vector3(.05, .05, 1), Vector3.UP, LOOSE], owl = [Vector3(-.1, -.2, .1), Vector3(-.5, -.1, .85), Vector3.UP, LOOSE], shears = [Vector3(-.03, -.2, .15), Vector3(.45, .55, .7), Vector3(0, .7, -.7), LOOSE], whip = [Vector3(-.09, -.21, .1), Vector3(-.35, -.35, .85), Vector3(0, .9, .4), Vector3(.05, -.17, .15)],
+	clapper = [Vector3(.0, -.17, .17), Vector3(-.5, .68, -.5), Vector3(.5, .7, .4), LOOSE], fork = [Vector3(-.03, -.16, .17), Vector3(-.3, .9, .3), Vector3(1, .1, .2), LOOSE], brush = [Vector3(-.03, -.16, .17), Vector3(-.38, .9, .2), Vector3(0, .2, -1), LOOSE], drafts = [Vector3(-.03, -.13, .18), Vector3(.1, 0, 1), Vector3.UP, Vector3(.0, -.12, .17)],
+	wheel = [Vector3(.0, -.2, .13), Vector3(.35, .1, .9), Vector3.UP, LOOSE], telescope = [Vector3(.0, -.16, .13), Vector3(.35, .25, .85), Vector3.UP, LOOSE], blowpipe = [Vector3(.0, -.16, .17), Vector3(.35, .45, .8), Vector3.UP, LOOSE], greatpane = [Vector3(.0, -.18, .16), Vector3(-.5, .7, -.45), Vector3(.5, .7, .4), LOOSE]}
 static func stand(own: Skeleton3D, root: Node, a: Animation, weapon: String) -> void:
 	var P: Array = STAND[weapon]; var path := str(root.get_path_to(own)) + ":"; var tr := {}; var body := {}
 	for i in range(a.get_track_count() - 1, -1, -1): if bone_of(a, i) in ["arm_l", "fore_l", "hand_l", "arm_r", "fore_r", "hand_r", "weapon", "weapon2"]: a.remove_track(i)
@@ -103,7 +108,10 @@ const PLAN := {
 	kiln = [["punch"], ["punch", "m"], ["hook"], ["over", "both"], {dash = ["punch", "both"], special = ["rise"]}], blade = [["right"], ["left"], ["over"], {dash = ["jab"], special = ["left"], two = -.1}], cutters = [["right"], ["right", "m"], ["left"], ["left", "m"], ["spin", "both"], {dash = ["spin", "both"], special = ["right", "both"]}],
 	spear = [["jab"], ["low"], ["spin"], {dash = ["jab"], special = ["jab"], two = -.24}], rapier = [["jab"], ["low"], ["jab"], ["jab"], {dash = ["jab"], special = ["jab"]}], scythe = [["right"], ["left"], ["spin"], {dash = ["right"], special = ["spin"], two = .26, flip = 1}],
 	maul = [["over"], {dash = ["over"], special = ["over"], two = -.2}], anchor = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"], two = -.16}],
-	staff = [["flick"], {two = -.18}], needle = [["flick"], {}], bell = [["ring"], {up = 1}], prism = [["aim"], {up = 1}], crossbow = [["aim"], {two = .17, up = 1}]}
+	staff = [["flick"], {two = -.18}], needle = [["flick"], {}], bell = [["ring"], {up = 1}], prism = [["aim"], {up = 1}], crossbow = [["aim"], {two = .17, up = 1}],
+	pole = [["jab"], ["rise"], ["spin"], {dash = ["jab"], special = ["over"], two = -.24}], censer = [["right"], ["left"], ["spin"], {dash = ["spin"], special = ["spin"]}], candles = [["flick"], {}], shards = [["flick"], {}], pavise = [["punch"], ["hook"], ["over"], {dash = ["punch"], special = ["punch"], up = 1}], owl = [["left"], {}],
+	shears = [["low"], ["right"], ["over"], {dash = ["jab"], special = ["jab"], two = -.14}], whip = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"]}], clapper = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"], two = -.14}], fork = [["jab"], ["rise"], ["jab"], {dash = ["jab"], special = ["low"], two = -.2}],
+	brush = [["left"], ["right"], ["spin"], {dash = ["spin"], special = ["rise"], two = -.26}], drafts = [["ring"], {up = 1}], wheel = [["jab"], ["low"], ["jab"], ["low"], ["jab"], ["over"], {dash = ["jab"], special = ["low"], two = -.09, up = 1}], telescope = [["aim"], {two = .17, up = 1}], blowpipe = [["aim"], {two = -.2, up = 1}], greatpane = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"], two = -.11}]}
 static func out(yaw: float, up: float) -> Vector3: var a := deg_to_rad(yaw); var p := deg_to_rad(up); return Vector3(sin(a) * cos(p), sin(p), cos(a) * cos(p))
 static func frame_(d: Vector3, side: Vector3) -> Basis: d = d.normalized(); var n := d.cross(side).normalized(); return Basis(d, n, d.cross(n))
 # the arm bends at the elbow so that the hand gets where it has to be. gives the turn of both bones, seen from the chest

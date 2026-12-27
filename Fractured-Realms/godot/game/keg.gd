@@ -22,8 +22,8 @@ static func stand(R: Realm, h: int, p: Vector3, id: String) -> void:
 	else:
 		var i := MeshInstance3D.new(); m = i; o.add_child(i)
 		if K[id][0]: i.mesh = Decor.mesh(K[id][0]); i.material_override = Decor.mat(R, c.lerp(Color(.8, .7, .6), .55), .5, 0.0, 4.0); i.scale = Vector3.ONE * K[id][1] * (.62 if R is SideRealm else 1.0)
-		else: i.mesh = Decor.crystal(3); i.material_override = Decor.glow_mat(c, 2.2); i.scale = Vector3.ONE * 1.5
-	var g := MeshInstance3D.new(); g.mesh = Fx.quad; g.material_override = Fx.glow_m; g.position = Vector3(0, .9 if not R is SideRealm else .55, .0); g.scale = Vector3.ONE * (2.6 if not R is SideRealm else 1.7); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.add_child(g); g.set_instance_shader_parameter("col", Color(c, .38))
+		else: i.mesh = Decor.crystal(3); i.material_override = Decor.glow_mat(c, 1.0); i.scale = Vector3.ONE * 1.5
+	var g := MeshInstance3D.new(); g.mesh = Fx.quad; g.material_override = Fx.glow_m; g.position = Vector3(0, .9 if not R is SideRealm else .55, .0); g.scale = Vector3.ONE * (2.6 if not R is SideRealm else 1.7); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.add_child(g); g.set_instance_shader_parameter("kind", 0.0); g.set_instance_shader_parameter("col", Color(c, .15 if id != "quiet" else 0.0))
 	var k := {h = h, p = p, o = o, m = m, id = id, cd = 0.0, on = true}; if not R is SideRealm: k.b = {c = p, x = .5, z = .5, a = 0.0}; R.blocks_.append(k.b)
 	R.kegs.append(k)
 static func struck(G: Node3D, p: Vector3, rad: float) -> void: # everything that hits somewhere asks this

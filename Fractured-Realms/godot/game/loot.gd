@@ -18,7 +18,23 @@ const NAMED := {
 	staff = {n = "Her Mother's Voice", t = "Whoever dies of it bursts into fire.", l = "The second thing the furnace asked for.", on = "kill", k = 1},
 	needle = {n = "Forty Shrouds", t = "Every tenth hit runs a burning thread through four others.", l = "She left the names open.", on = "hit", k = 10},
 	bell = {n = "The Last Verse", t = "Every fourth hit rings out again from the one you hit.", l = "Somebody small began it.", on = "hit", k = 4},
-	prism = {n = "The Harbour Lens", t = "Every twelfth hit throws light in six directions.", l = "It was a good lens. It was never the lens.", on = "hit", k = 12}}
+	prism = {n = "The Harbour Lens", t = "Every twelfth hit throws light in six directions.", l = "It was a good lens. It was never the lens.", on = "hit", k = 12},
+	pole = {n = "The Last Round", t = "Every seventh hit drops the lantern: fire, and nobody sees for a moment.", l = "The night it was not walked, eleven boats came home in the dark.", on = "hit", k = 7},
+	censer = {n = "For Those Who Stayed", t = "Every kill leaves smoke that burns for five seconds.", l = "It was swung over an empty church.", on = "kill", k = 1},
+	candles = {n = "Three For the Drowned", t = "Every ninth hit lights a ring of fire round whoever it was.", l = "One each for the ones she knew by name.", on = "hit", k = 9},
+	shards = {n = "The Wrong Drawings", t = "Every twelfth hit throws six more, from where it landed.", l = "She never threw anything away. This one did.", on = "hit", k = 12},
+	pavise = {n = "The Harbour, Before", t = "Every fourth hit rings the glass: everyone near is thrown back and stunned.", l = "The only pane that shows it as it was.", on = "hit", k = 4},
+	owl = {n = "What the Watcher Heard", t = "Every sixth hit sends a small one after the next monster.", l = "Not a cry. A name.", on = "hit", k = 6},
+	shears = {n = "The End of the Thread", t = "Every kill gives you back a dash and a quarter of your special.", l = "Every shroud has a last stitch.", on = "kill", k = 1},
+	whip = {n = "Her Own Red Thread", t = "Every fifth hit ties two others to it, and pulls them together.", l = "She followed it back once. It ended at a window.", on = "hit", k = 5},
+	clapper = {n = "The Silence After", t = "Whoever you crack is thrown up into the air.", l = "They took it out so that the bell would stop.", on = "crack", k = 1},
+	fork = {n = "A for Absent", t = "Every sixth hit rings again from where it landed.", l = "The choir still tunes to it.", on = "hit", k = 6},
+	brush = {n = "The Black Page", t = "Every kill spills ink over everyone near.", l = "He painted over the names. All of them.", on = "kill", k = 1},
+	drafts = {n = "Letters Never Sent", t = "Every eighth hit lets four birds go.", l = "They all begin with the same word.", on = "hit", k = 8},
+	wheel = {n = "Ground to Sand", t = "Every fifteenth hit cracks armour in one go.", l = "Everything made of glass was this once.", on = "hit", k = 15},
+	telescope = {n = "Eleven Minutes Past", t = "Every third hit brings the next star down as well.", l = "The hour was right. Nobody was told.", on = "hit", k = 3},
+	blowpipe = {n = "First Breath", t = "Every fourth hit blows another bubble where it burst.", l = "Her mother's. It still holds the last one she blew.", on = "hit", k = 4},
+	greatpane = {n = "The Whole Window", t = "Every fifth hit breaks a splinter out of it that flies on.", l = "Every colour she ever poured, in one blade.", on = "hit", k = 5}}
 # i: its picture. t: in a strike, s: in a special or a spell
 const FACETS := {
 	twice = {n = "Twice Seen", i = 12, c = Color(.6, .95, .9), t = "Every blow lands a second time, at 35% of its force.", s = "It happens again half a second later, at 55% of its force."},
@@ -33,7 +49,7 @@ const FACETS := {
 	ribbon = {n = "Red Ribbon", i = 16, c = Color(1, .3, .35), t = "Your big move fills 60% faster from it.", s = "Your big move fills three times as fast from it."}}
 const SLOTS := {hit = "Strike", special = "Special", spell = "Spell"}
 static func make(n: String, r: int) -> Dictionary: # r: how well it is made
-	var K := MODS.keys(); K.shuffle(); if n in ["bow", "staff", "needle", "crossbow", "prism"]: K.erase("reach")
+	var K := MODS.keys(); K.shuffle(); if Hero.W[n].k in ["bow", "gun"] and n != "bell": K.erase("reach")
 	var m := {}; for k in K.slice(0, [0, 1, 3, 2][r]): m[k] = snappedf(randf_range(MODS[k][1], MODS[k][2]), .01 if MODS[k][1] < 1 else 1.0)
 	return {r = r, m = m}
 static func rarity(G: Node3D, good := 0.0) -> int: # good: 0 a chest, 1 a boss
@@ -51,7 +67,7 @@ static func spill(G: Node3D, e: Foe) -> void:
 	if randf() < .5: weapon(G, p, .3 if e.lead else 0.0)
 	else: facet(G, p)
 static func weapon(G: Node3D, p: Vector3, good: float) -> void:
-	var n: String = Data.TABLE.pick_random() if randf() < .6 else G.weapon; if randf() < .35: n = Data.SUITS[G.cls].keys().pick_random() # often something this hero can use
+	var n: String = Data.ARMS[G.heroes.pick_random().cls].pick_random() # always something one of you can lift
 	Things.drop_arm(G.realm, p, n, make(n, maxi(1, rarity(G, good))))
 static func facet(G: Node3D, p: Vector3, k := "") -> void:
 	if not k: k = FACETS.keys().filter(func(f): return f not in G.facets.values()).pick_random()
@@ -103,4 +119,19 @@ static func wonder(G: Node3D, p: Vector3) -> void: # the rule of a named weapon
 		"needle": var e: Foe = G.nearest(p, 3); if e: G.bolt_from(e, 4, 24)
 		"bell": G.later(.12, func(): Fx.sound("bell", p, -6, 1.8); G.ring(p, 200, 560, 16, {c = c, kn = 120, po = .8}))
 		"prism": for i in 6: G.beam(p, Vector3.RIGHT.rotated(Vector3.BACK if G.side else Vector3.UP, i * TAU / 6), 330, 14, c, 0)
+		"pole": G.later(.03, func(): G.blast(p, 150, 26, {kn = 90, po = 1.2, stun = 1.0, burn = 1, c = c})); G.fire(p, 3.0); G.light_lamps(p, 5)
+		"censer": for i in 3: G.fire(p + Vector3.RIGHT.rotated(Vector3.UP, i * 2.1) * (.8 if not G.side else 0.0), 5.0)
+		"candles": G.later(.05, G.ring.bind(p, 210, 480, 22, {c = c, kn = 120, po = .8, burn = 1}))
+		"shards", "owl", "greatpane":
+			var k: int = {shards = 6, owl = 1, greatpane = 3}[G.weapon]; for i in k: var d: Vector3 = H.fan(H.way(), i * TAU / k if k == 6 else (i - k / 2) * .4); G.shoot({p = p + d * .8, v = d * 13, r = .2, d = {shards = 14, owl = 34, greatpane = 22}[G.weapon], life = .9, k = "arrow", c = c, pierce = k > 1, kn = 60, po = .7}.merged({home = 1} if k == 1 else {}))
+		"pavise": Fx.sound("bell", p, -5, 1.5); G.later(.03, G.blast.bind(H.position, 190, 22, {kn = 520, po = 1.6, stun = .8, c = c}))
+		"shears": H.dashes += 1; H.scd = maxf(0, H.scd - H.special_cd() * .25)
+		"whip": for f in G.foes.filter(func(q): return q.live() and not q.big and q.position.distance_to(p) < 5).slice(0, 3): Fx.beam(f.position + Vector3(0, 1, 0), p + Vector3(0, 1, 0), .06, c, .3); f.kick = (p - f.position) * 3.2; f.bleed_t = 3
+		"clapper": var e: Foe = G.nearest(p, 1.5); if e and not e.big: e.lift = 1.4
+		"fork": G.later(.1, func(): Fx.sound("bell", p, -8, 2.0); G.ring(p, 190, 520, 18, {c = c, kn = 120, po = 1.4}))
+		"brush": G.later(.04, G.blast.bind(p, 150, 24, {kn = 60, po = .8, c = c, quiet = 1})); for i in 3: G.fire(p + Vector3.RIGHT.rotated(Vector3.UP, i * 2.1) * (1.0 if not G.side else 0.0), 3.4, Color(.55, .35, 1))
+		"drafts": for i in 4: G.shoot({p = p + Vector3(0, .6, 0), v = H.fan(H.face, i * TAU / 4) * 7, r = .25, d = 16, life = 1.8, k = "paper", c = c, home = 1, po = .6, kn = 40})
+		"wheel": var e: Foe = G.nearest(p, 1.5); if e: e.poise = minf(e.poise, .1)
+		"telescope": G.fall(p, 110, 62, c, .4)
+		"blowpipe": G.later(.35, func(): Fx.flash(p + Vector3(0, .8, 0), 1.6, c, .3); G.blast(p, 105, 26, {kn = 140, po = 1.2, burn = 1, c = c}))
 	G.src = S

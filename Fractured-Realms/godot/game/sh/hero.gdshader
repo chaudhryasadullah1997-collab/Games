@@ -20,7 +20,7 @@ void fragment() {
 	float l = dot(t.rgb, vec3(.3, .59, .11)); t.rgb = max(mix(vec3(l), t.rgb, 1.45), 0.) * mix(.6, 1.05, smoothstep(.0, .25, l)); // the colours and the dark lines of the painting
 	ALBEDO = t.rgb;
 	ROUGHNESS = .6;
-	float f = pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 3.); EMISSION = vec3(1., .72, .45) * f * .38 + t.rgb * (.2 + (1. - t.a) * 3.6) + flash.rgb * flash.a;
+	float f = pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 3.); EMISSION = vec3(1., .8, .55) * f * .6 + t.rgb * (.2 + (1. - t.a) * 3.6) + flash.rgb * flash.a;
 	if (form > 0) {
 		float face = smoothstep(.30, .38, rest.y) * smoothstep(.0, .05, rest.z), low = 1. - smoothstep(-.35, .25, rest.y); vec3 c = ALBEDO, e = EMISSION; float g = dot(c, vec3(.3, .59, .11)), k = 1. - face * .75; // the face stays yours
 		if (form == 1) { vec4 v = cell(rest * 15.); float crust = step(.55, v.y) * (.35 + .65 * low); c = mix(c, mix(vec3(.05, .20, .19), vec3(.42, .20, .17), step(.86, v.z)) * (.5 + v.x * 1.6), crust * k * .85); e += form_c * smoothstep(.07, .0, v.x) * crust * k * .55; ROUGHNESS = .28; }

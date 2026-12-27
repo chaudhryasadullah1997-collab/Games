@@ -6,10 +6,13 @@ func solid(p: Vector3, x: float, z: float, a := 0.0) -> void: blocks_.append({c 
 func _ready() -> void:
 	super(); var y := .2
 	for l in halls[0].lamps: set_lamp(l, true)
+	var who_: Array = G.seats.map(func(q): return q.cls) if G.seats else [G.cls]; var all_ := []; for c in who_: for n in Data.ARMS[c]: if n not in all_: all_.append(n)
 	for s in 2:
 		var x: float = -3.75 if s == 0 else 3.75; Things.model(self, "table", Vector3(x, y, -2.3)); solid(Vector3(x, y, -2.3), 2.65, .98); Things.model(self, "lustre", Vector3(x, 6.6, -2.6), 0, 1.0, 6); Things.lamp(self, Vector3(x, 3.6, -1.6), Color(1, .66, .34), 4.2, 7.5); put(cyl(.03, .03, 9, 5), at_(x, 11, -2.6), dark)
-		for i in 7:
-			var n: String = Data.TABLE[s * 7 + i]; var p := Vector3(x + (i - 3) * .72, y + 1.5, -2.15); var o := Node3D.new(); o.position = p; add_child(o); var m: Node3D = Things.model(o, n, Vector3.ZERO); arms[n] = {o = o, m = m, up = 0.0, tip = tip(o)}; lay(n)
+		var lot: Array = all_.slice(s * 6, s * 6 + 6); var gap_: float = 1.55 if lot.size() < 4 else .84 # yours alone: three of them, with room round each
+		if lot.is_empty(): spells(x, y)
+		for i in lot.size():
+			var n: String = lot[i]; var p := Vector3(x + (i - (lot.size() - 1) / 2.0) * gap_, y + 1.5, -2.15); var o := Node3D.new(); o.position = p; add_child(o); var m: Node3D = Things.model(o, n, Vector3.ZERO); arms[n] = {o = o, m = m, up = 0.0, tip = tip(o, n)}; lay(n)
 			if not Save.owned(n): price(o, n)
 			var spot := {p = Vector3(p.x, y, -.95), r = .62, w = n}; spot.f = pick.bind(n); spots.append(spot)
 	# the mirror where a run begins
@@ -32,6 +35,16 @@ func _ready() -> void:
 	var n: int = Web.left(); spots.append({p = Vector3(0, y, 2.4), r = 1.5, n = "Your pattern", t = "%d %s to set. They change how you fight in every run." % [n, "pane" if n == 1 else "panes"] if n else "Every boss leaves a pane to set here.", act = "Set panes", i = 21, f = func(): G.hud.pattern()})
 	# somebody lives here
 	var k := Decor.mat(self, Color(.62, .5, .42), .3, 0.0, 0.0); Decor.piece(self, "rug_oval_A", Vector3(-4.7, y + .01, 7.2), .6, 1.5, Decor.mat(self, Color(.42, .1, .09), .85, 0.0, 0.0), false); Decor.piece(self, "armchair", Vector3(-6.2, y, 6.6), 2.3, .85, k); Decor.piece(self, "armchair", Vector3(-3.6, y, 8.6), 3.0, .85, k); Decor.piece(self, "cabinet_medium_decorated", Vector3(10.9, y, 6.0), -PI / 2 - .3, 1.3, k); Decor.piece(self, "barrel_large", Vector3(-11.0, y, -1.1), 0, .8, k); Decor.piece(self, "barrel_small_stack", Vector3(-10.9, y, -4.8), .8, .8, k); Decor.piece(self, "crates_stacked", Vector3(6.6, y, 8.6), 2.6, .7, k); Decor.piece(self, "coin_stack_large", Vector3(-10.4, y, 5.2), 0, .7, k); Decor.piece(self, "candle_triple", Vector3(-5.2, y, 8.2), 0, .8, Decor.mat(self), false); Things.lamp(self, Vector3(-4.2, y + 1.4, 7.4), Color(1, .6, .3), 2.2, 5); Decor.piece(self, "shelf_B_large_decorated", Vector3(3.2, y, 9.9), PI, 1.5, k)
+# whoever plays alone finds the spells they know on the other table, each burning in its own glass
+var glows := {}
+func spells(x: float, y: float) -> void:
+	var L: Array = G.suited(G.cls)[1]; for k in G.spells(): if k not in L: L.append(k)
+	L = L.slice(0, 7); for i in L.size():
+		var k: String = L[i]; var p := Vector3(x + (i - (L.size() - 1) / 2.0) * .72, y + 1.62, -2.2); var o := Node3D.new(); o.position = p; add_child(o); put(cyl(.17, .13, .1, 12), at_(p.x, y + 1.38, p.z), wood())
+		var b := Fx.show_mesh(Fx.ball, Fx.orb_m, Transform3D(), 0, Color(.45, .8, 1)); b.reparent(o, false); b.transform = Transform3D(Basis().scaled(Vector3.ONE * .3), Vector3.ZERO)
+		var s := Sprite3D.new(); s.texture = load("res://ui/i%d.webp" % Data.SPELL_I[k]); s.pixel_size = .42 / s.texture.get_width(); s.billboard = BaseMaterial3D.BILLBOARD_ENABLED; s.no_depth_test = false; s.position = Vector3(0, .42, .1); o.add_child(s); glows[k] = {o = o, b = b, y = p.y}
+		var W: Array = Hero.AB[k]; spots.append({p = Vector3(p.x, y, -.95), r = .5, n = W[0], t = "%s Again after %d seconds.%s" % [W[1], W[2], " Recommended for the %s." % G.HEROES[G.cls].n if k in G.suited(G.cls)[1] else ""], act = "Take this spell", i = Data.SPELL_I[k], f = learn.bind(k), sp = k})
+func learn(k: String) -> void: G.spell = k; G.picked = k; Fx.sound("power"); Fx.rise(G.hero.position, Color(.5, .85, 1)); G.hero.act("cast", 1.2, true); G.hud.toast(Hero.AB[k][0], "This spell goes in with you.")
 func dais(p: Vector3) -> void: # where you look at whoever goes in
 	var o := Node3D.new(); o.name = "dais"; o.position = p; add_child(o); var m := MeshInstance3D.new(); m.mesh = glue([[cyl(1.62, 1.55, .16, 40), at_(0, .08, 0)], [cyl(1.36, 1.3, .14, 40), at_(0, .23, 0)], [cyl(1.12, 1.06, .12, 40), at_(0, .36, 0)]]); m.material_override = smat(Color(.62, .66, .64)); o.add_child(m)
 	var gold := StandardMaterial3D.new(); gold.albedo_color = Color(.75, .5, .2); gold.metallic = .9; gold.roughness = .3; gold.emission_enabled = true; gold.emission = Color(.5, .26, .06); var r := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = 1.0; t.outer_radius = 1.045; r.mesh = t; r.material_override = gold; r.position.y = .42; r.scale.y = .4; o.add_child(r)
@@ -39,12 +52,13 @@ func dais(p: Vector3) -> void: # where you look at whoever goes in
 	for i in 6: var a := PI * (.62 + i * .152) if i < 3 else PI * (.08 + (i - 3) * .152); var c := Vector3(cos(a), 0, -sin(a)) * 1.46; Decor.piece(self, "candle_triple", p + c + Vector3(0, .16, 0), i * 1.3, .8, Decor.mat(self), false); var f := Fx.flame(.22); f.position = c + Vector3(0, .5, 0); o.add_child(f)
 func wood() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(.2, .12, .07); m.roughness = .75; return m
 func lay(n: String) -> void: # on its side, the handle towards you
-	var m: Node3D = arms[n].m; m.basis = Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * (1.55 if n not in ["scythe", "anchor", "staff", "spear"] else 1.3)); m.position = Vector3(0, .04, .25)
-func tip(o: Node3D) -> Label3D: var t := Label3D.new(); t.text = "Recommended"; t.font = Fx.font; t.font_size = 44; t.outline_size = 14; t.pixel_size = .005; t.modulate = Color(1, .8, .4); t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position = Vector3(0, .6, .1); o.add_child(t); return t
+	var m: Node3D = arms[n].m; m.basis = Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * (1.55 if n not in ["scythe", "anchor", "staff", "spear", "pole", "brush", "blowpipe", "greatpane", "censer"] else 1.25)); m.position = Vector3(0, .04, .25)
+func tip(o: Node3D, n: String) -> Label3D: var t := Label3D.new(); t.text = Data.WAY[n][0]; t.font = Fx.font; t.font_size = 40; t.outline_size = 14; t.pixel_size = .005; t.modulate = Color(1, .8, .4); t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position = Vector3(0, .6, .1); o.add_child(t); return t
 func price(o: Node3D, n: String) -> void:
 	for i in Hero.all_meshes(o): i.set_instance_shader_parameter("flash", Color(.01, .02, .025, .85))
 	var t := Label3D.new(); t.name = "price"; t.text = str(Data.LOCKED[n]); t.font = Fx.font; t.font_size = 60; t.outline_size = 16; t.pixel_size = .005; t.modulate = Color(.6, 1, .95); t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position = Vector3(0, .5, .5); o.add_child(t)
 func pick(n: String) -> void:
+	if n not in Data.ARMS[G.cls]: Fx.sound("growl", G.hero.position, -4); G.hud.toast("It will not let you lift it", "Only the %s can." % G.HEROES[Data.owner_of(n)].n); return
 	if not Save.owned(n):
 		if not Save.unlock(n): Fx.sound("growl", G.hero.position, -4); G.hud.toast("Not enough glass", "This one costs %d. You have %d." % [Data.LOCKED[n], Save.glass()]); return
 		arms[n].o.get_node("price").queue_free(); Fx.sound("power"); Fx.sparks(arms[n].o.position, 24, Color(.6, 1, .95), 5, .2)
@@ -52,8 +66,9 @@ func pick(n: String) -> void:
 func _process(dt: float) -> void:
 	super(dt); for n in arms: # gold letters over what suits you, and no prices while you choose who goes in
 		var a: Dictionary = arms[n]; if a.o.has_node("price"): a.o.get_node("price").visible = G.state != "choose"
-		if a.tip: a.tip.visible = G.state == "hub" and G.weapon != n and G.suits(n) != ""
+		if a.tip: a.tip.visible = G.state == "hub" and G.weapon != n
 	if G.state != "hub": return
+	for k in glows: var g: Dictionary = glows[k]; g.o.position.y = g.y + (.14 if G.spell == k else 0.0) + sin(Time.get_ticks_msec() * .002 + g.o.position.x * 3) * .02; g.b.set_instance_shader_parameter("col", Color(1, .75, .35) if G.spell == k else Color(.4, .7, .9))
 	for n in arms: # the one you look at lifts off the table and turns; the one you carry is gone from it
 		var a: Dictionary = arms[n]; var on: bool = G.near.get("w", "") == n or G.heroes.any(func(h): return h != G.hero and h.own.get("near", {}).get("w", "") == n); a.up = move_toward(a.up, 1.0 if on else 0.0, dt * 4); a.o.visible = G.weapon != n; var u: float = smoothstep(0, 1, a.up); a.o.position.y = 1.7 + u * .75; a.o.rotation.y = (a.o.rotation.y + dt * 1.6) if on else lerp_angle(a.o.rotation.y, 0.0, dt * 6); a.o.rotation.x = u * .5
 		if Save.owned(n): for i in Hero.all_meshes(a.m): i.set_instance_shader_parameter("flash", Color(1, .9, .7, u * .08))

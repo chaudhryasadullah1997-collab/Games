@@ -30,10 +30,29 @@ const COATS := {
 	street = {n = "Night Runner", t = "A raincoat from the real city. Made for running.", c = 110, col = Color(.5, .36, .02), rim = Color(1, .95, .6), dash = 1, dmg = -.05},
 	ember = {n = "Furnace Hide", t = "It still smoulders. So do you.", c = 130, col = Color(.3, .07, .02), rim = Color(1, .4, .1), dmg = .18, hp = -15, star = 1},
 	rose = {n = "Isaude's Veil", t = "Only for those who have stood before her.", c = 0, need = 1, col = Color(.3, .1, .28), rim = Color(1, .7, .9), hp = 10, dmg = .08, crit = .06, sp = .04, star = 1}}
-const LOCKED := {scythe = 40, rapier = 40, crossbow = 50, anchor = 60} # these four cost glass once
-const TABLE := ["blade", "rapier", "cutters", "kiln", "spear", "scythe", "maul", "anchor", "bow", "crossbow", "needle", "staff", "bell", "prism"]
+# every hero has three weapons that nobody else can lift. the first is in the hand, the last costs glass once
+const ARMS := {
+	lamplighter = ["blade", "pole", "rapier"], kindler = ["staff", "censer", "candles"], cutter = ["cutters", "shards", "scythe"], leadsmith = ["maul", "pavise", "anchor"], watcher = ["bow", "owl", "crossbow"],
+	seamstress = ["needle", "shears", "whip"], bellringer = ["bell", "clapper", "fork"], inkwright = ["spear", "brush", "drafts"], lensgrinder = ["prism", "wheel", "telescope"], glassblower = ["kiln", "blowpipe", "greatpane"]}
+const LOCKED := {scythe = 40, rapier = 40, candles = 45, whip = 45, fork = 45, crossbow = 50, drafts = 50, telescope = 55, anchor = 60, greatpane = 60}
+# a weapon learns while you use it, for good: how many must fall to it, and what it knows from then on
+const LEARN := [[40, "Second step", "Your strike out of a dash lands twice."], [140, "Follow through", "The first blow after your special is a double hit."], [320, "Both hands", "Your special waits twice: use it two times in a row."]]
+static func owner_of(w: String) -> String: return ARMS.keys().filter(func(c): return w in ARMS[c])[0]
+# how you fight with it, in two words and a sentence
+const WAY := {
+	blade = ["Balanced", "Good at everything. The third blow sends a wave ahead."], pole = ["Long and safe", "Keeps them at the end of a pole, and lights whatever it passes."], rapier = ["Fast duel", "One at a time, before they can lift an arm."],
+	staff = ["Burst", "Every shot is an area. Aim at groups."], censer = ["Wide and burning", "Swing it round. The floor burns where it passed."], candles = ["Seeking fire", "Three small flames look for whoever is near. Keep moving."],
+	cutters = ["Behind them", "Quick cuts. In the back they hurt far more."], shards = ["Knives from afar", "Three at a time. Up close all three hit the same one."], scythe = ["Life drinker", "Wide, slow, and every kill heals."],
+	maul = ["One great blow", "Hold, wait, let go. Armour breaks in one."], pavise = ["Wall", "Blows from the front do half. Walk into them."], anchor = ["Heavy", "Slow. Nothing stays standing."],
+	bow = ["Hold and loose", "Let go at the flash for a perfect arrow."], owl = ["Comes back", "It cuts on the way out and again on the way home. Move, and you steer it."], crossbow = ["Quick bolts", "Through everyone in a line, from far away."],
+	needle = ["Threads", "Fill them with needles, then pull every one of them out."], shears = ["Executioner", "Whoever is nearly gone is gone at once."], whip = ["Longest arm", "Hits at seven metres and pulls them in."],
+	bell = ["Rings", "All around you, all at once."], clapper = ["Every third blow", "Slow and hard. The third rings, and the ring stuns."], fork = ["Sound", "Every thrust sends a wave of sound on ahead."],
+	spear = ["A whole row", "Long thrusts through everyone in line."], brush = ["Paint the floor", "Wide strokes. Every one leaves burning ink."], drafts = ["Paper birds", "They find their own way. You only have to stay alive."],
+	prism = ["Beam", "Ten hits a second for as long as you hold."], wheel = ["Up close and constant", "Six cuts a second. Armour wears away."], telescope = ["One long shot", "Slow, and through everything between you and the wall."],
+	kiln = ["Fists", "Fast, close and on fire."], blowpipe = ["Slow bubbles", "Molten glass that floats, bursts and stays on the floor."], greatpane = ["Shatters", "The third blow breaks it over them. It grows again."]}
 # what fits together, shown on the card of a weapon: a spell and a light
-const PAIR := {kiln = ["float", "burst"], blade = ["flare", "echo"], cutters = ["snuff", "bleed"], spear = ["tilt", "thread"], maul = ["leash", "run"], bow = ["frost", "crit"], staff = ["leash", "frost"], needle = ["reflect", "storm"], bell = ["toll", "storm"], prism = ["leash", "fire"], scythe = ["leash", "reap"], anchor = ["ink", "moon"], rapier = ["snuff", "chain"], crossbow = ["float", "frost"]}
+const PAIR := {kiln = ["float", "burst"], blade = ["flare", "echo"], cutters = ["snuff", "bleed"], spear = ["tilt", "thread"], maul = ["leash", "run"], bow = ["frost", "crit"], staff = ["leash", "frost"], needle = ["reflect", "storm"], bell = ["toll", "storm"], prism = ["leash", "fire"], scythe = ["leash", "reap"], anchor = ["ink", "moon"], rapier = ["snuff", "chain"], crossbow = ["float", "frost"],
+	pole = ["flare", "whirl"], censer = ["leash", "burst"], candles = ["float", "fire"], shards = ["snuff", "bleed"], pavise = ["leash", "thorns"], owl = ["frost", "crit"], shears = ["float", "bleed"], whip = ["ink", "thread"], clapper = ["toll", "moon"], fork = ["tilt", "echo"], brush = ["ink", "area"], drafts = ["ravens", "storm"], wheel = ["reflect", "storm"], telescope = ["leash", "crit"], blowpipe = ["float", "burst"], greatpane = ["spears", "moon"]}
 # what suits whom, and why. an advice, never a must
 const LIKES := {
 	lamplighter = {hp = "your strength is your light", ward = "a blow costs you Flow", run = "you keep your Flow", flare = "it lights every lamp, and lamps heal you"}, kindler = {fire = "your fire jumps to others", burst = "areas hurt more with you", area = "areas hurt more with you", pyre = "areas hurt more with you"},
@@ -41,13 +60,6 @@ const LIKES := {
 	watcher = {mirror = "you live from the last moment", dash = "you live from the last moment", crit = "your dodges make double hits", reflect = "two of you dodge better than one"}, seamstress = {thread = "more threads, more pulling", storm = "you hit often", leash = "more threads, more pulling"},
 	bellringer = {storm = "your bell counts the same hits", area = "your rings reach further", toll = "one bell more"}, inkwright = {chain = "kill after kill is your way", ink = "your ink pools grow", burst = "kill after kill is your way"},
 	lensgrinder = {crit = "your double hits split in two", dmg = "every split gets it too", ravens = "they find the ones you split to"}, glassblower = {fire = "your flames burst every sixth hit", area = "your bursts grow", storm = "you hit often", pyre = "more fire, more bursts"}}
-# the weapons that suit whom, beside the one they come with
-const SUITS := {
-	lamplighter = {blade = "your own, good at everything", scythe = "it drinks light, and light is your strength"}, watcher = {bow = "your own, one heavy arrow after a dodge", crossbow = "from far away you see every blow coming"},
-	seamstress = {needle = "your own, it pulls every thread", cutters = "quick hits leave many threads"}, bellringer = {bell = "your own, wide and stunning", rapier = "quick hits bring the eighth one sooner"},
-	inkwright = {spear = "your own, it reaches a whole row", anchor = "heavy blows kill, and kills leave ink"}, lensgrinder = {prism = "your own, ten hits a second to split", crossbow = "quick bolts, many double hits"},
-	kindler = {staff = "your own, every shot is an area", kiln = "its fire jumps on when something dies"}, cutter = {cutters = "your own, made for backs", rapier = "quick enough to get behind them"},
-	leadsmith = {maul = "your own, it cracks armour in one blow", anchor = "heavy blows crack armour"}, glassblower = {kiln = "your own, fire on every blow", needle = "six hits in one second"}}
 const FRIENDS := {fire = ["frost", "burst", "flame"], frost = ["fire", "crit", "storm"], crit = ["crit", "moon"], storm = ["thread", "frost"], burst = ["chain", "fire", "whirl"], chain = ["burst", "leech", "reap"], venom = ["twice", "cd"], twice = ["cd", "venom"], cd = ["twice", "venom", "whirl"], dash = ["moon", "flame", "mirror"], moon = ["dash", "crit"], flame = ["dash", "fire"], mirror = ["dash"], run = ["speed"], speed = ["run"], thorns = ["hp", "ward"], leech = ["chain", "burst"], reap = ["chain"], whirl = ["burst", "cd"], thread = ["storm", "echo"], echo = ["thread", "area"], ink = ["burst", "area"], bleed = ["whirl", "frost"], hp = ["thorns"], area = ["burst", "ink"], dmg = ["crit"]}
 # the panes of the broken window. You choose the order; the window itself opens once four are whole. how: what is different here
 const LEVELS := [

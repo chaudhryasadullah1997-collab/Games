@@ -1,9 +1,10 @@
 class_name Decor
 # what stands about in the halls, and what lies beyond them. Pieces from kit/ are KayKit's (CC0), aged by a shader
+const PAINTED := ["taxi", "kiosk", "fountain"] # ours, with a picture of their own
 const CAR := PI / 2 # which way the cars look
 static var meshes := {}; static var mats := {}
 static func mesh(n: String) -> Mesh:
-	if not meshes.has(n): var o: Node = load("res://kit/%s.glb" % n).instantiate(); meshes[n] = Hero.all_meshes(o)[0].mesh; o.free()
+	if not meshes.has(n): var o: Node = load("res://%s/%s.glb" % ["prop" if n in PAINTED else "kit", n]).instantiate(); meshes[n] = Hero.all_meshes(o)[0].mesh; o.free()
 	return meshes[n]
 static func mat(R: Realm, tint := Color(.8, .86, .84), dull := .6, moss := .5, glow := 3.0, shine := 0.0) -> ShaderMaterial:
 	var id := "%s %.2f %.2f %.1f %.1f" % [tint, dull, moss, glow, shine]; if mats.has(id): mats[id].set_shader_parameter("wav", R.noise); return mats[id]
@@ -14,7 +15,7 @@ static func piece(R: Realm, n: String, p: Vector3, turn: float, size: float, m: 
 	var i := R.put(mesh(n), Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), p), m); i.lod_bias = .5; i.visibility_range_end = 110
 	if stop: var b := mesh(n).get_aabb(); var c := b.get_center() * size; c.y = 0; R.blocks_.append({c = p + c.rotated(Vector3.UP, turn), x = b.size.x * size * .5, z = b.size.z * size * .5, a = turn})
 	return i
-const BIG := {drowned = [["coffin", 1.0], ["coffin_decorated", 1.0], ["grave_A", 1.0], ["grave_B", 1.0], ["tree_dead_large", 1.5], ["shrine_candles", 1.2], ["plaque_candles", 1.0], ["tree_dead_medium", 1.6], ["fence_broken", .8], ["post_skull", .85]], quiet = [["tree_dead_large", 1.8], ["tree_dead_medium", 1.8], ["grave_A", 1.1], ["coffin", 1.0], ["arch", 1.1], ["shrine_candles", 1.3], ["tree_dead_small", 1.8], ["grave_B", 1.2]], window = [["shrine_candles", 1.3], ["plaque_candles", 1.1]], forge = [["crates_stacked", .8], ["barrel_small_stack", .9], ["column", 1.8], ["post_skull", .85], ["crates_stacked", 1.0]], space = [["rocks_B", 1.3], ["rock_B", 2.4], ["rocks_A", 1.5], ["solarpanel", 3.0], ["rocks_B", 1.0]], city = [["car_sedan", 4.8], ["car_taxi", 4.8], ["dumpster", 4.4], ["car_hatchback", 4.8], ["car_stationwagon", 4.8], ["box_A", 5.0], ["car_police", 4.8]]}
+const BIG := {drowned = [["coffin", 1.0], ["coffin_decorated", 1.0], ["grave_A", 1.0], ["grave_B", 1.0], ["tree_dead_large", 1.5], ["shrine_candles", 1.2], ["plaque_candles", 1.0], ["tree_dead_medium", 1.6], ["fence_broken", .8], ["post_skull", .85]], quiet = [["tree_dead_large", 1.8], ["tree_dead_medium", 1.8], ["grave_A", 1.1], ["coffin", 1.0], ["arch", 1.1], ["shrine_candles", 1.3], ["tree_dead_small", 1.8], ["grave_B", 1.2]], window = [["shrine_candles", 1.3], ["plaque_candles", 1.1]], forge = [["crates_stacked", .8], ["barrel_small_stack", .9], ["column", 1.8], ["post_skull", .85], ["crates_stacked", 1.0]], space = [["rocks_B", 1.3], ["rock_B", 2.4], ["rocks_A", 1.5], ["solarpanel", 3.0], ["rocks_B", 1.0]], city = [["fountain", 4.2], ["taxi", 1.75], ["kiosk", 4.0], ["car_sedan", 4.8], ["taxi", 1.75], ["dumpster", 4.4], ["car_hatchback", 4.8], ["car_stationwagon", 4.8], ["box_A", 5.0], ["car_police", 4.8]]}
 const TINY := {drowned = ["bone_A", "skull", "candle_triple", "bone_A", "gravemarker_B", "ribcage"], quiet = ["bone_A", "skull", "gravemarker_A", "candle_triple", "gravemarker_B"], window = ["candle_triple", "candle_triple", "bone_A"], forge = ["bone_A", "skull", "coin_stack_large"], space = ["rock_A", "rock_B"], city = ["trash_A", "trash_B", "box_B", "trash_A"]}
 static func clutter(R: Realm, k: int, rng: RandomNumberGenerator, free: Callable) -> void:
 	var H: Dictionary = R.halls[k]; var id: String = R.plan.id; if not BIG.has(id): return
@@ -23,7 +24,8 @@ static func clutter(R: Realm, k: int, rng: RandomNumberGenerator, free: Callable
 		if spots.size() >= n: break
 		var a := rng.randf() * TAU; var far: float = H.r * rng.randf_range(.42 if not last else .7, .93); var p: Vector3 = Realm.ring_pos(H.c, far, a); if not free.call(a, .34) or spots.any(func(q): return q.distance_to(p) < 4.2) or R.lands.any(func(q): return q.distance_to(p) < 8) or H.lamps.any(func(l): return l.p.distance_to(p) < 3.6) or R.pit_at(p, 2.6) or R.stands.any(func(q): return q.distance_to(p) < 4.5): continue
 		spots.append(p); var s: Array = set_[(i + spots.size()) % set_.size()]; p.y = H.c.y + maxf(R.ground(p.x, p.z), .1); var turn := -a + PI / 2 + rng.randf_range(-.5, .5) if not city else (rng.randi() % 4) * PI / 2 + rng.randf_range(-.3, .3)
-		piece(R, s[0], p, turn, s[1] * rng.randf_range(.92, 1.08), car(R, rng) if s[0].begins_with("car") else m)
+		piece(R, s[0], p, turn, s[1] * rng.randf_range(.92, 1.08), car(R, rng) if s[0].begins_with("car") else (Hero.paint_mat(s[0], 2.2) if s[0] in PAINTED else m))
+		if s[0] in PAINTED: Things.lamp(R, p + Vector3(0, 2.4, 0), {taxi = Color(1, .6, .3), kiosk = Color(.5, .85, 1), fountain = Color(1, .85, .6)}[s[0]], 1.6, 5.5)
 		if s[0] in ["shrine_candles", "plaque_candles"]: Things.lamp(R, p + Vector3(0, 1.7, 0), Color(1, .6, .25), 1.7, 4.5)
 	var L := {}; for i in (26 if few else 60) if not last else 34: # bones, candles, rubbish
 		var a := rng.randf() * TAU; var p: Vector3 = Realm.ring_pos(H.c, H.r * sqrt(rng.randf_range(.12, .97)), a); p.y = H.c.y + maxf(R.ground(p.x, p.z), .1); var t: String = TINY[id][rng.randi() % TINY[id].size()]; if not L.has(t): L[t] = []
@@ -32,7 +34,7 @@ static func clutter(R: Realm, k: int, rng: RandomNumberGenerator, free: Callable
 	if id in ["drowned", "quiet"]: reeds(R, H, rng, spots, 160 if few else 420, id == "quiet")
 	if id in ["space", "window"]: crystals(R, H, rng, 9 if few else 18, id == "window")
 static func look_mat(R: Realm, id: String) -> ShaderMaterial: return {drowned = mat(R), quiet = mat(R, Color(.9, .9, .92), .95, .1, 4.0), window = mat(R, Color(.8, .78, .9), .7, .1), forge = mat(R, Color(.62, .5, .46), .5, 0.0), space = mat(R, Color(.42, .46, .66), .7, 0.0, 1.0), city = mat(R, Color(.62, .64, .68), .3, 0.0, .6)}[id]
-static func car(R: Realm, rng: RandomNumberGenerator) -> ShaderMaterial: return mat(R, [Color(.42, .44, .5), Color(.3, .34, .46), Color(.55, .36, .3), Color(.26, .27, .3)][rng.randi() % 4] * .8, .08, 0.0, 0.0, 1.0)
+static func car(R: Realm, rng: RandomNumberGenerator) -> ShaderMaterial: return mat(R, [Color(.42, .44, .5), Color(.3, .34, .46), Color(.55, .36, .3), Color(.26, .27, .3)][rng.randi() % 4] * 1.35, .08, 0.0, 0.0, 1.0)
 static var blade: ArrayMesh
 static func reed() -> ArrayMesh:
 	if not blade:
@@ -54,7 +56,7 @@ static func crystals(R: Realm, H: Dictionary, rng: RandomNumberGenerator, n: int
 	for j in C.size(): var L := []; for i in n / C.size() + 1: var a := rng.randf() * TAU; L.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(.5, 1.25)), Realm.ring_pos(H.c, H.r + rng.randf_range(-.1, .9), a) + Vector3(0, .1, 0)))
 	for j in C.size():
 		var L := []; for i in n / C.size() + 1: var a := rng.randf() * TAU; var p: Vector3 = Realm.ring_pos(H.c, H.r + rng.randf_range(.1, 1.0), a) + Vector3(0, .1, 0); L.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(.5, 1.3)), p)); if i == 0: Things.lamp(R, p + Vector3(0, 1.6, 0), C[j], 2.2, 6)
-		R.many(crystal(j + 3), L, glow_mat(C[j], .9), false)
+		R.many(crystal(j + 3), L, glow_mat(C[j], .4), false)
 
 # ---- lamps of the newer panes. the same parts as an old lantern: light, fire, where it stands ----
 static func lamp(R: Realm, p: Vector3) -> Dictionary:
