@@ -15,7 +15,7 @@ function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=c
 
 // ---------- saved progress (this browser only) ----------
 const SAVE='fractured-realms-play';
-const meta=Object.assign({wax:0,up:{},mem:[],runs:0,wins:0,seen:{},cls:'lamplighter',sound:true,shake:true,gentle:false},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
+const meta=Object.assign({wax:0,up:{},mem:[],runs:0,wins:0,seen:{},cls:'lamplighter',sound:true,shake:true,dif:'hard',name:''},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
 const saveMeta=()=>{try{localStorage.setItem(SAVE,JSON.stringify(meta))}catch(e){}};
 
 // ---------- input ----------
@@ -31,7 +31,7 @@ addEventListener('keydown',e=>{
   if(!e.repeat)onKey(k);
 });
 addEventListener('keyup',e=>{keys[KEYMAP[e.code]||e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false;if(inPlay())showPause()});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false;if(inPlay()&&!Net.on)showPause()});
 addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---------- sound: everything is synthesised ----------
@@ -128,5 +128,8 @@ const SCORES={
   mirror:{bpm:90,root:156,scale:dor,prog:[0,4,0,4],arp:'0247742002477420'},
   swap:{bpm:108,root:104,scale:mn,prog:[0,3,6,5],arp:'0.3.0.5.0.3.7.5.'},
   heart:{bpm:92,root:147,scale:mn,prog:[0,5,3,4,0,5,6,4],arp:'0.4.7.4.0.5.7.5.'},
+  space:{bpm:62,root:87,scale:lyd,prog:[0,4,1,5],arp:'0...4...7...9...'},
+  draft:{bpm:116,root:123,scale:phr,prog:[0,5,1,0],arp:'0.02.24.45.42.2.'},
+  self:{bpm:138,root:92,scale:mn,prog:[0,5,3,4],arp:'0.4.7.4.0.5.8.5.'},
   boss:{bpm:126,root:98,scale:phr,prog:[0,1,5,4],arp:'0.7.0.8.0.7.4.2.',wave:'triangle'}
 };

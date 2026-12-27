@@ -2,12 +2,12 @@
 // ---------- weapons ----------
 // kind, damage per hit, hits a second, area?, special, special damage, special cooldown, description
 const WP={
- blade:{n:'Wick Blade',k:'close',d:18,s:3.1,sp:'Parry',sd:60,cd:1.8,t:'Every third swing throws a wave of light. Parry sends shots back.'},
- cutters:{n:'Diamond Cutters',k:'close',d:9,s:7,sp:'Blink cut',sd:35,cd:2.6,t:'Very fast. Double damage from behind.'},
+ blade:{n:'Wick Blade',k:'close',d:22,s:3,sp:'Parry',sd:60,cd:1.8,t:'Three blows: two cuts, then a heavy one that throws a wave of light. Parry sends shots back.'},
+ cutters:{n:'Diamond Cutters',k:'close',d:10,s:6,sp:'Blink cut',sd:35,cd:2.6,t:'Four quick cuts and a crossing finish. Double damage from behind.'},
  maul:{n:'Lead Maul',k:'close',d:70,s:.9,area:1,sp:'Gravity well',sd:55,cd:5.5,t:'Hold to charge, release to launch enemies into walls and each other.'},
- spear:{n:'Pen Spear',k:'close',d:16,s:3,sp:'Underline',sd:40,cd:3.2,t:'Long thrusts that go through everyone in a line.'},
- chain:{n:'Chain Lantern',k:'close',d:12,s:4,area:1,sp:'Let it fly',sd:45,cd:3.5,t:'Swings all the way round you. Best in a crowd.'},
- kiln:{n:'Kiln Gauntlets',k:'close',d:11,s:6,sp:'Uppercut',sd:60,cd:3.2,t:'Burning fists. Uppercut sends them into the air.'},
+ spear:{n:'Pen Spear',k:'close',d:18,s:3,sp:'Underline',sd:40,cd:3.2,t:'Two long thrusts through everyone in a line, then a full spin.'},
+ chain:{n:'Chain Lantern',k:'close',d:18,s:2.7,area:1,sp:'Let it fly',sd:45,cd:3.5,t:'Two wide swings round you, then a slam that bursts into flame.'},
+ kiln:{n:'Kiln Gauntlets',k:'close',d:12,s:5,sp:'Uppercut',sd:60,cd:3.2,t:'Four burning punches. The last one bursts. Uppercut sends them into the air.'},
  bow:{n:'Shard Bow',k:'ranged',d:48,s:1.2,sp:'Falling glass',sd:72,cd:5,t:'Hold to draw. Let go on the flash for a critical hit that pierces.'},
  needle:{n:'Needle and Thread',k:'ranged',d:9,s:6,sp:'Pull the thread',sd:14,cd:.9,t:'Stick needles everywhere, then rip them all back through the crowd.'},
  prism:{n:'Prism Lens',k:'ranged',d:6,s:10,sp:'Set a prism',sd:30,cd:6,t:'A steady beam that splits on what it hits. Let it cool.'},
@@ -30,6 +30,14 @@ const SK={
  toll:{n:'Bell',r:'sound',d:'25',cd:6,area:1,t:'Ring out. Shoves, stuns and shows what is hidden.'},
  hush:{n:'Hush',r:'sound',d:'none',cd:12,t:'You make no sound for four seconds. Enemies lose you.'},
  feedback:{n:'Feedback',r:'sound',d:'up to 90',cd:10,area:1,t:'Soak up damage for two seconds, then burst with three times as much.'},
+ star:{n:'Falling Star',r:'space',d:'90',cd:9,area:1,t:'Call a burning rock out of the sky where you point.'},
+ hole:{n:'Black Hole',r:'space',d:'12 a second',cd:12,area:1,t:'A small dark point that drags everyone into one heap for three seconds.'},
+ orbit:{n:'Satellites',r:'space',d:'16 a stone',cd:11,area:1,t:'Three stones circle you for seven seconds and hit whoever comes near.'},
+ wraith:{n:'Soul Procession',r:'shadow',d:'5 × 34',cd:9,area:1,t:'Five burning skulls hunt through the room, passing through everyone they catch.'},
+ quake:{n:'Fault Line',r:'tilted',d:'46 a spike',cd:7,area:1,t:'Split the floor in a long line. Stone spikes throw everyone on it aside.'},
+ knives:{n:'Top Drawer',r:'tiny',d:'14 × 19',cd:7,t:'Empty the whole knife drawer in a wide fan. Every knife goes straight through.'},
+ storm:{n:'Thunderclap',r:'sound',d:'8 × 42',cd:9,area:1,t:'Eight bolts of lightning find whoever is near and stun them.'},
+ nova:{n:'Dead of Winter',r:'space',d:'38',cd:10,area:1,t:'A wave of frost that freezes everyone near you for two seconds.'},
  pyre:{n:'Pyre',r:'kindler',d:'3 × 18',cd:7,area:1,t:'Three rings of fire roll outward from you.'},
  leash:{n:'Leash',r:'seamstress',d:'shares 100%',cd:9,t:'Tie two enemies together. What hurts one hurts both.'},
  ink:{n:'Ink',r:'inkwright',d:'15 a second',cd:6,area:1,t:'Hold and drag to draw a burning line. Close a loop to crush what is inside.'},
@@ -60,6 +68,16 @@ const PAIRS=[
  ['moth','candle','Drawn to the flame','Moths near the candle bite twice.'],
  ['staff','pyre','Bonfire','After Pyre, your fireballs are half as wide again for five seconds.'],
  ['staff','crumb','Slow roast','Fireballs hit gathered enemies for double.'],
+ ['staff','hole','Event horizon','Fireballs hit enemies held by the black hole for double.'],
+ ['maul','hole','Big crunch','Enemies held by the black hole take double from your maul.'],
+ ['cutters','hole','Backs turned','Everyone in the black hole counts as facing away from you.'],
+ ['chain','orbit','Solar system','Your stones circle twice as fast and hit twice as hard.'],
+ ['bow','star','Shooting star','A shot let go on the flash calls a small star down on whoever it hits.'],
+ ['spear','storm','Lightning rod','Your spear hits stunned enemies for a critical.'],
+ ['blade','nova','Icebreaker','Your blade hits stunned enemies for a critical.'],
+ ['cutters','knives','Cutlery','After the knives, your next five cuts are critical.'],
+ ['moth','wraith','Night flight','Each skull brings two moths with it.'],
+ ['maul','quake','Aftershock','The fault line opens a second time.'],
  ['staff','float','Airburst','Fireballs hit floating enemies for double.']
 ];
 const pairOf=(w,s)=>PAIRS.find(p=>p[0]===w&&p[1]===s);
@@ -125,7 +143,21 @@ const RL={
   hint:['The nearest music box plays louder.','A thin ring keeps pulsing from it.'],
   st:'She used to sing while she cut. You could tell what colour she was working on. All of it is in here, with nobody to hear.',
   mem:'The day this pane was finished the shop was silent. I hummed her own song at her. She asked me who had written it.'},
- boss:{n:'The Bell Tower',like:'Boss',amb:'#59617a',acc:'#ffab5e'}
+ space:{n:'The Far Pane',like:'Zero gravity',goal:'Clear three rooms while drifting among the stars.',amb:'#4a5078',acc:'#9db4ff',
+  how:['There is no weight here. You drift, and stopping takes a moment.','Knock enemies over the edge and the dark keeps them. Your lantern chain holds you.','Small planets pull at everyone, and bend shots that pass close.'],
+  hint:['Hit them toward the edge.','Enemies circling a planet are easy to push off.'],
+  st:'She cut out her wonder last, and it did not fit the frame. It went on a long way past the edge.',
+  mem:'She used to climb up on the roof with me to look at the stars. After this pane she only asked if the roof was sound.'},
+ draft:{n:'The Drawing Room',like:'Boss',amb:'#8c8577',acc:'#e6d7a8',boss:'draft',art:'draft',goal:'Put the First Draft back in the drawer.',
+  st:[['The First Draft','She drew me first. Then she drew me better, and left me here.'],['Tallow','It has her hands. It holds the pen the way she does.']],
+  how:['Her pen strokes stay on the floor and burn. Keep a clean patch to stand on.','When she rubs out part of the page, do not be on it.','She draws copies of herself. Only the real one has a shadow.'],
+  win:[['The First Draft','Did the window come out well?'],['Tallow','I said yes. I had not looked at it in a long time.']]},
+ boss:{n:'The Bell Tower',like:'Boss',amb:'#59617a',acc:'#ffab5e',boss:'snuffer',art:'boss',goal:'Put out the Snuffer before it puts you out.',
+  how:['When it draws in all the light, stand beside a burning brazier. Everywhere else goes dark.','Walls of wax have one gap. Run for it, or dash through.','At half health it turns the tower over. Everything slides the way the arrow points.']},
+ self:{n:'The Night It Broke',like:'Final boss',amb:'#4a4358',acc:'#ff8a7a',boss:'broke',art:'boss',goal:'Stop the one who broke the window.',
+  st:[['Tallow','The hammer. The ladder. The coat is mine. I know that walk.'],['The One Who Broke It','She was in there, piece by piece, and nobody would let her out. So I got a hammer.']],
+  how:['It has your class and it dodges like you do. Wait for it to swing, then hit back.','It cracks the floor like glass. The lines show where it will split.','At half health, the moment behind it catches up: everything it does happens twice.'],
+  win:[['Tallow','I broke it. I broke it to get her out, and then the night came in, and I went down to mend it. And I forgot. And I went down again.'],['Tallow','Somewhere under this there are more panes. She is still in them. I am going back for the rest.']]}
 };
 // ---------- monsters ----------
 const MO={
@@ -141,16 +173,32 @@ const MO={
  bat:{n:'Hush Bat',h:86,hp:26,sp:180,r:16,d:8,c:1,fly:1,steal:'swarm'},
  listener:{n:'The Listener',h:90,hp:60,sp:105,r:18,d:15,c:2,steal:'lunge'},
  choir:{n:'Choir',h:108,hp:80,sp:40,r:23,d:9,c:3,steal:'ring'},
+ jelly:{n:'Star Jelly',h:92,hp:34,sp:60,r:20,d:9,c:1,fly:1,steal:'ring'},
+ hound:{n:'Comet Hound',h:74,hp:48,sp:175,r:20,d:12,c:2,steal:'lunge'},
+ gazer:{n:'Hollow Stargazer',h:112,hp:56,sp:70,r:18,d:18,c:3,steal:'star'},
+ orrery:{n:'The Orrery',h:215,hp:2100,sp:55,r:50,d:15,big:1,sure:1,steal:'star'},
+ draft:{n:'The First Draft',h:205,hp:3000,sp:92,r:36,d:16,big:1,steal:'shots'},
+ copy:{n:'A sketch of her',h:195,hp:90,sp:105,r:32,d:12,c:1,steal:'shots'},
+ broke:{n:'The One Who Broke It',h:128,hp:5400,sp:190,r:24,d:18,big:2,sure:1,steal:'lunge'},
  soot:{n:'Mother Soot',h:200,hp:1900,sp:62,r:52,d:14,big:1,steal:'swarm'},
  bob:{n:'The Plumb Bob',h:190,hp:1900,sp:75,r:44,d:16,big:1,sure:1,steal:'slam'},
  cat:{n:'The Cat',h:190,hp:2100,sp:105,r:50,d:16,big:1,steal:'slam'},
  metronome:{n:'The Metronome',h:200,hp:2100,sp:80,r:36,d:15,big:1,steal:'ring'},
  snuffer:{n:'The Snuffer',h:250,hp:5600,sp:78,r:46,d:17,big:2,sure:1,steal:'rain'}
 };
-const STEAL={swarm:'Moth swarm',lunge:'Lunge',slam:'Ground slam',rain:'Wax rain',shots:'Pincer shots',ring:'Scream'};
-const ROST={shadow:['moth','moth','lampeater','wickless'],tilted:['goat','imp','goat','chandelier'],tiny:['ant','ant','spider','wasp'],sound:['bat','listener','choir','bat']};
-const GUARD={shadow:'soot',tilted:'bob',tiny:'cat',sound:'metronome'};
+const STEAL={star:'Star fall',swarm:'Moth swarm',lunge:'Lunge',slam:'Ground slam',rain:'Wax rain',shots:'Pincer shots',ring:'Scream'};
+const ROST={shadow:['moth','moth','lampeater','wickless'],tilted:['goat','imp','goat','chandelier'],tiny:['ant','ant','spider','wasp'],sound:['bat','listener','choir','bat'],space:['jelly','hound','gazer','hound']};
+const GUARD={shadow:'soot',tilted:'bob',tiny:'cat',sound:'metronome',space:'orrery'};
 const INTRO=[['','Lowmere lies at the bottom of the longest night in the world. One window kept the night out. Isaude the glazier made it by cutting pieces out of herself.'],['','Tonight it is broken. You are Tallow, who lit her lamps. You have a lantern, a hole in your memory, and a long way to fall.'],['Tallow','Mend the panes. Find Isaude. Do not let the light go out.']];
-const BOSS1=[['The Snuffer','There you are. One small wick, and so loud.'],['Tallow','The night sent a hand down to put me out. It brought its own way of falling.']];
-const BOSS1W=[['Tallow','It smelled of every lamp in Lowmere. It has been here a long while. So the window did not break tonight. It broke long before that.'],['Tallow','And there is old wax in my lantern. Layers of it. All of it mine.']];
+RL.boss.st=[['The Snuffer','There you are. One small wick, and so loud.'],['Tallow','The night sent a hand down to put me out. It brought its own way of falling.']];
+RL.boss.win=[['Tallow','It smelled of every lamp in Lowmere. It has been here a long while. So the window did not break tonight. It broke long before that.'],['Tallow','And there is old wax in my lantern. Layers of it. All of it mine.']];
 const DIES=['The lantern goes out. Somewhere in the window, one more of you gets to their feet.','Dark. Then, a long way up, the sound of a hammer.','You will not remember this. The wax will.','The night leans in to see who it was. It is always you.'];
+
+// ---------- how hard the night is ----------
+const DIFF={easy:{n:'Easy',d:'Forgiving. Learn the realms.',hp:.8,dm:.65,cd:.9,bud:.85,wax:.8},hard:{n:'Hard',d:'The way it is meant to be played.',hp:1,dm:1,cd:1,bud:1,wax:1},extreme:{n:'Extreme',d:'More of them, faster, and they hit harder.',hp:1.3,dm:1.4,cd:1.25,bud:1.3,wax:1.5},hell:{n:'Hell',d:'Two good hits and you are out.',hp:1.65,dm:2,cd:1.5,bud:1.55,wax:2.2}};
+
+// ---------- found inside runs, kept for good ----------
+const LOCK_S=['wraith','quake','knives','storm','nova','anvil','feedback','hole'];
+const START_W=['blade','cutters','spear','bow','bell','staff'];
+if(!meta.unl)meta.unl=[...START_W];if(!DIFF[meta.dif])meta.dif='hard';
+const openS=id=>!LOCK_S.includes(id)||meta.unl.includes(id);
