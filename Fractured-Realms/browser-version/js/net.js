@@ -10,7 +10,7 @@ const Net={on:false,host:false,client:false,cast:false,me:'me',root:null,room:nu
   byId(id){const s=Couch.S.find(s=>s.id===id);if(s)return s.P;return id===this.me?ME:this.mates.get(id)?.P},
   send(e){if(this.on)this.out.push([++this.seq,Flow.step.q,e])},
   ev(e){if(this.cast)this.send(['e',e.map(v=>typeof v==='number'?R1(v)===v?v:round(v*100)/100:v&&v.hit?undefined:v)])},
-  act(e){if(this.on&&!VIS)this.send(['a',e,[round(P.x),round(P.y),round(P.a*100)/100,round(aim.x),round(aim.y)]])},
+  act(e){if(this.on&&!VIS&&running())this.send(['a',e,[round(P.x),round(P.y),round(P.a*100)/100,round(aim.x),round(aim.y)]])},
   zone(z){const o={};for(const k in z){const v=z[k];if(k==='own')o.own=v&&v.id;else if(k==='m'&&z.t)continue;else if(typeof v==='number')o[k]=round(v*100)/100;else if(typeof v==='string'||v===true)o[k]=v}this.send(['e',['z',o]])},
   fxText(x,y,s){this.ev(['x',round(x),round(y),s])},say(a,b){this.ev(['m',a,b])},
   // ----- the lobby -----
