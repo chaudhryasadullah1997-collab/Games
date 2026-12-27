@@ -6,7 +6,7 @@ const WATER := .13 # how high the water stands above the lowest floor
 const WALL := PI * 1.15
 var halls: Array = [] # {c, r, lamps, lit, goal, floor}
 var links: Array = [] # {a, b, open, gate}
-var plan := {}; var start := Vector3(0, 0, 3.4); var spots: Array = []; var lands: Array = []; var blocks_: Array = [] # {c, x, z, a}: furniture you walk round
+var plan := {}; var start := Vector3(0, 0, 3.4); var spots: Array = []; var lands: Array = []; var kegs: Array = []; var blocks_: Array = [] # {c, x, z, a}: furniture you walk round
 var look_ := "stone" # stone, forge, space or city
 var lock := -1 # the hall the hero is shut in while there is a fight
 var stone: ShaderMaterial; var trim: ShaderMaterial; var dark: ShaderMaterial; var noise: Texture2D; var rips := PackedVector4Array(); var rip_i := 0
@@ -150,7 +150,7 @@ func _ready() -> void:
 			if L.a == k: gaps.append(dir(k, L.b))
 			elif L.b == k: gaps.append(dir(k, L.a))
 		var free := func(a: float, m: float) -> bool: return gaps.all(func(g): return absf(angle_difference(a, g)) > m)
-		if look_ == "city": lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); continue
+		if look_ == "city": lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); Keg.fill(self, k, 4, rng, free); continue
 		# the low rail, broken here and there
 		var posts := []; var bals := []; var rails := []; var R := r + .62; var N := int(R * TAU / 2.2); var gapm := (WIDE + .1) / R
 		for i in N:
@@ -162,15 +162,16 @@ func _ready() -> void:
 				for j in range(0, 5): var q := lerpf(a, a2, (j + .5) / 5.0); bals.append(Transform3D(Basis(Vector3.UP, -q + PI / 2), ring_pos(c, R, q) + Vector3(0, .25, 0)))
 		for g in gaps: for s in [-1, 1]: posts.append(Transform3D(Basis(Vector3.UP, -g).scaled(Vector3(1.7, 1.6, 1.7)), ring_pos(c, R, g + s * (WIDE + .25) / R) + Vector3(0, .2, 0)))
 		many(post, posts, trim); many(bal, bals, trim); many(box(R * TAU / N, .16, .34), rails, trim)
-		if look_ == "space": lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); continue
+		if look_ == "space": lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); Keg.fill(self, k, 4, rng, free); continue
 		# ruined walls stand behind, on the far half; the near side stays open for the camera
 		var M := int(ceil(WALL * (r + 4.4) / bay)); var W := bay / (2 * tan(WALL / M / 2)); var out := []; var inn := []; var used: Array = []; var frm := -PI / 2 - WALL / 2; var hang := []
 		for i in M:
 			var a := frm + WALL * (i + .5) / M; if not free.call(a, .28): continue
-			var b := Basis(Vector3.UP, -a - PI / 2); var p := ring_pos(c, W, a) - Vector3(0, .6, 0); used.append(a); var kind := (i * 7 + k * 3) % 5; var f0 := rng.randf() * 9; var hi: float = [11.0, 8.6, 11.0, 6.4, 9.6][kind]; var slope: float = [0.0, 1.4, 0.0, -1.2, .5][kind]
-			var top := func(x: float) -> float: return hi + slope * x + (absf(sin(x * 2.3 + f0)) * 1.1 + absf(sin(x * 5.1 + f0 * 2)) * .5 - .8 if slope != 0 else 0.0) if kind != 3 else maxf(1.6, hi + slope * x * 1.4 - 1.6 + absf(sin(x * 2.9 + f0)) * 1.0)
+			var b := Basis(Vector3.UP, -a - PI / 2); var p := ring_pos(c, W, a) - Vector3(0, .6, 0); used.append(a); var kind := (i * 7 + k * 3) % 5; var f0 := rng.randf() * 9; var hi: float = [11.0, 2.6, 9.4, 3.4, 9.6][kind]; var slope: float = [0.0, 1.4, 0.0, -1.2, .5][kind]
+			var top := func(x: float) -> float: return hi + slope * x + (absf(sin(x * 2.3 + f0)) * 1.1 + absf(sin(x * 5.1 + f0 * 2)) * .5 - .8 if slope != 0 else 0.0) if kind not in [1, 3] else maxf(1.2, hi + slope * x * 1.4 - 1.6 + absf(sin(x * 2.9 + f0)) * 1.0)
 			put(wall_with_arch(bay + .05, w, h, 1.7, .8, top), Transform3D(b, p), stone); var o := Transform3D(b, p + Vector3(0, 1.7, 0))
-			if kind != 3: out.append(o); if kind != 1: inn.append(Transform3D(b, o.origin - b.z * .45))
+			if kind in [1, 3]: continue # broken down: here you look out
+			out.append(o); if kind != 4: inn.append(Transform3D(b, o.origin - b.z * .45))
 			if rng.randf() < .8: hang.append(Transform3D(b.scaled_local(Vector3(rng.randf_range(1.5, 2.6), rng.randf_range(1.6, 3.0), 1)), p + b.x * rng.randf_range(-1.2, 1.2) + b.z * .25 + Vector3(0, [9.0, 6.2, 8.0, 3.0, 7.0][kind] - 1.0, 0)))
 		many(f1, out, trim); many(f2, out, trim); many(lace, inn, trim); var q := QuadMesh.new(); q.size = Vector2(1, 1); var ms := ShaderMaterial.new(); ms.shader = load("res://sh/moss.gdshader"); ms.set_shader_parameter("wav", noise); many(q, hang, ms, false)
 		var cols: Array = []; for a in used: for s in [-.5, .5]: var g: float = a + s * WALL / M; if cols.all(func(t): return absf(angle_difference(t, g)) > .02): cols.append(g)
@@ -183,7 +184,7 @@ func _ready() -> void:
 		for i in 9: var a := rng.randf() * TAU; if free.call(a, .3): RK[i % 3].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-.3, .3), rng.randf() * TAU, 0)).scaled(Vector3.ONE * rng.randf_range(.4, .9)), ring_pos(c, r - .35, a) + Vector3(0, .1, 0)))
 		if k != 1: var a := .75 if k == 0 else 2.4; for i in 3: put(cyl(.52, .52, 1.5, 14), Transform3D(Basis(Vector3.UP, -a + .5) * Basis(Vector3.BACK, PI / 2 + .1 * i), ring_pos(c, r + 1.9 + i * .25, a + i * .13) + Vector3(0, .1, 0)), trim) # a fallen column
 		# lamps
-		lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free)
+		lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); Keg.fill(self, k, 4, rng, free)
 	for i in 3: many(rocks[i], RK[i], dark)
 	for L in links: stairs(L)
 	match look_:
@@ -215,7 +216,7 @@ func floor_mesh(c: Vector3, r: float) -> ShaderMaterial: # in patches, so that a
 		put(s.commit(), Transform3D(Basis(), c), m, false)
 	return m
 func sea() -> void: # black water far around, below the courts
-	var p := PlaneMesh.new(); p.size = Vector2(560, 560); var m := StandardMaterial3D.new(); m.albedo_color = Color(.008, .03, .034); m.roughness = .1; m.normal_enabled = true; var t := NoiseTexture2D.new(); t.width = 512; t.height = 512; t.seamless = true; t.as_normal_map = true; t.bump_strength = 3; var f := FastNoiseLite.new(); f.frequency = .02; t.noise = f; m.normal_texture = t; m.normal_scale = .35; m.uv1_scale = Vector3(26, 26, 1); put(p, at_(0, -1.7, -90), m, false)
+	var p := PlaneMesh.new(); p.size = Vector2(560, 560); var m := StandardMaterial3D.new(); m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; m.distance_fade_min_distance = 90; m.distance_fade_max_distance = 38; m.albedo_color = Color(.008, .03, .034); m.roughness = .1; m.normal_enabled = true; var t := NoiseTexture2D.new(); t.width = 512; t.height = 512; t.seamless = true; t.as_normal_map = true; t.bump_strength = 3; var f := FastNoiseLite.new(); f.frequency = .02; t.noise = f; m.normal_texture = t; m.normal_scale = .35; m.uv1_scale = Vector3(26, 26, 1); put(p, at_(0, -1.7, -90), m, false)
 	var L := []; var S := []; var rng := RandomNumberGenerator.new(); rng.seed = 3 # broken towers out in the mist
 	for i in 60: var a := rng.randf_range(PI * 1.02, TAU * .99); var d := rng.randf_range(62, 220); L.append(Transform3D(Basis(Vector3.UP, rng.randf() * 3).scaled(Vector3(rng.randf_range(2.5, 6), rng.randf_range(6, 22), rng.randf_range(2.5, 5))), Vector3(6 + cos(a) * d, 0, -48 + sin(a) * d)))
 	for i in 9: var a := rng.randf_range(PI * 1.05, TAU * .97); S.append(Transform3D(Basis().scaled(Vector3(1.8, rng.randf_range(1.2, 2.1), 1.8)), Vector3(4 + cos(a) * 80, -2, -48 + sin(a) * 80)))

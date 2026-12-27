@@ -38,6 +38,7 @@ func fit_in() -> void: # a panel taller than the screen, on a phone, is made sma
 		var k: float = minf(1, minf((menu.size.y - 24) / maxf(1, P.size.y), (menu.size.x - 24) / maxf(1, P.size.x))); P.pivot_offset = P.size * Vector2(P.anchor_left, P.anchor_top); P.scale = Vector2(k, k)
 func open(show_game := false) -> void:
 	if G.touch: inset()
+	if G.state in ["hub", "shop", "dress"] and not show_game: hush() # else what is said lies over the menu
 	close(); asked = false; back_to = Callable(); exit.text = "Menu" if show_game and G.state != "pause" else "Quit  X"; exit.visible = not (G.touch and exit.text == "Menu"); game.visible = show_game; for c in toast_box.get_children(): c.queue_free()
 
 # ---------- while playing ----------
@@ -94,7 +95,7 @@ func ending(then: Callable) -> void: # what to do with her window
 		c.modulate = Color(.4, .45, .45) if b.disabled else Color.WHITE; t.modulate = Color(2, 2, 2) if b.disabled else Color.WHITE; b.add_child(c); r.add_child(b); if not b.disabled: one = b
 	first(one)
 func sting() -> void: red.create_tween().tween_method(func(k): red.material.set_shader_parameter("k", k), 1.0, 0.0, .5)
-func key(a: String) -> String: return "" if G.touch else ("LT" if G.pad and G.side and a == "ability" and "a:4" in Keys.now.ability else Keys.of("ability" if a == "use" else a, G.pad))
+func key(a: String) -> String: return "" if G.touch else ("LT" if G.pad and G.side and a == "ability" and "a:4" in Keys.now.ability else Keys.of("ability" if a == "use" and G.hero.dev != Keys.RIGHT else a, G.pad, G.hero.dev))
 func tick(dt: float) -> void:
 	if not game.visible or not G.hero: return
 	var hub: bool = G.state == "hub"; coins.text = str(Save.glass() if hub else G.glass); clock.visible = not G.trial.is_empty() or G.fight and G.task.words() != ""; clock.text = G.task.words() if G.trial.is_empty() else str(ceili(G.trial.t)) + ("" if G.trial.k == "time" else "   %d of %d" % [G.trial.n, G.trial.goal]); clock.modulate = Color(1, .4, .3) if G.trial.get("t", 99) < 10 else Color.WHITE

@@ -1,5 +1,6 @@
 class_name SideRealm extends Realm
 # A pane without depth: seen from the side, one square is one metre. The map is drawn in letters.
+# o a spring  ? a plank the quill draws when you come near  ! here the ink begins to run after you  . here it gives up
 # # stone  = plank you can jump through  ~ plank that gives way  ^ thorns  t thorns that come and go  * glass  c candle  H a light to hook on to  [ ] a fight in between  C chest  S here you begin
 const MAPS := {page = [["", "", "", "                      *", "            *   *    ===", "      c    ===  ===         ", "   S                      c ", "############################", "############################", "############################", "############################"],
 	["", "", "      *         *           ", "                            ", "     ==    *   ==       *   ", "          ===        ===    ", "                            ", "###    #       #   #     ###", "###    #       #   #     ###", "###^^^^#^^^^^^^#^^^#^^^^^###", "############################"],
@@ -10,8 +11,8 @@ const MAPS := {page = [["", "", "", "                      *", "            *   
 	["", "", "               ########               ", "         *     ########     *         ", "               ########               ", "                                      ", "  c    tt  tt     *     tt  tt   c    ", "######################################", "######################################", "######################################", "######################################"],
 	["", "", "      *      *      *       ", "                            ", "     ~~~    ===    ~~~      ", "                            ", "  c                       c ", "####      ##    ##      ####", "####      ##    ##      ####", "####^^^^^^##^^^^##^^^^^^####", "############################"],
 	["", "", "[     ===            ===     ]", "                              ", "             ====             ", "                              ", "                              ", "##############################", "##############################", "##############################", "##############################"],
-	["", "", "        *        *        *       ", "                                  ", "      ====     ====     ====      ", "                                  ", "  c        tt       tt        c   ", "##################################", "##################################", "##################################", "##################################"],
-	["", "", "      *         *           ", "                            ", "     ==    *   ==       *   ", "          ===        ===    ", "                            ", "###    #       #   #     ###", "###    #       #   #     ###", "###^^^^#^^^^^^^#^^^#^^^^^###", "############################"],
+	["                                      ", "                   *                  ", "            * *          * *          ", "                  ???                 ", "           ====         ====          ", "                                      ", "                                      ", "                                      ", "   c    o        tt           o    c  ", "######################################", "######################################", "######################################", "######################################"],
+	["                                                                          ", "                                       * * *                              ", "                                                                          ", "                                                                          ", "                                      ########           *   *            ", "                         *   *        ########                            ", "                            ???       ########              ??            ", "             *  *  ##   ???           ########                            ", "   c  !            ##              o  ########     ^    ???         .  c  ", "############????########       #########################      ############", "############    ########       #########################      ############", "############^^^^########^^^^^^^#########################^^^^^^############", "##########################################################################"],
 	["", "", "[                              ]", "    =====              =====    ", "                                ", "              ====              ", "                                ", "################################", "################################", "################################", "################################"],
 	["              *              ", "            ====             ", "                       *     ", "       ====        ====      ", "                             ", "  ===         ===         c  ", "                             ", "#####   t           t   #####", "#####^^###^^^###^^^###^^#####", "#############################", "#############################"],
 	["", "", "        *    *       ", "                     ", "       ~~~  ~~~      ", "                     ", "                   c ", "####             ####", "####             ####", "####^^^^^^^^^^^^^####", "#####################"],
@@ -30,7 +31,7 @@ const MAPS := {page = [["", "", "", "                      *", "            *   
 	["", "[     H       H       H      H    ]", "                                   ", "                                   ", "                                   ", "              =======              ", "                                   ", "###                             ###", "###                             ###", "##                               ##", "", "", ""],
 	["", "", "       H      ", "   *      *   ", "              ", "", " c            ", "###         ##", "###         ##", "##           #", "", "", ""],
 	["", "[      H        H        H       ]", "                                  ", "                                  ", "                                  ", "                                  ", "                                  ", "###           ======           ###", "###                            ###", "##                              ##", "", "", ""]]}
-var L := {}; var cells := {}; var wide := 0; var deep := 14; var hooks: Array = []; var loose := {}; var thorns: Array = []; var glass: Array = []; var candles: Array = []; var back: Node3D
+var L := {}; var cells := {}; var wide := 0; var deep := 14; var hooks: Array = []; var loose := {}; var thorns: Array = []; var springs: Array = []; var drawn := {}; var floods: Array = []; var quill: Node3D; var glass: Array = []; var candles: Array = []; var back: Node3D
 
 func _init(l: Dictionary) -> void:
 	L = l; plan = l; prepare(); var x0 := 0; var open := -1
@@ -48,26 +49,31 @@ func _init(l: Dictionary) -> void:
 					"*": glass.append({p = p + Vector3(0, .5, 0), n = null})
 					"c": candles.append(p)
 					"C": chest_at = p
+					"o": springs.append({p = p, n = null, t = 0.0})
+					"!": floods.append({x0 = p.x, x1 = p.x + 60, x = -INF, on = false, n = null})
+					".": floods.back().x1 = p.x
 					_: cells[Vector2i(x0 + x, y)] = ch
 		x0 += w
 	wide = x0; L.halls = halls; for i in halls.size() - 1: links.append({a = i, b = i + 1, open = false, up = 0.0, gate = null})
 var chest_at := Vector3.INF
 func _ready() -> void:
-	var G := Fx.root; var page: bool = L.id == "page"; var ink := smat(Color(.62, .5, .38) if page else Color(.8, .95, 1), "block", .34, .2); var top_ := smat(Color(.2, .15, .12) if page else Color(.62, .72, .74), "block", .5, .6); var solid := []; var tops := []; var planks := []
+	var G := Fx.root; var page: bool = L.id == "page"; var ink := smat(Color(.74, .58, .44) if page else Color(.8, .95, 1), "block", .34, .2); var top_ := smat(Color(.2, .15, .12) if page else Color(.62, .72, .74), "block", .5, .6); var planky := smat(Color(.78, .54, .36) if page else Color(.62, .72, .74), "block", .5, .8); var solid := []; var tops := []; var planks := []
 	for k in cells:
 		var p := Vector3(k.x + .5, k.y + .5, -.9)
 		match cells[k]:
 			"#": solid.append(Transform3D(Basis(), p)); if not hard(k + Vector2i(0, 1)): tops.append(Transform3D(Basis(), p + Vector3(0, .5, 0)))
 			"=": planks.append(Transform3D(Basis(), p + Vector3(0, .38, 0)))
+			"?": drawn[k] = {t = -1.0, n = put(box(1.0, .2, 2.4), Transform3D(Basis(), p + Vector3(0, .38, 0)), planky)}; drawn[k].n.visible = false
 			"~": loose[k] = {t = -1.0, n = put(box(.96, .22, 2.2), Transform3D(Basis(), p + Vector3(0, .38, .2)), smat(Color(1.3, .75, .5), "block", .8))}
 			"^", "t":
 				var n := Node3D.new(); n.position = Vector3(k.x + .5, k.y, 0); add_child(n); var parts := []; for i in 5: parts.append([cyl(.11, .0, .62 + .16 * (i % 2), 5), Transform3D(Basis(Vector3.BACK, (i - 2) * .12), Vector3((i - 2) * .2, .3, (i % 3 - 1) * .45))])
 				var m := MeshInstance3D.new(); m.mesh = glue(parts); m.material_override = flat_mat(Color(.1, .05, .06) if page else Color(.55, .5, .5)); n.add_child(m); thorns.append({n = n, p = n.position, timed = cells[k] == "t", up = 1.0, ph = float(k.x / 2 % 2)})
 	for k in cells.keys(): if cells[k] in ["^", "t"]: cells.erase(k)
-	many(box(1.002, 1.002, 3.2), solid, ink); many(box(1.08, .16, 3.4), tops, top_); many(box(1.0, .2, 2.4), planks, top_)
+	many(box(1.002, 1.002, 3.2), solid, ink); many(box(1.08, .16, 3.4), tops, top_); many(box(1.0, .24, 2.4), planks, planky)
 	# the picture behind, side by side and every other one turned round
 	var bw := 74.0 if page else 60.0; var bh := bw * (1756.0 / 4096 if page else 1316.0 / 3072); var bm := Fx.mat("back"); bm.set_shader_parameter("tex", load("res://tex/bg-%s.webp" % ("town" if page else "shaft"))); bm.set_shader_parameter("air", Color(.86, .8, .66, .3) if page else Color(.05, .13, .16, .3)); var q := QuadMesh.new(); q.size = Vector2(bw, bh); bm.set_shader_parameter("dusk", float(page)); back = Node3D.new(); add_child(back); dress(page)
 	for i in range(-1, int(wide / bw) + 2): var m := MeshInstance3D.new(); m.mesh = q; m.material_override = bm; m.position = Vector3(i * bw + 20, bh * (.33 if page else .3), -22); m.scale.x = 1 if i % 2 == 0 else -1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; back.add_child(m)
+	var rng := RandomNumberGenerator.new(); for i in halls.size(): Keg.fill(self, i, 2, rng)
 	for h in hooks: hook_light(h)
 	for g in glass: var m := MeshInstance3D.new(); m.mesh = Fx.tri; m.material_override = Fx.glass_m; m.scale = Vector3.ONE * .9; m.position = g.p; add_child(m); g.n = m
 	for p in candles: var n := put(glue([[cyl(.16, .14, .9, 8), at_(0, .45, 0)], [cyl(.3, .24, .16, 8), at_(0, .06, 0)]]), Transform3D(Basis(), p), flat_mat(Color(.85, .78, .62))); var f := Fx.flame(.8); f.position.y = 1.02; n.add_child(f); var l := OmniLight3D.new(); l.light_color = Color(1, .6, .25); l.light_energy = 2.4; l.omni_range = 5; l.position = Vector3(0, 1.4, .8); n.add_child(l)
@@ -75,13 +81,15 @@ func _ready() -> void:
 # what makes it a place: houses with lit windows behind, things to pass by, and dark shapes in front that slide by faster
 func dress(page: bool) -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 11; var few: bool = Fx.quality == 0; var near := Decor.mat(self, Color(.75, .55, .42) if page else Color(.55, .75, .78), .45, .2, 3.0); var shade := flat_mat(Color(.022, .014, .03) if page else Color(.008, .022, .028)); shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	if page: town(rng)
+	layer("near-town" if page else "near-shaft", 50.0 if page else 58.0, -9.5 if page else -12.0, 3.4 if page else -7.0, Color(.86, .66, .48, .38) if page else Color(.03, .11, .13, .62))
+	for s in springs: spring(s)
+	deepen(page)
 	# on the floor, behind whoever walks there
 	var tuft := []; var x := 3; while x < wide - 2:
 		var y := top_of(x); if y > 0 and y == top_of(x + 1) and cells.get(Vector2i(x, y), "") == "":
 			for i in 3: tuft.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(.5, .9)), Vector3(x + rng.randf(), y, [-2.0, -1.6, .55][i])))
 			if x % 5 == 0:
-				var n: String = (["crates_stacked", "barrel_large", "fence", "grave_A", "bench", "post", "tree_dead_small", "barrel_small_stack", "fence_broken", "shrine_candles"] if page else ["rubble_half", "column", "gravemarker_A", "shrine_candles", "barrel_large", "candle_triple", "ribcage", "plaque_candles"])[rng.randi() % (10 if page else 8)]
+				var n: String = (["crates_stacked", "crates_stacked", "fence", "grave_A", "bench", "post", "tree_dead_small", "barrel_small_stack", "fence_broken", "shrine_candles"] if page else ["rubble_half", "column", "gravemarker_A", "shrine_candles", "column", "candle_triple", "ribcage", "plaque_candles"])[rng.randi() % (10 if page else 8)]
 				put(Decor.mesh(n), Transform3D(Basis(Vector3.UP, rng.randf_range(-.4, .4)).scaled(Vector3.ONE * (.8 if n != "tree_dead_small" else 1.5)), Vector3(x + .5, y, -1.75)), near)
 			if x % 9 == 4: lantern(Vector3(x + .5, y, -1.5), not few or x % 18 == 4)
 		x += 1
@@ -92,33 +100,30 @@ func dress(page: bool) -> void:
 	# close to the eye: only dark shapes
 	x = 0; while x < wide:
 		var n2: String = ["fence", "fence_broken", "grave_A", "tree_dead_medium", "bush", "gravestone"][rng.randi() % 6]; var tall := n2.begins_with("tree"); put(Decor.mesh(n2), Transform3D(Basis(Vector3.UP, rng.randf_range(-.5, .5)).scaled(Vector3.ONE * (1.7 if not tall else 1.25)), Vector3(x, -.6 if not tall else -1.4, 6.5)), shade, false); x += rng.randi_range(5, 10)
+func layer(n: String, w: float, z: float, y: float, air: Color) -> void: # a cut-out picture that slides by faster than the far one
+	var t: Texture2D = load("res://tex/%s.webp" % n); var m := ShaderMaterial.new(); m.shader = load("res://sh/layer.gdshader"); m.set_shader_parameter("tex", t); m.set_shader_parameter("air", air); var q := QuadMesh.new(); q.size = Vector2(w, w * t.get_height() / t.get_width())
+	for i in int(wide / w) + 3: put(q, at_((i - .5) * w, y + q.size.y / 2, z).scaled_local(Vector3(1 if i % 2 else -1, 1, 1)), m, false)
+func deepen(page: bool) -> void: # the stone below you sinks into the dark, so the eye stays on the fight
+	var g := Gradient.new(); var c := Color(.09, .045, .03) if page else Color(.005, .02, .025); g.set_color(0, Color(c, 0)); g.set_color(1, Color(c, .96)); var t := GradientTexture2D.new(); t.gradient = g; t.fill_to = Vector2(0, 1); t.fill_from = Vector2(0, 0); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = t; m.texture_repeat = false; m.disable_fog = true
+	var q := QuadMesh.new(); q.size = Vector2(wide + 80, 3.8); put(q, at_(wide / 2.0, 2.0, .74), m, false); var b := StandardMaterial3D.new(); b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; b.disable_fog = true; b.albedo_color = c.darkened(.05); var d := QuadMesh.new(); d.size = Vector2(wide + 80, 8); put(d, at_(wide / 2.0, -3.9, .74), b, false)
+func spring(s: Dictionary) -> void: # a jack-in-the-box without the jack
+	var n := Node3D.new(); n.position = s.p; add_child(n); s.n = n; var iron := flat_mat(Color(.16, .12, .1)); iron.metallic = .6; var red := flat_mat(Color(.62, .1, .08)); var coil := []
+	for i in 5: var tm := TorusMesh.new(); tm.inner_radius = .26; tm.outer_radius = .34; tm.rings = 14; tm.ring_segments = 6; coil.append([tm, at_(0, .1 + i * .1, 0)])
+	var a := MeshInstance3D.new(); a.mesh = glue(coil); a.material_override = iron; n.add_child(a); var b := MeshInstance3D.new(); b.mesh = glue([[cyl(.62, .56, .16, 14), at_(0, .62, 0)]]); b.material_override = red; n.add_child(b)
+	var l := Things.lamp(n, Vector3(0, 1.0, .9), Color(1, .5, .3), 1.6, 3.0); l.shadow_enabled = false
+func quill_() -> Node3D: # the pen of whoever still draws this street
+	var n := Node3D.new(); add_child(n); var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 42: # two rows of barbs along a bent shaft
+		var y0 := .5 + i * .08; var y1 := y0 + .2; var x0 := y0 * y0 * .055; var x1 := y1 * y1 * .055; var w := sin((i + 1) / 43.0 * PI) * .42 + .05
+		for sd in [-1.0, 1.0]: for v in [Vector3(x0, y0, 0), Vector3(x1, y1, 0), Vector3(x0 + sd * w * .9, y0 + .42, .02 * sd)]: s.add_vertex(v)
+	s.generate_normals(); var m := MeshInstance3D.new(); m.mesh = s.commit(); var fm := flat_mat(Color(.93, .88, .8)); fm.cull_mode = BaseMaterial3D.CULL_DISABLED; fm.emission_enabled = true; fm.emission = Color(.5, .42, .32); m.material_override = fm; n.add_child(m)
+	var p := MeshInstance3D.new(); p.mesh = cyl(.0, .05, .6, 6); p.position.y = .3; p.material_override = flat_mat(Color(.05, .04, .05)); n.add_child(p); n.scale = Vector3.ONE * 1.15; return n
 func top_of(x: int) -> int: # the floor you walk on, or 0 where it is a pit
 	for y in range(9, 0, -1): if hard(Vector2i(x, y - 1)) and not hard(Vector2i(x, y)): return y
 	return 0
 func lantern(p: Vector3, lit: bool) -> void:
 	var o: Dictionary = lamp(p); if not lit: o.light.queue_free()
 	var f := MeshInstance3D.new(); f.mesh = Fx.quad; f.material_override = Fx.glow_m; f.position = o.fire.position + Vector3(0, .1, .3); f.scale = Vector3.ONE * 1.6; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f); f.set_instance_shader_parameter("col", Color(1, .5, .16, .4))
-func town(rng: RandomNumberGenerator) -> void: # two rows of crooked houses, the far one paler
-	for row in 2:
-		var walls := []; var roofs := []; var beams := []; var lit := []; var blind := []; var z := -15.0 + row * 6.5; var x := -14.0
-		while x < wide + 14:
-			var w := rng.randf_range(3.6, 6.0); var h := rng.randf_range(4.5, 8.0) + (2.4 if row == 0 else 0.0); var y0 := .5; var lean := rng.randf_range(-.035, .035); var B := Transform3D(Basis(Vector3.BACK, lean), Vector3(x, y0, z)); if rng.randf() < (.3 if row else .1): x += w + rng.randf_range(1, 4); continue
-			walls.append([box(w, h, 2.4), B * at_(0, h / 2, 0)]); if rng.randf() < .7: walls.append([box(w * 1.12, h * .42, 2.8), B * at_(0, h * .79, 0)])
-			var rh := rng.randf_range(2.0, 3.8); var P := PrismMesh.new(); P.size = Vector3(w * 1.32, rh, 3.3); roofs.append([P, B * at_(0, h + rh / 2 - .05, 0)]); if rng.randf() < .6: walls.append([box(.6, 2.0, .6), B * at_(w * .28, h + rh * .62, .2)])
-			if rng.randf() < .3: var S := PrismMesh.new(); S.size = Vector3(1.5, 3.4, 1.5); walls.append([box(1.3, h + 5, 1.3), B * at_(-w * .3, h / 2 + 2, .4)]); roofs.append([S, B * at_(-w * .3, h + 6.1, .4)])
-			for bx in [-.52, .52]: beams.append([box(.16, h * .42, .1), B * at_(bx * w, h * .79, 1.45)])
-			beams.append([box(w * 1.12, .16, .12), B * at_(0, h * .58, 1.45)]); beams.append([box(w * 1.12, .14, .12), B * at_(0, h, 1.45)]); beams.append([box(.13, h * .5, .1), B * Transform3D(Basis(Vector3.BACK, .7), Vector3(-w * .3, h * .79, 1.43))])
-			for ix in int(w / 1.5): for iy in int(h / 2.1): var q := B * at_((ix - (int(w / 1.5) - 1) * .5) * 1.35, 1.7 + iy * 2.05, 1.47); (lit if rng.randf() < .42 else blind).append(q)
-			x += w + rng.randf_range(-.3, 1.2)
-		var far := .5 if row == 0 else .0; put(glue(walls), Transform3D(), brick(Color(.62, .42, .46), far), false); put(glue(roofs), Transform3D(), brick(Color(.3, .2, .34), far), false); mist(z + 2.2, 6.5 if row == 0 else 5.0); put(glue(beams), Transform3D(), haze(Color(.08, .045, .06), far), false); many(box(.62, .95, .06), blind, haze(Color(.09, .06, .1), far), false)
-		var gm := flat_mat(Color(1, .62, .25)); gm.emission_enabled = true; gm.emission = Color(1, .5, .16); gm.emission_energy_multiplier = 1.5 - far; many(box(.62, .95, .06), lit, gm, false); var bars := []; for q in lit + blind: bars.append(q * at_(0, 0, .05)); bars.append(q * Transform3D(Basis(Vector3.BACK, PI / 2).scaled(Vector3(1, .62, 1)), Vector3(0, .1, .05)))
-		many(box(.06, .95, .04), bars, haze(Color(.06, .035, .05), far), false)
-func brick(c: Color, far: float) -> StandardMaterial3D: # painted stone, paler the farther
-	var m := flat_mat(c.lerp(Color(.5, .32, .42), far)); m.albedo_texture = load("res://tex/block.webp"); m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * .3; m.emission_enabled = far > 0; m.emission = Color(.34, .17, .2); m.emission_energy_multiplier = far; return m
-func mist(z: float, h: float) -> void: # low fog between the rows, so that whoever fights in front stands out
-	var g := Gradient.new(); g.set_color(0, Color(.95, .52, .34, 0)); g.set_color(1, Color(.95, .5, .36, .8)); var t := GradientTexture2D.new(); t.gradient = g; t.fill_from = Vector2(0, 0); t.fill_to = Vector2(0, 1); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = t; m.texture_repeat = false; m.disable_fog = true
-	var q := QuadMesh.new(); q.size = Vector2(wide + 60, h); put(q, at_(wide / 2.0, 3.2 + h / 2 - 1.0, z), m, false)
-func haze(c: Color, far: float) -> StandardMaterial3D: return flat_mat(c.lerp(Color(.62, .33, .28), far))
 func flat_mat(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = .7; return m
 func hook_light(h: Dictionary) -> void: # a small chandelier with a ring under it
 	var n := Node3D.new(); n.position = h.p; add_child(n); h.n = n; var o: Node3D = load("res://prop/lustre.glb").instantiate(); o.scale = Vector3.ONE * .62; o.position.y = 1.75; n.add_child(o); for m in Hero.all_meshes(o): m.material_override = Hero.paint_mat("lustre", 6.0)
@@ -129,7 +134,7 @@ func hook_light(h: Dictionary) -> void: # a small chandelier with a ring under i
 # ---- where things may stand ----
 func hard(k: Vector2i) -> bool: return cells.get(k, "") == "#"
 func full(x: float, y: float) -> bool: return hard(Vector2i(floori(x), floori(y)))
-func board(k: Vector2i) -> bool: var c: String = cells.get(k, ""); return c == "=" or c == "~" and loose[k].t < 5
+func board(k: Vector2i) -> bool: var c: String = cells.get(k, ""); return c == "=" or c == "~" and loose[k].t < 5 or c == "?" and drawn[k].t > .12
 var through := false # down and jump: fall through a plank
 # move something that is half wide and tall high, a little at a time
 func step(p: Vector3, d: Vector3, half := .3, tall := 1.7, zone := -2) -> Vector3:
@@ -181,7 +186,7 @@ func walk(H: Hero, dt: float, inp: Dictionary) -> void:
 		if H.buf_jump > 0: H.buf_jump = 0; loose_rope(H); H.vy = maxf(H.vy, 11.5); Fx.sound("dash", H.position, -6)
 	else:
 		var air := H.foot <= 0; H.vel.x = move_toward(H.vel.x, mx * top * (.75 if H.atk and not air else 1.0), dt * (38 if air else 90) * (.45 if air and absf(H.vel.x) > top and signf(mx) == signf(H.vel.x) else 1.0)); H.vel.z = 0
-		H.vy -= dt * (24 if H.vy > 0 and inp.jump_on else 42) * (.35 if H.atk and air and H.vy < 0 else 1.0); H.vy = maxf(H.vy, -19 if not H.diving else -21); if H.position.y > deep - 1.5: H.vy = minf(H.vy, 3) # no flying out of the picture
+		H.flung = maxf(0, H.flung - dt); H.vy -= dt * (24 if H.vy > 0 and (inp.jump_on or H.flung > 0) else 42) * (.35 if H.atk and air and H.vy < 0 else 1.0); H.vy = maxf(H.vy, -19 if not H.diving else -21); if H.position.y > deep - 1.5: H.vy = minf(H.vy, 3) # no flying out of the picture
 		# hands on the wall
 		var wd := 0; if air: for s in [-1, 1]: if full(H.position.x + s * .42, H.position.y + 1.0) and full(H.position.x + s * .42, H.position.y + .3): wd = s
 		if wd and signf(mx) == wd and H.vy < -3.2: H.vy = -3.2; H.face = Vector3(-wd, 0, 0); if randf() < dt * 14: Fx.sparks(H.position + Vector3(wd * .35, 1, 0), 1, Color(.8, .75, .65), 1.5, .1)
@@ -189,7 +194,7 @@ func walk(H: Hero, dt: float, inp: Dictionary) -> void:
 			if not air: up(H, 13.4)
 			elif wd: up(H, 12.8); H.vel.x = -wd * top * 1.35; H.face = Vector3(-wd, 0, 0)
 			elif H.jumps > 0: H.jumps -= 1; up(H, 12.0); Fx.ring(H.position - Vector3(0, .6, 0), .9, Color(.7, .95, 1), .3); H.act("dash", 1.4)
-		if not inp.jump_on and H.vy > 6: H.vy = move_toward(H.vy, 6, dt * 60)
+		if not inp.jump_on and H.vy > 6 and H.flung <= 0: H.vy = move_toward(H.vy, 6, dt * 60)
 	var p0 := H.position; var v2 := Vector3(H.vel.x + H.kick.x, H.vy, 0) * dt; H.position = step(p0, v2, .3, 1.7)
 	if H.vy < 0 and H.position.y > p0.y + v2.y + .0001:
 		if H.foot <= 0 and H.vy < -9: Fx.sparks(H.position, 7, Color(.75, .7, .6), 3, .14); Fx.sound("tick", H.position, -6)
@@ -213,13 +218,38 @@ func tick(dt: float) -> void:
 		if l.t > 7.6: l.t = -1; l.n.visible = true
 	for t in thorns:
 		if t.timed: var ph := fmod(now + t.ph * .9, 1.8); t.up = move_toward(t.up, 1.0 if ph > .95 else 0.0, dt * (9 if ph > .95 else 5)); t.n.position.y = t.p.y - .62 * (1 - t.up) + (.12 if ph > .7 and ph < .95 else 0.0)
+	for k in drawn: # the way is drawn while you run
+		var l: Dictionary = drawn[k]; if l.t < 0:
+			if G.heroes.any(func(h): return not h.dead and k.x + .5 - h.position.x < 7.4 and k.x + .5 - h.position.x > -3): l.t = 0; l.n.visible = true; l.n.scale.x = .02; pen(Vector3(k.x + .5, k.y + .9, .7))
+		elif l.t < .3: l.t += dt; var g: float = clampf(l.t / .26, .02, 1); l.n.scale.x = g; l.n.position.x = k.x + g * .5
+	if is_instance_valid(quill): quill.position = quill.position.lerp(pen_to, 1 - exp(-dt * 13)); quill.rotation.z = -.45 + sin(now * 23) * .12; pen_t -= dt; quill.scale = Vector3.ONE * 1.15 * clampf(pen_t * 3, .001, 1); quill.visible = pen_t > 0
+	for s in springs: s.t = maxf(0, s.t - dt); var y: float = 1.0 - sin(clampf(s.t / .45, 0, 1) * PI) * .1 + (sin(s.t * 34) * s.t * 1.6); s.n.scale = Vector3(1, clampf(y, .4, 1.9), 1)
+	for f in floods: flood(f, dt)
 	for g in glass: g.n.rotation.y += dt * 2
 	for h in hooks: if h.off > 0 or h.light.light_energy < 3: h.off -= dt; var on: float = 0.0 if h.off > 0 else 1.0; h.light.light_energy = move_toward(h.light.light_energy, 3.0 * on, dt * 9); h.ring.emission_energy_multiplier = 3 * on; h.ring.albedo_color = Color(1, .75, .3) if on else Color(.15, .12, .1)
 	G.each(touches)
+var pen_to := Vector3.ZERO; var pen_t := 0.0
+func pen(p: Vector3) -> void:
+	if not is_instance_valid(quill): quill = quill_(); quill.position = p + Vector3(-2, 5, 0)
+	pen_to = p; pen_t = 1.1; Fx.sparks(p, 5, Color(.1, .06, .08), 2.5, .12); Fx.sound("tick", p, -10, 1.5)
+const INK_V := 4.7 # you run 6.3
+func flood(f: Dictionary, dt: float) -> void: # f.x: how far the ink has come
+	var G := Fx.root; var L_: Array = G.standing(); if L_.is_empty(): return
+	var last: float = L_.reduce(func(a, h): return minf(a, h.position.x), INF); var first: float = L_.reduce(func(a, h): return maxf(a, h.position.x), -INF)
+	if not f.on:
+		if f.x == -INF and first > f.x0 and first < f.x1:
+			f.on = true; f.x = f.x0 - 8.5; var q := QuadMesh.new(); q.size = Vector2(40, 24); var m := ShaderMaterial.new(); m.shader = load("res://sh/inkflood.gdshader"); m.set_shader_parameter("wav", noise); f.n = put(q, at_(f.x - 20, 7, 1.6), m, false); f.m = m; G.hud.toast("She spilled the ink", "Run! Do not let it catch you."); G.shake(.6); Fx.sound("roar", Vector3(f.x, 5, 0), 0, .6); Fx.sound("slam", Vector3(f.x, 5, 0), 0, .7)
+		return
+	if f.has("end"): f.end += dt; f.m.set_shader_parameter("gone", f.end / 1.2); if f.end > 1.2: f.on = false; f.n.queue_free()
+	if f.has("end"): return
+	f.x = maxf(f.x + INK_V * dt, last - 8.5); f.n.position.x = f.x - 20 + 2.4; G.shake(clampf(.16 - (last - f.x) * .012, 0, .14))
+	for h in L_: if h.position.x < f.x + .2: G.as_(h); h.inv = 0; h.hurt_by(16, "the ink"); h.kick = Vector3(9, 0, 0); h.vy = 8; h.inv = 1.2; f.x -= 6.5; Fx.shards(h.position + Vector3(0, 1, 0), 16, Color(.05, .04, .08), 7); break
+	if last > f.x1: f.end = 0.0; Fx.sound("power", G.hero.position); G.gain(12, G.lead().position); G.each(func(): G.hero.heal(10)); G.hud.toast("You outran it", "12 glass, and a little light.")
 func touches() -> void: # what this one hero runs into
 	var G := Fx.root; var H: Hero = G.hero; var c := H.position + Vector3(0, .8, 0)
 	for t in thorns:
 		if t.up > .6 and absf(H.position.x - t.p.x) < .62 and H.position.y < t.p.y + .55 and H.position.y > t.p.y - .4 and H.inv <= 0 and H.dash_t <= 0: H.hurt_by(12, "thorns"); H.vy = 11; H.jumps = 1; if not t.timed and not H.dead: H.position = H.safe; H.vy = 3; H.vel = Vector3.ZERO; H.inv = 1.2
+	for s in springs: if absf(H.position.x - s.p.x) < .72 and H.position.y < s.p.y + .5 and H.position.y > s.p.y - .2 and H.vy <= 2 and s.t < .25: s.t = .45; H.vy = 19.0; H.flung = .7; H.foot = 0; H.jumps = 1; H.diving = false; H.act("dash", 1.2); Fx.sound("bow", s.p, 2, .7); Fx.ring(s.p + Vector3(0, .6, 0), 1.4, Color(1, .6, .4), .35); Fx.sparks(s.p + Vector3(0, .7, 0), 10, Color(1, .7, .5), 5, .14)
 	for g in glass.duplicate(): if g.p.distance_to(c) < 1.2: glass.erase(g); g.n.queue_free(); G.gain(1, H.position - Vector3(0, 1, 0)); Fx.sparks(g.p, 6, Color(.7, 1, .95), 3, .13)
 	for p in candles: if p.distance_to(H.position) < 1.2 and p.distance_to(lit_at) > 1 and lock < 0: lit_at = p; for q in G.heroes: q.safe = p; if not q.dead: q.heal(6)
 var lit_at := Vector3.INF

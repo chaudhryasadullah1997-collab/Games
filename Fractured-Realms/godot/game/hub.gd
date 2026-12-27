@@ -40,7 +40,7 @@ func dais(p: Vector3) -> void: # where you look at whoever goes in
 func wood() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(.2, .12, .07); m.roughness = .75; return m
 func lay(n: String) -> void: # on its side, the handle towards you
 	var m: Node3D = arms[n].m; m.basis = Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * (1.55 if n not in ["scythe", "anchor", "staff", "spear"] else 1.3)); m.position = Vector3(0, .04, .25)
-func tip(o: Node3D) -> Label3D: var t := Label3D.new(); t.text = "Recommended"; t.font = Fx.font; t.font_size = 44; t.outline_size = 14; t.pixel_size = .005; t.modulate = Color(1, .8, .4); t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position = Vector3(0, .85, .1); o.add_child(t); return t
+func tip(o: Node3D) -> Label3D: var t := Label3D.new(); t.text = "Recommended"; t.font = Fx.font; t.font_size = 44; t.outline_size = 14; t.pixel_size = .005; t.modulate = Color(1, .8, .4); t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position = Vector3(0, .6, .1); o.add_child(t); return t
 func price(o: Node3D, n: String) -> void:
 	for i in Hero.all_meshes(o): i.set_instance_shader_parameter("flash", Color(.01, .02, .025, .85))
 	var t := Label3D.new(); t.name = "price"; t.text = str(Data.LOCKED[n]); t.font = Fx.font; t.font_size = 60; t.outline_size = 16; t.pixel_size = .005; t.modulate = Color(.6, 1, .95); t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position = Vector3(0, .5, .5); o.add_child(t)

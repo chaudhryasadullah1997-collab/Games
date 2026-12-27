@@ -33,7 +33,7 @@ var G: Node3D # the main scene: foes, realm, shots
 var cls := ""; var weapon := ""; var held: Array = []; var D := {}; var w := {}; var body: Node3D; var mesh: MeshInstance3D; var skel: Skeleton3D; var ap: AnimationPlayer; var tree: AnimationTree; var glow: OmniLight3D
 var hp := 100.0; var mhp := 100.0; var vel := Vector3.ZERO; var kick := Vector3.ZERO; var aim := Vector3.ZERO; var face := Vector3.BACK; var yaw := 0.0
 var dashes := 2; var dash_t := 0.0; var dash_d := Vector3.ZERO; var dash_cd := 0.0; var after_dash := 0.0; var buf_dash := 0.0; var buf_hit := 0.0; var inv := 0.0; var atk := {}; var last_i := -1; var last_t := -9.0; var charge := -1.0; var acd := 0.0; var scd := 0.0; var ecd := 0.0; var ult := 0.0; var parry := 0.0; var hidden_t := 0.0; var triple := false; var twin := 0.0; var twin_n: Node3D; var hits_n := 0; var flow := 0.0; var dead := false; var ghost_t := 0.0; var slot := 0; var T := 0.0; var step_t := 0.0; var idle_t := 0.0; var up := {dmg = 1.0, speed = 1.0, area = 1.0, cd = 1.0, leech = 0.0, crit = .04, dash = 0, flame = 0, take = 1.0, fuse = 1.0}
-var fresh := 0.0; var fresh_cd := 0.0; var moon := false; var sure := false; var ran := 0.0; var trail_t := 0.0; var trail: MeshInstance3D; var tips: Array = []; var ward := 10.0; var spears_n: Array = []; var vy := 0.0; var foot := 0.0; var jumps := 0; var wall := 0.0; var rope := {}; var rope_cd := 0.0; var buf_jump := 0.0; var again := false; var mist := 0.0
+var flung := 0.0; var toss_cd := 0.0; var armless := false; var fresh := 0.0; var fresh_cd := 0.0; var moon := false; var sure := false; var ran := 0.0; var trail_t := 0.0; var trail: MeshInstance3D; var tips: Array = []; var ward := 10.0; var spears_n: Array = []; var vy := 0.0; var foot := 0.0; var jumps := 0; var wall := 0.0; var rope := {}; var rope_cd := 0.0; var buf_jump := 0.0; var again := false; var mist := 0.0
 var form_n: Array = []; var drink := 0.0; var drunk := 0.0; var cape: Cape; var grip: Grip; var play := false # false on the choosing screen
 # with more players: what is mine while somebody else has the turn (see G.OWN), my place, my controller (-2: whatever is used), my coat, how far they have helped me up
 var own := {}; var seat := 0; var dev := -2; var wear := ""; var held_keys := {}; var help := 0.0; var far_t := 0.0; var safe := Vector3.ZERO
@@ -70,13 +70,33 @@ static func hold(s: Skeleton3D, bone: String, n: String) -> Node3D:
 	var b := BoneAttachment3D.new(); b.bone_name = bone; s.add_child(b); var p: Node3D = load("res://prop/%s.glb" % n).instantiate(); b.add_child(p); p.position = -HANDLE.get(n, Vector3.ZERO)
 	for i in all_meshes(p): i.material_override = paint_mat(n)
 	return b
+# the bow's string is a stiff part of its model. In the hand it is taken out and drawn here, so that it bends, with an arrow on it
+var strung := {}
+static var bare: ArrayMesh
+func string() -> void:
+	var p: Node3D = held[0].get_child(0); var m: MeshInstance3D = all_meshes(p)[0]
+	if not bare:
+		var A := m.mesh.surface_get_arrays(0); var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+		for i in V.size(): if absf(V[i].z) < .005 and absf(V[i].x + .0971) < .005 and absf(absf(V[i].y) - .4753) < .0002: V[i] = Vector3.ZERO
+		A[Mesh.ARRAY_VERTEX] = V; bare = ArrayMesh.new(); bare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+	m.mesh = bare; var hand := BoneAttachment3D.new(); hand.bone_name = "hand_r"; skel.add_child(hand); held.append(hand)
+	var bit := func(size: Vector3, c: Color) -> MeshInstance3D: var i := MeshInstance3D.new(); i.mesh = BoxMesh.new(); i.mesh.size = size; var k := StandardMaterial3D.new(); k.albedo_color = c; k.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; i.material_override = k; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.add_child(i); return i
+	var tip := MeshInstance3D.new(); tip.mesh = Fx.tri; tip.material_override = Fx.glass_m; tip.rotation = Vector3(0, 0, -PI / 2); tip.position.x = .52; tip.scale = Vector3.ONE * .16
+	var shaft: MeshInstance3D = bit.call(Vector3(.52, .008, .008), Color(.75, .93, 1)); shaft.add_child(tip); tip.position.x = .27
+	strung = {p = p, hand = hand, s = [bit.call(Vector3(.006, 1, .006), Color(.62, .55, .45)), bit.call(Vector3(.006, 1, .006), Color(.62, .55, .45))], arrow = shaft, a = 0.0}
+func draw_string(dt: float) -> void:
+	strung.a = lerpf(strung.a, 1.0 if charge > .1 else 0.0, 1 - exp(-dt * (14 if charge > .1 else 40))); var rest_ := Vector3(-.097, 0, 0); var at: Vector3 = strung.p.to_local(strung.hand.global_transform * (Hands.H[cls].r[0] as Vector3)); var nock := rest_.lerp(at, strung.a)
+	for i in 2: var end := Vector3(-.097, .475 - .95 * i, 0); var d := nock - end; strung.s[i].transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())).scaled_local(Vector3(1, d.length(), 1)), (end + nock) / 2)
+	var aim := (Vector3(.03, nock.y * .3, 0) - nock).normalized(); strung.arrow.visible = charge > .1; strung.arrow.transform = Transform3D(Basis(Quaternion(Vector3.RIGHT, aim)), nock + aim * .26)
 # another weapon in the hand, and its movements in the body
 func take(n: String) -> void:
-	weapon = n; w = W[n]; G.forged = Save.forged(n); for h in held: h.queue_free()
+	armless = false; weapon = n; w = W[n]; G.forged = Save.forged(n); for h in held: h.queue_free()
 	held = [hold(skel, "weapon", n)]; if n in ["kiln", "cutters"]: held.append(hold(skel, "weapon2", n))
+	strung = {}; if n == "bow": string()
 	grip = Grip.give(skel, n, cls); for h in held: for i in all_meshes(h): i.layers = 2
 	for l in ap.get_animation_library_list(): ap.remove_animation_library(l)
 	ap.add_animation_library("", Moves.library(cls, n, skel, ap.get_node(ap.root_node)))
+	if tree: for s in 2: if not ap.has_animation(tree.tree_root.get_node("act%d" % s).animation): tree.tree_root.get_node("act%d" % s).animation = "idle"; tree.set("parameters/shot%d/request" % s, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT) # a movement only the old weapon had
 static func prop_mat() -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://sh/prop.gdshader"); var k := ShaderMaterial.new(); k.shader = load("res://sh/ink.gdshader"); m.next_pass = k; return m
 
 # idle and run mixed by speed, with two blow slots on top so one blow flows into the next
@@ -143,7 +163,9 @@ func tick(dt: float, inp: Dictionary) -> void:
 	if inp.special and scd <= 0 and not G.L.has("hook") and dash_t <= .03 and (not atk or atk.done): special()
 	if inp.ability and ecd <= 0: ability()
 	if inp.ult and ult >= 100: ultimate()
-	sip(dt, inp.get("flask", false)); if inp.get("swap", false): G.swap()
+	sip(dt, inp.get("flask", false)); toss_cd = maxf(0, toss_cd - dt); if inp.get("throw", false): Toss.throw(G)
+	if inp.get("swap", false) and not armless: G.swap()
+	if armless: inp = inp.merged({hit = false, hit_now = false, special = false, ult = false}, true)
 	if atk:
 		atk.t += dt * quick
 		if atk.push and atk.t >= atk.h - .06: kick += face * float(atk.push) * U * (1.15 if vel.length() > 1 else .8); atk.push = 0; trail_t = .16 + (atk.d - atk.h) * .45
@@ -179,7 +201,7 @@ func pose(dt: float, mv := Vector3.ZERO) -> void:
 	var want := atan2(face.x, face.z); yaw = lerp_angle(yaw, want, 1 - exp(-dt * (30 if atk else 18))); body.rotation = Vector3(0, yaw, 0); if mark: mark.visible = play and not dead and not G.side and G.fight
 	if G.side and play: body.rotation.z = lerpf(body.rotation.z, -clampf(vel.x * .02, -.12, .12), .3)
 	if sp > 1 and not G.side: step_t += dt * sp; if step_t > 1.35: step_t = 0; Fx.sound("step", position); G.realm.ripple(position); if G.realm.wet(position): Fx.sparks(position + Vector3(0, .1, 0), 6, Color(.45, .75, .72, .5), 2.2, .07)
-	draw_trail(dt)
+	draw_trail(dt); if strung: draw_string(dt)
 	if G.heroes.size() < 2 or G.lead() == self: RenderingServer.global_shader_parameter_set("hero", position)
 	glow.light_energy = lerpf(glow.light_energy, (2.8 if hidden_t <= 0 else .5) * (.55 + .45 * hp / mhp) + sin(T * 13) * .08, 1 - exp(-dt * 7)); glow.omni_range = light_r() + 2.4
 func light_r() -> float: return (130 + 215 * hp / mhp) * U * (.35 if hidden_t > 0 else 1.0) * (.65 if G.curses.has("dim") else 1.0)
@@ -187,13 +209,13 @@ func light_r() -> float: return (130 + 215 * hp / mhp) * U * (.35 if hidden_t > 
 func draw_trail(dt: float) -> void:
 	trail_t -= dt; for q in tips: q[2] += dt
 	tips = tips.filter(func(q): return q[2] < .16); var M: ImmediateMesh = trail.mesh; M.clear_surfaces()
-	if trail_t > 0 and held: var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16}.get(weapon, .5); tips.append([X.global_transform * Vector3(len * .3, 0, 0), X.global_transform * Vector3(len, 0, 0), 0.0])
+	if trail_t > 0 and held and held[0].visible and weapon != "rapier": var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16}.get(weapon, .5); var o := position + Vector3(0, 1.1, 0); tips.append([X.global_transform * Vector3(len * .3, 0, 0) - o, X.global_transform * Vector3(len, 0, 0) - o, 0.0, o])
 	if tips.size() < 3: return
 	trail.material_override.set_shader_parameter("col", w.c); M.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in tips.size() - 1:
-		var a: Array = tips[maxi(0, i - 1)]; var b: Array = tips[i]; var c: Array = tips[i + 1]; var d: Array = tips[mini(tips.size() - 1, i + 2)]
-		for k in 4:
-			var u := k / 4.0; for z in 2: M.surface_set_uv(Vector2(clampf(lerpf(b[2], c[2], u) / .16, 0, 1), z)); M.surface_set_color(Color(clampf(minf(i + u, tips.size() - 1 - i - u) / 1.5, 0, 1), 0, 0)); M.surface_add_vertex((b[z] as Vector3).cubic_interpolate(c[z], a[z], d[z], u))
+		var b: Array = tips[i]; var c: Array = tips[i + 1] # round the shoulder, not straight: a fast blow turns a quarter in one frame
+		for k in 6:
+			var u := k / 6.0; for z in 2: M.surface_set_uv(Vector2(clampf(lerpf(b[2], c[2], u) / .16, 0, 1), z)); M.surface_set_color(Color(clampf(minf(i + u, tips.size() - 1 - i - u) / 1.5, 0, 1), 0, 0)); M.surface_add_vertex((b[3] as Vector3).lerp(c[3], u) + (b[z] as Vector3).slerp(c[z], u))
 	M.surface_end()
 # glass spears that float beside you
 func follow(dt: float) -> void:
@@ -253,14 +275,14 @@ func strike(i: int, part := 0.0) -> void:
 func thrust(len: float, wd: float, d: float, kn: float, po: float) -> void: len *= up.area * (1 + G.better("reach")); Fx.thrust(position, way(), len * U, .34, Color(w.c, .8)); G.line_hit(position, way(), len * U, wd * U, d, {kn = kn, po = po, w = 1})
 func arrow(d: Vector3, ch: float, perfect: bool) -> void: G.shoot({p = position + d * .5, v = d * (620 + 560 * ch) * U, r = .16, d = 14 + 34 * ch, life = 1.1, pierce = true, k = "arrow", c = Color(1, .91, .69) if perfect else w.c, crit = perfect, kn = 120 + 160 * ch, po = 1 + 2 * ch})
 func release(ch: float, perfect: bool) -> void:
-	G.src = G.use("hit"); if G.facets.hit == "twice": G.later(.2, func(): if not dead: G.src = G.use("hit", .35); (arrow(way(), ch, false) if w.k == "bow" else G.blast(ahead(80), 110, 24 + 50 * ch, {kn = 200, po = 1.5, c = w.c})))
+	var o := w; G.src = G.use("hit"); if G.facets.hit == "twice": G.later(.2, func(): if not dead and is_same(w, o): G.src = G.use("hit", .35); (arrow(way(), ch, false) if w.k == "bow" else G.blast(ahead(80), 110, 24 + 50 * ch, {kn = 200, po = 1.5, c = w.c})))
 	acd = .22; snap(3)
 	if w.k == "maul":
 		tree.set("parameters/ts%d/scale" % slot, 1.0); act("atk0", 1.4); kick += face * 260 * ch * U; atk = {i = 0, t = 0.0, h = 9.0, d = .4, push = 0, big = true, done = true}; Fx.sound("heavy", position); trail_t = .3; Fx.slash(position, face, 2.3, 2.7, Color(w.c, .5), false, .5); G.arc(self, 120, 2.5, 22 + 48 * ch, 300 + 620 * ch, 2 + 4 * ch); G.shake(.15 + .3 * ch)
 		if ch > .95: G.blast(ahead(85), 105, 20, {kn = 300, po = 2, c = w.c}); G.realm.wave(ahead(85), w.c, 1.5)
 	else: act("shoot", 1.0, true); arrow(way(), ch, perfect); kick -= face * 120 * ch * U; Fx.sound("bow", position); G.realm.wave(position, w.c, .3)
 func gun(ds: bool, part := 0.0) -> void:
-	G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.5 / w.rate, func(): if not dead: gun(ds, .35))
+	var o := w; G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.5 / w.rate, func(): if not dead and is_same(w, o): gun(ds, .35)) # unless he changed weapons in between
 	act("shoot", 1.0 if w.rate < 3 else 2.0, true); var fw := way(); var p := position + fw * .7
 	for q in ([-.24, 0, .24] if ds and w.shot != "beam" else [0]):
 		var d := fan(fw, q)
@@ -279,7 +301,7 @@ func special(part := 0.0) -> void: # part: the echo of one
 	if w.k != "melee": G.later(.2, G.echo.bind(16.0))
 	if not part and G.web.has("echo"): ecd *= .35
 	scd = left if part else special_cd(); snap(2); var c: Color = w.c; var a := aim; if a.distance_to(position) > 7: a = position + flat(a - position) * 7
-	if weapon in ["bow", "needle", "bell", "prism", "staff", "crossbow"]: act("cast", 1.2, true)
+	if weapon in ["bow", "needle", "bell", "prism", "staff", "crossbow"]: act("cast" if weapon != "bow" else "rain", 1.2 if weapon != "bow" else 1.0, true)
 	else: act("atk_special" if weapon != "blade" else "parry", 1.1); atk = {i = 0, t = 0.0, h = 9.0, d = .36, push = 0, big = true, done = true}; trail_t = .3
 	match weapon:
 		"kiln": Fx.sound("heavy", position); G.arc(self, 115, 2.2, 60, 40, 4, true); Fx.slash(position, face, 2.2, 2.6, c, false, 1.1, .36); kick += face * 200 * U; G.shake(.2)

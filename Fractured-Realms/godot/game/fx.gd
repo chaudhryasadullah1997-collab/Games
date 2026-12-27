@@ -80,10 +80,10 @@ func slash(p: Vector3, d: Vector3, r: float, wide: float, col: Color, flip := fa
 		var b2 := Basis(Vector3.UP * (-1.0 if flip else 1.0), Vector3.BACK * signf(d.x), Vector3(signf(d.x), 0, 0)); show_mesh(sector(minf(wide, 6.0), .42), slash_m, Transform3D(b2.scaled_local(Vector3.ONE * r), p + Vector3(0, 1.0, .2)), t, col); return
 	var b := Basis(Vector3.UP, atan2(d.x, d.z)) * Basis(Vector3.BACK, tilt * (-1.0 if flip else 1.0)); if flip: b = b * Basis.from_scale(Vector3(-1, 1, 1))
 	show_mesh(sector(minf(wide, 6.0), .42), slash_m, Transform3D(b.scaled_local(Vector3.ONE * r), p + Vector3(0, 1.0, 0)), t, col)
-func thrust(p: Vector3, d: Vector3, len: float, w: float, col: Color) -> void: beam(p + Vector3(0, 1.0, 0), p + Vector3(0, 1.0, 0) + d * len, w, col, .22)
-func beam(a: Vector3, b: Vector3, w: float, col: Color, t := .12) -> void:
+func thrust(p: Vector3, d: Vector3, len: float, w: float, col: Color) -> void: beam(p + Vector3(0, 1.0, 0), p + Vector3(0, 1.0, 0) + d * len, w * .5, col, .22, 1.0)
+func beam(a: Vector3, b: Vector3, w: float, col: Color, t := .12, kind := 2.0) -> void:
 	var z := b - a; if z.length() < .05: return
-	var cam := get_viewport().get_camera_3d().global_position; var x := z.normalized(); var side := x.cross(cam - a).normalized(); var i := show_mesh(quad, glow_m, Transform3D(Basis(z / 2, side * w, x.cross(side)), (a + b) / 2), 0, col); i.set_instance_shader_parameter("kind", 1.0); i.set_instance_shader_parameter("col", Color(col, 1.6))
+	var cam := get_viewport().get_camera_3d().global_position; var x := z.normalized(); var side := x.cross(cam - a).normalized(); var i := show_mesh(quad, glow_m, Transform3D(Basis(z / 2, side * w * 1.3, x.cross(side)), (a + b) / 2), 0, col); i.set_instance_shader_parameter("kind", kind); i.set_instance_shader_parameter("col", Color(col, 1.6))
 	var tw := i.create_tween(); tw.tween_method(func(v): i.set_instance_shader_parameter("col", Color(col, v)), 1.6, 0.0, t); tw.tween_callback(i.queue_free)
 func flash(p: Vector3, r: float, col: Color, t := .22) -> void:
 	var cam := get_viewport().get_camera_3d(); var i := show_mesh(quad, glow_m, Transform3D(cam.global_basis.scaled(Vector3.ONE * r), p + (cam.global_basis.z * r * .8 if r > 1.5 and not side else Vector3.ZERO)), 0, col); i.set_instance_shader_parameter("kind", 0.0); var tw := i.create_tween(); tw.tween_method(func(v): i.set_instance_shader_parameter("col", Color(col, v)), 1.5, 0.0, t); tw.tween_callback(i.queue_free)

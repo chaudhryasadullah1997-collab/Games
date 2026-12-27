@@ -1,11 +1,18 @@
 class_name Keys
 # which key, mouse button or controller button does what. A button is written as a word: k:68 a key by its place, m:1 a mouse button, p:0 a controller button, a:5 a trigger
-const NAMES := {up = "Walk up", down = "Walk down", left = "Walk left", right = "Walk right", hit = "Strike", special = "Special, hook", dash = "Dash", jump = "Jump (side view)", ability = "Spell", ult = "Big move", flask = "Drink a flask", swap = "Next weapon", use = "Use, take", bag = "Bag", map = "Map", pause = "Menu", turn_l = "Turn the view left", turn_r = "Turn the view right", behind = "View behind you"}
-const FIRST := {up = ["k:87", "k:4194320"], down = ["k:83", "k:4194322"], left = ["k:65", "k:4194319"], right = ["k:68", "k:4194321"], hit = ["m:1", "p:2", "a:5"], special = ["m:2", "p:3", "p:9"], dash = ["k:32", "k:4194325", "p:0"], jump = ["k:32", "k:87", "p:0"], ability = ["k:69", "p:1", "a:4"], ult = ["k:82", "p:10"], flask = ["k:81", "p:11"], swap = ["k:88", "p:14"], use = ["k:70", "p:1"], bag = ["k:73", "k:4194306", "p:4"], map = ["k:77", "p:12"], pause = ["k:4194305", "p:6"], turn_l = ["k:90"], turn_r = ["k:67"], behind = ["k:86", "p:8"]}
+const NAMES := {up = "Walk up", down = "Walk down", left = "Walk left", right = "Walk right", hit = "Strike", special = "Special, hook", dash = "Dash", jump = "Jump (side view)", ability = "Spell", ult = "Big move", flask = "Drink a flask", swap = "Next weapon", throw = "Throw your weapon", use = "Use, take", bag = "Bag", map = "Map", pause = "Menu", turn_l = "Turn the view left", turn_r = "Turn the view right", behind = "View behind you"}
+const FIRST := {up = ["k:87", "k:4194320"], down = ["k:83", "k:4194322"], left = ["k:65", "k:4194319"], right = ["k:68", "k:4194321"], hit = ["m:1", "p:2", "a:5"], special = ["m:2", "p:3", "p:9"], dash = ["k:32", "k:4194325", "p:0"], jump = ["k:32", "k:87", "p:0"], ability = ["k:69", "p:1", "a:4"], ult = ["k:82", "p:10"], flask = ["k:81", "p:11"], swap = ["k:88", "p:14"], throw = ["k:71", "p:13"], use = ["k:70", "p:1"], bag = ["k:73", "k:4194306", "p:4"], map = ["k:77", "p:12"], pause = ["k:4194305", "p:6"], turn_l = ["k:90"], turn_r = ["k:67"], behind = ["k:86", "p:8"]}
 const STICKS := {up = "Left stick", down = "Left stick", left = "Left stick", right = "Left stick", turn_l = "Right stick", turn_r = "Right stick"} # these need no button on a controller
 const SHARE := [["dash", "jump"], ["use", "ability"], ["up", "jump"], ["use", "flask"]] # these two may sit on one button: they never fight
 const XBOX := {"p:0": "A", "p:1": "B", "p:2": "X", "p:3": "Y", "p:4": "View", "p:6": "Menu", "p:7": "Left stick", "p:8": "Right stick", "p:9": "LB", "p:10": "RB", "p:11": "D-pad up", "p:12": "D-pad down", "p:13": "D-pad left", "p:14": "D-pad right", "a:4": "LT", "a:5": "RT"}
 const PS := {"p:0": "Cross", "p:1": "Circle", "p:2": "Square", "p:3": "Triangle", "p:4": "Create", "p:6": "Options", "p:7": "L3", "p:8": "R3", "p:9": "L1", "p:10": "R1", "a:4": "L2", "a:5": "R2"}
+const RIGHT := -3 # the second player on one keyboard: the arrows and the letters beside them. No mouse, so the blows look for a monster by themselves, as on a controller
+const SECOND := {up = ["k:4194320"], down = ["k:4194322"], left = ["k:4194319"], right = ["k:4194321"], hit = ["k:74"], special = ["k:75"], dash = ["k:76"], jump = ["k:76"], zip = ["k:72"], ability = ["k:85"], ult = ["k:79"], flask = ["k:80"], use = ["k:89"], swap = ["k:78"], throw = ["k:44"]}
+static var two := false # somebody plays on it
+static func taken(b: String) -> bool: return SECOND.values().any(func(l): return b in l)
+static func seat(e: InputEvent) -> int: # whose device this came from
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion: return e.device
+	return RIGHT if two and e is InputEventKey and (e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER] or taken("k:%d" % e.physical_keycode)) else -1
 static var now := {} # action: list of buttons
 static var live := {} # the same, with what a dash is in the side view
 static var look := 0 # what the buttons are called: 0 look at the controller, 1 Xbox, 2 PlayStation
@@ -43,7 +50,9 @@ static func apply() -> void:
 		for b in L[a]: if not (b[0] == "m" and Fx.root and Fx.root.touch): InputMap.action_add_event(a, event(b))
 # is it down on this one device? -1 is keyboard and mouse, from 0 on a controller
 static func down(a: String, dev: int) -> bool:
-	for b in live[a]:
+	if dev == RIGHT: return SECOND.get(a, []).any(func(b): return Input.is_physical_key_pressed(int(b.substr(2)) as Key))
+	var L: Array = live[a]; if two and dev == -1: var F := L.filter(func(b): return not taken(b)); L = F if F.any(func(b): return not pads(b)) else L
+	for b in L:
 		var n := int(b.substr(2)); match b[0]:
 			"k": if dev < 0 and Input.is_physical_key_pressed(n as Key): return true
 			"m": if dev < 0 and Input.is_mouse_button_pressed(n as MouseButton): return true
@@ -52,6 +61,7 @@ static func down(a: String, dev: int) -> bool:
 	return false
 # a stick, with the dead middle cut out and the rest stretched, so that a little push is a slow walk
 static func stick(dev: int, right: bool, dead: float) -> Vector2:
+	if dev < 0: return Vector2.ZERO
 	var v := Vector2(Input.get_joy_axis(dev, JOY_AXIS_RIGHT_X if right else JOY_AXIS_LEFT_X), Input.get_joy_axis(dev, JOY_AXIS_RIGHT_Y if right else JOY_AXIS_LEFT_Y)); return round_off(v, dead)
 static func round_off(v: Vector2, dead: float) -> Vector2: return Vector2.ZERO if v.length() <= dead else v.normalized() * minf(1, (v.length() - dead) / (.95 - dead))
 static func sony(dev := last) -> bool: var n := Input.get_joy_name(dev).to_lower(); return look == 2 or look == 0 and ["ps3", "ps4", "ps5", "sony", "dual", "playstation"].any(func(w): return w in n)
@@ -71,7 +81,8 @@ static func label(b: String) -> String:
 			return OS.get_keycode_string(k)
 		"m": return {1: "Left mouse", 2: "Right mouse", 3: "Middle mouse", 4: "Wheel up", 5: "Wheel down", 8: "Mouse 4", 9: "Mouse 5"}.get(int(b.substr(2)), "Mouse " + b.substr(2))
 	return (PS if sony() else XBOX).get(b, XBOX.get(b, "Button " + b.substr(2)))
-static func of(a: String, pad: bool) -> String: # the name of the button that does this
+static func of(a: String, pad: bool, dev := -1) -> String: # the name of the button that does this
+	if dev == RIGHT: return label(SECOND[a][0]) if SECOND.has(a) else ""
 	for b in now.get(a, []): if pads(b) == pad: return label(b)
 	return ""
 # checks itself: godot --headless --path . --script res://keys_test.gd

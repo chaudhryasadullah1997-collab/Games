@@ -31,6 +31,8 @@ static func library(cls: String, weapon: String, own: Skeleton3D, root: Node) ->
 	var put := func(n: String, a: Animation) -> void:
 		if L.has_animation(n): L.remove_animation(n)
 		L.add_animation(n, a)
+	if weapon == "bow": # nocked and drawn to the cheek, held as long as you like; then the hand flies back off the string
+		put.call("draw", blow(own, root, ["draw", "m"], {hip = P2.hip, up = 1, bow = 1}, .6, 6.0)); put.call("shoot", blow(own, root, ["loose", "m"], {hip = P2.hip, up = 1, bow = 1}, .04, .22)); put.call("rain", blow(own, root, ["rain", "m"], {hip = P2.hip, up = 1, bow = 1}, .1, .5)); made[id] = L; return L
 	if Hero.W[weapon].k == "gun": put.call("shoot", blow(own, root, Z[0], P2, .05, minf(.3, .8 / Hero.W[weapon].rate))); made[id] = L; return L
 	for i in Z.size() - 1: put.call("atk%d" % i, blow(own, root, Z[i], P2, H[i][0], H[i][1]))
 	if Z: put.call("atk_dash", blow(own, root, P2.dash, P2, .06, .34)); put.call("atk_special", blow(own, root, P2.special, P2, .09, .34))
@@ -83,6 +85,9 @@ static func reach(a: Animation, S: Skeleton3D, side: String, t: float) -> Vector
 # angles in degrees, 0 is straight ahead, + is to the hero's left. when: 0 begin, 1 wound up, 2 through, 3 followed, 4 back again
 const IDLE := [0, -62, -52, .23, -20, -48, 0, 4, 0, 0, 0]
 const BLOWS := {
+	draw = [[1, -20, -22, .24, 10, -30, 20, 6, 0, .01, .5], [2, -12, 14, .31, 0, 0, 58, -2, 0, .03, .9], [3, -12, 14, .31, 0, 0, 58, -2, 0, .03, .9]],
+	rain = [[1, -12, 40, .30, 0, 50, 54, -16, 0, .03, .8], [2, -12, 44, .31, 0, 56, 58, -20, 0, .03, .9], [3, -12, 38, .30, 0, 40, 54, -12, 0, .02, .8]],
+	loose = [[1, -12, 15, .31, 0, 5, 60, -4, 0, .03, .9], [2, -12, 11, .31, 2, -4, 62, -3, 0, .025, .9], [3, -14, 4, .29, 6, -14, 52, 0, 0, .02, .8]],
 	right = [[1, -112, 2, .22, -175, 14, -42, 2, 0, .02, .5], [2, 58, -12, .27, 82, -16, 34, 14, 0, .045, 1], [3, 74, -14, .24, 128, -20, 42, 12, 0, .035, .9]],
 	left = [[1, 74, 6, .22, 150, 16, 44, 2, 0, .02, -.4], [2, -74, -8, .28, -92, -8, -34, 12, 0, .04, -.8], [3, -92, -10, .26, -140, -6, -42, 10, 0, .03, -.7]],
 	over = [[1, -28, 118, .25, -40, 168, -26, -14, 0, -.01, .3], [2, 2, -16, .28, 4, -34, 16, 30, 0, .075, 1.2], [3, 4, -26, .25, 6, -44, 18, 32, 0, .08, 1.2]],
@@ -116,6 +121,8 @@ static func at_time(K: Array, t: float) -> Array:
 static func blow(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: float, d: float) -> Animation:
 	var K := [IDLE.duplicate()]; for m in BLOWS[parts[0]]: K.append(m.duplicate())
 	K.append(IDLE.duplicate()); var T := [0.0, h * .6, h + minf(.09, h * .8), maxf(d, h + .12), maxf(d, h + .12) + .3]; for i in 5: K[i][0] = T[i]
+	if parts[0] == "draw": K[4] = K[3].duplicate(); K[4][0] = T[4]
+	if parts[0] == "loose": K[0] = (BLOWS.draw[1] as Array).duplicate(); K[0][0] = 0.0
 	var last := BLOWS[parts[0]][2] as Array; if last[8] == 360: K[4][8] = 360 # it ends where it began
 	var A := Animation.new(); A.length = T[4]; var tr := {}; var path := str(root.get_path_to(own)) + ":"
 	for b in ["hips", "chest", "head", "arm_l", "fore_l", "arm_r", "fore_r", "hand_l", "hand_r", "leg_l", "shin_l", "leg_r", "shin_r", "weapon", "weapon2"]: tr[b] = A.add_track(Animation.TYPE_ROTATION_3D); A.track_set_path(tr[b], NodePath(path + b))
@@ -135,8 +142,12 @@ static func blow(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: fl
 				y = y.normalized() * (-1.0 if P.has("flip") else 1.0); A.rotation_track_insert_key(tr[w], t, Basis(x, y, x.cross(y)).get_rotation_quaternion()); A.position_track_insert_key(tr[w + "+"], t, r[2] + (r[2] - S).normalized() * .035)
 			return dir
 		var g: Vector3 = mid + hips * (out(k[0], k[1]) * Vector3(m, 1, 1) * k[2] + Vector3(-.03 * m, 0, 0)); var dir: Vector3 = hips * (out(k[3], k[4]) * Vector3(m, 1, 1))
-		before = side.call(main, -m, "weapon" if m > 0 else "weapon2", g, dir, true, before)
-		if both: before2 = side.call(other, m, "weapon2" if m > 0 else "weapon", mid + hips * (out(k[0], k[1]) * Vector3(-m, 1, 1) * k[2] + Vector3(.03 * m, 0, 0)), hips * (out(k[3], k[4]) * Vector3(-m, 1, 1)), true, before2)
+		before = side.call(main, -m, "weapon" if m > 0 or P.has("bow") else "weapon2", g, dir, true, before)
+		if P.has("bow"): # the other hand is on the string
+			var pull: float = .05 + .27 * smoothstep(T[1], T[2], t) if parts[0] == "draw" else lerpf(.32, .4, smoothstep(0, .08, t)); if parts[0] == "rain": pull = .05 + .27 * smoothstep(0, T[1], t) + .08 * smoothstep(T[2], T[2] + .06, t)
+			var home := mid + hips * Vector3(m * .2, -.09, .05); var on := smoothstep(0, T[1], t) if parts[0] == "draw" else (1 - smoothstep(T[3], T[4], t)) * (smoothstep(0, T[1], t) if parts[0] == "rain" else 1.0)
+			side.call(other, m, "", home.lerp(g - dir * pull + hips * Vector3(0, .015, 0), on), dir, false, before)
+		elif both: before2 = side.call(other, m, "weapon2" if m > 0 else "weapon", mid + hips * (out(k[0], k[1]) * Vector3(-m, 1, 1) * k[2] + Vector3(.03 * m, 0, 0)), hips * (out(k[3], k[4]) * Vector3(-m, 1, 1)), true, before2)
 		elif P.has("two"): side.call(other, m, "", g + dir * P.two + (g - mid).normalized() * .02, dir, false, before)
 		else: # the free arm swings the other way
 			before2 = side.call(other, m, "weapon2" if m > 0 else "weapon", mid + hips * Vector3(m * .2, -.09 - k[5] * .0008, .07 - k[5] * m * .003), hips * Vector3(m * .25, -.2, 1).normalized(), P.has("pair"), before2)

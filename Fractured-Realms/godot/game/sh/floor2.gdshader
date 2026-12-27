@@ -17,6 +17,7 @@ vec3 vor(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; vec2 w
 float line(float d, float w) { float a = fwidth(d) + .001; return smoothstep(w + a, w - a, abs(d)); }
 void fragment() {
 	for (int i = 0; i < 24 && pits[i].z > 0.; i++) if (distance(wp.xz, pits[i].xy) < pits[i].z) discard;
+	float off_ = distance(wp, CAMERA_POSITION_WORLD); if (mid.x > 9000. && off_ > 28. + 24. * fract(52.98 * fract(dot(FRAGCOORD.xy, vec2(.0671, .00584))))) discard; // far out the ground dissolves into the painting
 	vec2 p = wp.xz, q = p - mid.xy; float R = length(q), an = atan(q.y, q.x); vec3 V = normalize(wp - CAMERA_POSITION_WORLD), n = vec3(0., 1., 0.);
 	float n1 = texture(wav, p * .035).x, n2 = texture(wav, p * .13 + .3).x, n3 = texture(wav, p * .7).x;
 	float r0 = distance(p, wave.xy) - wave.w * 11., ring = .7 * exp(-r0 * r0 * (r0 > 0. ? 160. : 14.)) * max(0., 1. - wave.w * .9) * wave.z;

@@ -10,7 +10,9 @@ static func cut(ci: CanvasItem, c: Vector2, r: float, t: Texture2D, mod := Color
 	var P := PackedVector2Array(); var U := PackedVector2Array(); var z := t.get_size(); var k := Vector2(minf(1, z.y / z.x), minf(1, z.x / z.y)) * .5 / zoom; for i in 40: var v := Vector2.from_angle(i * TAU / 40); P.append(c + v * r); U.append(at + v * k)
 	ci.draw_colored_polygon(P, mod, U, t)
 func ring(c: Vector2, r: float, w: float, a: float, b: float, col: Color) -> void: draw_arc(c, r, a, b, maxi(6, int(absf(b - a) * 12)), col, w, true)
-func gem(c: Vector2, r: float, col: Color, edge := INK) -> void: var P := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * .72, 0), c + Vector2(0, r), c + Vector2(-r * .72, 0)]); draw_colored_polygon(P, col); P.append(P[0]); draw_polyline(P, edge, 2, true); draw_line(c + Vector2(-r * .3, -r * .35), c + Vector2(0, -r * .72), col.lightened(.6), 2, true)
+func gem(c: Vector2, r: float, col: Color, edge := INK) -> void:
+	if c.length() > 1e5: return # beside the camera a place can land absurdly far away
+	var P := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * .72, 0), c + Vector2(0, r), c + Vector2(-r * .72, 0)]); draw_colored_polygon(P, col); P.append(P[0]); draw_polyline(P, edge, 2, true); draw_line(c + Vector2(-r * .3, -r * .35), c + Vector2(0, -r * .72), col.lightened(.6), 2, true)
 func say(p: Vector2, s: String, size := 20, col := PALE, mid := false, big := false) -> void:
 	var f: Font = H.head if big else H.th.default_font; var w := f.get_string_size(s, 0, -1, size).x; if mid: p.x -= w / 2
 	draw_string_outline(f, p, s, 0, -1, size, 8, INK); draw_string(f, p, s, 0, -1, size, col)
@@ -102,6 +104,7 @@ func _draw() -> void:
 		if not touch:
 			var hook: bool = G.L.has("hook"); var s := Vector2(z.x - 92, z.y - 96); skill(s, 50, "ult", pic("res://ui/i19.webp"), Hero.UL[h.cls], h.ult / 100, H.key("ult"), Color(.6, 1, .95)); skill(s + Vector2(-140, 8), 42, "ability", pic("res://ui/i%d.webp" % Data.SPELL_I[G.spell]), Hero.AB[G.spell][0], 1 - h.ecd / h.spell_cd(), H.key("ability"), GOLD, "spell"); skill(s + Vector2(-270, 8), 42, "special", pic("res://ui/w-%s.webp" % G.weapon) if not hook else pic("res://ui/i26.webp"), "Hook" if hook else h.w.sp, 1.0 if hook else 1 - h.scd / h.special_cd(), H.key("special"), GOLD, "special"); if G.facets.hit: stone(Vector2(c.x + 46, c.y - 46), G.facets.hit)
 			for i in G.bag.size(): var q := s + Vector2(-388 - i * 74, 22); draw_circle(q, 32, Color(INK, .85)); ring(q, 32, 2, 0, TAU, IRON); var t := pic("res://ui/w-%s.webp" % G.bag[i]); draw_texture_rect(t, Rect2(q - Vector2(26, 26), Vector2(52, 52)), false); if i == 0: chip(q + Vector2(0, 36), H.key("swap"))
+			skill(s + Vector2(-382, -70), 30, "throw", pic("res://ui/w-%s.webp" % G.weapon), "Throw", 1 - h.toss_cd / 4, H.key("throw"), Color(.75, .85, .9))
 	if G.state == "play" or G.trying(): edges(z)
 	if G.state == "hub" and G.done_i < G.STEPS.size(): steps(z)
 	var b: Foe = H.boss if H.boss and is_instance_valid(H.boss) and not H.boss.dead else null

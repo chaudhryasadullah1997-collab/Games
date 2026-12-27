@@ -81,7 +81,7 @@ func tick(dt: float) -> void:
 			elif t <= 0: win()
 		"lamps":
 			var A: Array = G.realm.halls[hall].lamps; feed(dt, 2.6, 13); t += dt; if t > 2 and A.all(func(l): return l.on): win()
-			elif fmod(t, 7.0) < dt: for l in A: if l.on and l.p.distance_to(G.hero.position) > 7 and G.foes.any(func(f): return f.live() and f.position.distance_to(l.p) < 3.5): G.realm.set_lamp(l, false); Fx.text(l.p + Vector3(0, 2.2, 0), "Out", Color(.65, .7, .85), 34); break
+			elif t < 60 and fmod(t, 7.0) < dt: for l in A: if l.on and l.p.distance_to(G.hero.position) > 7 and G.foes.any(func(f): return f.live() and f.position.distance_to(l.p) < 3.5): G.realm.set_lamp(l, false); Fx.text(l.p + Vector3(0, 2.2, 0), "Out", Color(.65, .7, .85), 34); break
 		"dark":
 			t += dt; node.position = lead_light(t); s -= dt
 			if s <= 0: s = .8; G.each(func(): if G.hero.dash_t <= 0 and Vector2(G.hero.position.x - node.position.x, G.hero.position.z - node.position.z).length() > 5.8: G.by = "the dark"; G.hero.hp = maxf(1, G.hero.hp - 4 * G.mode_d); G.hud.sting(); Fx.sparks(G.hero.position + Vector3(0, 1, 0), 12, Color(.3, .2, .6), 3, .16))
