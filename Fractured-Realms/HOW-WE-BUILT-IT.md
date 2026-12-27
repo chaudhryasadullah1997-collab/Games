@@ -104,6 +104,8 @@ Hades, Dead Cells and Path of Exile 2 gave us ideas for how a fight should feel 
 bash build.sh
 ```
 
-**Make the Android app.** `godot/sync.py` fills the folder `godot/apk`, which is the Android project. You also need the Android tools for Godot and your own signing key. The key of our app is not on GitHub, so your app can't update ours.
+It worked for 2.3, 2.4, 2.5 and 2.6, with the same files inside as in the games we made ourselves.
+
+**Make the Android app.** `build.sh` also fills the folder `build/newest/apk`, which is the Android project. Export it with Godot, the Android tools and your own signing key. The key of our app is not on GitHub, so your app can't update ours.
 
 The other scripts in `godot/tools` were written for our own machine and expect the project in `/root/gd`.
