@@ -1,28 +1,37 @@
-# Fractured Realms
+<p align="center"><img src="pictures/page/banner.jpg" alt="Fractured Realms"></p>
 
-A 3D action roguelike for Windows and Android, for one to four players on one screen. Every realm is a pane of one broken stained-glass window, and every pane plays differently.
+<p align="center">
+<b>A window broke, and every piece of it became a world.</b><br>
+A 3D action roguelike for Windows and Android, for one to four players on one screen.
+</p>
 
-![Bosses in their third stage](pictures/progress/2.3-bosses-stage-3.jpg)
+<p align="center">
+<a href="#play-it"><b>Play it</b></a> &nbsp;·&nbsp;
+<a href="#the-realms"><b>Realms</b></a> &nbsp;·&nbsp;
+<a href="#the-heroes"><b>Heroes</b></a> &nbsp;·&nbsp;
+<a href="HOW-WE-BUILT-IT.md"><b>How we built it</b></a> &nbsp;·&nbsp;
+<a href="HISTORY.md"><b>The story</b></a> &nbsp;·&nbsp;
+<a href="VERSIONS.md"><b>All versions</b></a>
+</p>
 
-## Download the game
+![Two fights in version 2.5](pictures/progress/2.5-new-monsters-in-play.jpg)
 
-**[Go to the downloads](../../../releases)** and pick the file for your device. The newest version is 2.5.
+## Play it
 
-| For | File | How to start |
+The finished game will be on the **[downloads page](../../../releases)**, starting with version 2.6. It is empty until then.
+
+**Want to play something now?** Our earlier browser version works on a PC today: open [this file](browser-version/play/Fractured-Realms.html), press the download button, and double-click the file you get.
+
+| Your device | Take the file that ends in | Then |
 |---|---|---|
-| **Windows** | The one that ends in **Windows.zip** (492 MB) | Unzip it, then double-click **Fractured Realms.exe**. If Windows warns you, choose *More info*, then *Run anyway*. |
-| **Android** | The one that ends in **Android.apk** (298 MB) | Open the file on your phone and allow the installation. |
+| **Windows** | `Windows.zip` | Unzip it and double-click **Fractured Realms.exe**. If Windows warns you, choose *More info*, then *Run anyway*. |
+| **Android** | `Android.apk` | Open it on your phone and allow the installation. |
 
-The green *Code* button on GitHub gives you the files we build the game from, not the game itself.
-
-## What you do in it
-
-1. **Choose a hero.** There are ten, each with three weapons that only they can use.
-2. **Choose your realms.** After every boss you pick the next one. There are twelve, and your hero changes shape in each.
+**A run in four steps**
+1. **Choose a hero.** Each of the ten has three weapons that only they can use.
+2. **Choose your realms.** After every boss you pick the next one, and your hero changes shape in each.
 3. **Fight.** Wait for the glint, dash, and hit back. Every boss has three stages.
-4. **Come back stronger.** Glass you earn stays yours when you fall. Spend it in the workshop.
-
-![Bosses strike in rows](pictures/progress/2.4-bosses-in-rows.jpg)
+4. **Come back stronger.** The glass you earn stays yours when you fall. Spend it in the workshop.
 
 <details>
 <summary><b>The buttons</b></summary>
@@ -45,35 +54,74 @@ The green *Code* button on GitHub gives you the files we build the game from, no
 You can change all of them in Settings. The whole guide is in [Read me.txt](<godot/win/Read me.txt>).
 </details>
 
-## How we made it
+## The realms
 
-**[Read the story of every version](HISTORY.md)**: what Asad asked for, what was built, and what people thought of it. We add to it with every new version.
+Every realm plays differently, and has its own monsters, music and boss.
 
-| Then: version 3, 23 December | Now: version 2.5 in the new engine, 27 December |
+<table>
+<tr>
+<td width="33%" valign="top"><img src="pictures/page/realm-drowned.jpg" alt="The Drowned Cathedral"><br><b>The Drowned Cathedral</b><br>Fight on the move. The lamps you strike near light up again.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-page.jpg" alt="The Flat Page"><br><b>The Flat Page</b><br>A pixel side-scroller. Jump, climb and dash over thorns.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-quiet.jpg" alt="The Quiet"><br><b>The Quiet</b><br>Black and white. Colour spreads while you fight well.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="pictures/page/realm-fall.jpg" alt="The Long Fall"><br><b>The Long Fall</b><br>No floor. Hook on to the lights and swing.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-space.jpg" alt="The Glass Between Stars"><br><b>The Glass Between Stars</b><br>Eyes pull you in, and monsters you hit hard fly far.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-city.jpg" alt="The Real World"><br><b>The Real World</b><br>A modern street in the rain. The cars do not stop.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="pictures/page/realm-forge.jpg" alt="The Furnace Below"><br><b>The Furnace Below</b><br>Ants spit fire that stays on the floor.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-clock.jpg" alt="The Stopped Hall"><br><b>The Stopped Hall</b><br>Shots hang in the air. Strike them back when time stops.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-kitchen.jpg" alt="The Kitchen Floor"><br><b>The Kitchen Floor</b><br>You are ant-sized, and a boot comes down.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="pictures/page/realm-library.jpg" alt="The Unread Library"><br><b>The Unread Library</b><br>The floor is paper, and paper burns.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-arena.jpg" alt="The White Arena"><br><b>The White Arena</b><br>Your steps draw a line. Close the ring and it strikes.</td>
+<td width="33%" valign="top"><img src="pictures/page/realm-window.jpg" alt="The Broken Window"><br><b>The Broken Window</b><br>The last fight. It opens after four realms.</td>
+</tr>
+</table>
+
+## The heroes
+
+<table>
+<tr>
+<td width="20%" valign="top"><img src="pictures/page/hero-lamplighter.jpg" alt="Lamplighter"><br><b>Lamplighter</b><br>The all-rounder. A good first pick.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-cutter.jpg" alt="Cutter"><br><b>Cutter</b><br>Fast and fragile. Has an extra dash.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-kindler.jpg" alt="Kindler"><br><b>Kindler</b><br>The mage. Fireballs and meteors.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-watcher.jpg" alt="Watcher"><br><b>Watcher</b><br>Picks them off from across the room.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-seamstress.jpg" alt="Seamstress"><br><b>Seamstress</b><br>Sets everything up, then one big pull.</td>
+</tr>
+<tr>
+<td width="20%" valign="top"><img src="pictures/page/hero-leadsmith.jpg" alt="Leadsmith"><br><b>Leadsmith</b><br>Slow and sturdy. Throws crowds.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-bellringer.jpg" alt="Bellringer"><br><b>Bellringer</b><br>Holds a crowd at arm's length.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-inkwright.jpg" alt="Inkwright"><br><b>Inkwright</b><br>Long reach, and lines you draw yourself.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-lensgrinder.jpg" alt="Lensgrinder"><br><b>Lensgrinder</b><br>One long beam, then many.</td>
+<td width="20%" valign="top"><img src="pictures/page/hero-glassblower.jpg" alt="Glassblower"><br><b>Glassblower</b><br>Fists full of fire.</td>
+</tr>
+</table>
+
+![The thirty weapons](pictures/page/weapons.jpg)
+
+## The bosses
+
+Each boss strikes in rows, and changes the hall twice before it falls.
+
+![Six bosses in their last stage](pictures/progress/2.3-bosses-stage-3.jpg)
+
+## Behind the game
+
+| Page | What you find there |
 |---|---|
-| ![Version 3](pictures/progress/3-snuffer.jpg) | ![Version 2.5](pictures/progress/2.5-new-monsters-in-play.jpg) |
+| **[How we built it](HOW-WE-BUILT-IT.md)** | How a picture becomes a monster, and everything we used, with links and licences |
+| **[The story of every version](HISTORY.md)** | What was asked, what was built, and what the players thought |
+| **[All versions](VERSIONS.md)** | How to get an older version back |
+| **[Pictures](pictures)** | Every version in pictures, and the paintings behind the game |
+| **[The game's files](godot)** | The project of the newest version, for the Godot engine |
 
-## What is in the folders
-
-| Folder | What you find there |
+| 23 December: version 3, in the browser | 27 December: version 2.4, in Godot |
 |---|---|
-| [pictures](pictures) | Pictures of the game in every version, and all the paintings behind it |
-| [godot](godot) | The game as it is now. `godot/game` is the project |
-| [browser-version](browser-version) | The first game, which ran in a web browser |
-| [design](design) | The very first plan |
-| [licences](licences) | The licences of the free work we use |
+| ![Version 3](pictures/progress/3-snuffer.jpg) | ![Version 2.4](pictures/progress/2.4-bosses-in-rows.jpg) |
 
-<details>
-<summary><b>For people who want to build it</b></summary>
+---
 
-- **The game:** open `godot/game/project.godot` in Godot 4.8. The first start takes a while, because Godot prepares all pictures.
-- **The browser version:** run `npm start` in `browser-version`, then open http://localhost:8123.
-- **Tools:** the scripts in `godot/tools` and `godot/sync.py` were written for our own build machine and expect the project in `/root/gd`.
-- **Android:** the signing key is not in here. Without it you can build your own app, but not an update for the one above.
-</details>
-
-## Made by
-
-Asad and a friend, built with Claude.
-
-Movement: KayKit and Quaternius (CC0). Spells: Effekseer (MIT). Pixel effects: pixelfx by Hugo Duprez, Patch (MIT). Engine: Godot (MIT). Lettering: Grenze Gotisch and Alegreya Sans (SIL Open Font License). Sounds, music and voices: made with Mirelo and ElevenLabs. Icons in the browser version: game-icons.net by Lorc, Delapouite and others (CC BY 3.0).
+<p align="center">Made by Asad and a friend, built with Claude.<br>Thanks to everyone whose free work is in it: <a href="HOW-WE-BUILT-IT.md#everything-we-used">see the list</a>.</p>
