@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fractured Realms design</title>
+<meta name="claude:search" content="Game design and concept art for Fractured Realms, an action roguelike set inside a shattered stained-glass window. Browse eight classes, twelve weapons, thirty abilities and eleven realms with their monsters, and click a weapon or ability to see its damage and what it combines with. Grim gothic look: ruined cathedrals, ash and glowing broken glass. Also: game pitch, art bible, build planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0e;--lead:#000;--ink:#e6dfd0;--dim:#aaa294;--glow:#e8873a;--pane:#19181b;--c:#3a35a0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(48px,7.5vw,100px)}h2{font-size:clamp(36px,5vw,52px)}h3{font-size:29px}
+p{margin:0;max-width:66ch}img{display:block;width:100%;height:auto}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.band{padding:clamp(44px,6vw,84px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:24px}
+.lede{font-size:20px;color:var(--dim)}
+header{position:relative;background:var(--lead)}
+header img{height:min(86vh,54vw);min-height:460px;object-fit:cover;object-position:50% 85%}
+header .t{position:absolute;inset:auto 0 0;padding:90px max(5vw,16px) 20px;background:linear-gradient(#0000,#0c0c0e99 55%,var(--bg))}
+header p{max-width:36ch;font-size:clamp(18px,2vw,23px);margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--lead);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:14px 12px;min-height:48px}nav a:hover{color:var(--glow)}
+/* lead: everything sits in a thick black came, like the window */
+.glass{border:5px solid var(--lead);background:var(--pane)}
+.story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--lead)}
+.story div{border:3px solid var(--lead);padding:22px;display:grid;gap:8px;align-content:start}
+.cls{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:3px solid var(--lead);background:var(--lead);gap:5px}
+.cls button{position:relative;overflow:hidden}.cls img{aspect-ratio:3/5;object-fit:cover;filter:brightness(.95);transition:filter .2s}
+.cls button:hover img,.cls [aria-pressed=true] img{filter:none}
+.cls span{position:absolute;inset:auto 0 0;padding:24px 4px 8px;text-align:center;font-weight:800;background:linear-gradient(#0000,#000000e0)}
+.cls [aria-pressed=true]{box-shadow:0 0 0 4px var(--glow);z-index:1}
+#cd{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);background:var(--pane);border:5px solid var(--lead)}
+#cd img{height:100%;max-height:460px;object-fit:cover}#cd>div{padding:24px;display:grid;gap:14px;align-content:center}
+.kv{display:flex;flex-wrap:wrap;gap:10px 30px}.kv b{display:block;font-size:24px;line-height:1.15}.kv span{color:var(--dim)}
+.go{background:var(--glow);color:#1a0f02;font-weight:800;padding:11px 18px;min-height:44px;justify-self:start}
+.go:hover{background:#f5a566}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:start}
+.lab{font-weight:800;font-size:19px;margin:0 0 8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:5px;background:var(--lead);padding:5px}
+.chips button{background:var(--pane);padding:9px 11px;min-height:58px;line-height:1.2}
+.chips small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.chips .ic{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:5px}.wi{width:120px;float:right;margin:0 0 6px 12px}
+.chips button:hover{background:#2b2829}
+.chips .fit{background:#5a2410}.chips .fit small{color:#f0c3a0}
+.chips [aria-pressed=true]{background:var(--glow);color:#1a0f02;font-weight:800}.chips [aria-pressed=true] small{color:#4a2a00}
+#out{background:var(--lead);padding:5px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#out>div{background:var(--pane);padding:20px;display:grid;gap:10px;align-content:start}
+#out>.syn{grid-column:1/-1;background:#232127}#out>.hit{background:#6a1a16}
+.big{font-size:32px;font-weight:800;line-height:1}
+.bar{height:9px;background:var(--lead)}.bar i{display:block;height:100%;background:var(--glow)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links button{border:2px solid #ffffff66;padding:8px 14px;min-height:44px;font-weight:700}.links button:hover{background:#ffffff22}
+#tabs{display:flex;overflow-x:auto;gap:5px;background:var(--lead);padding:5px}
+#tabs button{flex:1 0 auto;padding:12px;min-height:48px;font-weight:700;color:#fff;background:color-mix(in srgb,var(--t) 55%,#0a0909)}
+#tabs button[aria-selected=true]{box-shadow:inset 0 -5px var(--glow);background:var(--t)}#tabs .ink{color:#fff}#tabs .ink[aria-selected=true]{color:#111}
+#realm{border:5px solid var(--lead);background:color-mix(in srgb,var(--c) 20%,#0e0d0f)}
+#realm .top{padding:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+#realm .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:var(--lead);padding:5px 0}
+#realm .cols>*{background:color-mix(in srgb,var(--c) 13%,#0e0d0f);padding:18px;display:grid;gap:6px;align-content:start}
+#realm .cols.three{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:0}
+#realm .cols button:hover{background:color-mix(in srgb,var(--c) 38%,#0e0d0f)}
+#realm .guard{background:color-mix(in srgb,var(--c) 42%,#0e0d0f)}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.dim{color:var(--dim)}h4{margin:0;font-size:20px;line-height:1.2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:var(--lead);padding:5px}
+.steps div{background:var(--pane);padding:18px;display:grid;gap:6px;align-content:start}
+.pic{border:5px solid var(--lead)}
+@media(max-width:900px){.bench,.two,#realm .top{grid-template-columns:minmax(0,1fr)}.cls{grid-template-columns:repeat(4,minmax(0,1fr))}#realm .cols,.steps{grid-template-columns:1fr 1fr}.story{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#cd,#realm .cols.three,.steps,#out{grid-template-columns:minmax(0,1fr)}#realm .cols{grid-template-columns:minmax(0,1fr)}.cls span{font-size:14px}#cd img{max-height:340px;object-position:top}.chips{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><img src="img/key.jpg" alt="A gaunt lamplighter with a lantern stands before a colossal shattered rose window">
+<div class="t"><h1>Fractured Realms</h1><p>An action roguelike through a dead cathedral town. Every pane of its broken window is a different nightmare, and a different game.</p></div></header>
+<nav aria-label="Sections"><a href="#story">Story</a><a href="#classes">Classes</a><a href="#bench">Weapons and combos</a><a href="#realms">Realms and monsters</a><a href="#bosses">Bosses</a><a href="#run">How a run works</a></nav>
+
+<section class="band" id="story"><div class="in">
+<h2>One window, one story, one look</h2>
+<p class="lede">Lowmere lies at the bottom of the longest night in the world. One window kept the night out. Isaude the glazier made it by cutting pieces out of herself: her fear, her words, her years, her face. Tonight it is broken, and you are falling through it.</p>
+<div class="story">
+<div style="background:#1e2a3c"><h3>Why each realm is different</h3><p>Every pane holds one thing Isaude gave up. The realm made of her years is about time. The one made of her singing is about sound. The rules are the story.</p></div>
+<div style="background:#4d1216"><h3>Why it looks like this</h3><p>Lowmere is all ash, fog and ruined spires. The only colour left is in the broken glass, and in your lantern. Whatever glows is either dangerous or something you want.</p></div>
+<div style="background:#2a2f26"><h3>The turn</h3><p>You are Tallow, who lit her lamps. You are also the one who broke the window, to get her back. Two endings: mend it and lose her again, or find all ten pieces and let the night in.</p></div>
+</div>
+<h2 id="view">Two ways to see the fight</h2>
+<div class="two">
+<div style="display:grid;gap:10px"><div class="pic"><img src="img/side.jpg" loading="lazy" alt="Side view mock-up: the lamplighter slashes a leaping skeletal hound on cathedral platforms"></div><h3>From the side</h3><p>Jumping, ledges, falling, wall slams. Closest to Dead Cells, and flipping gravity feels huge. This is the one I would build.</p></div>
+<div style="display:grid;gap:10px"><div class="pic"><img src="img/top.jpg" loading="lazy" alt="Top-down mock-up: the lamplighter fights hounds among tombs, seen from above"></div><h3>From above</h3><p>Bigger crowds, aiming in every direction. Easier for the drawing and trap realms, but further from the feel you named.</p></div></div>
+<p class="dim">Concept art for the target look, not screenshots. The pictures on this page were made with an AI image tool.</p>
+</div></section>
+
+<section class="band" id="classes" style="background:#141315"><div class="in">
+<h2>Pick who you were</h2>
+<p class="lede">Eight classes. In the story each one is Tallow from an earlier fall, in a year when they learned another trade.</p>
+<div class="cls" id="cls"></div><div id="cd" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="bench"><div class="in">
+<h2>Click a weapon or an ability to see what fits</h2>
+<p class="lede">Twelve weapons, thirty abilities, thirty-six named combinations. Whatever turns red works together. The game will do the same whenever you pick something up.</p>
+<div id="out" aria-live="polite"></div>
+<div class="bench"><div><p class="lab">Close combat</p><div class="chips" id="wc"></div><p class="lab" style="margin-top:20px">Ranged</p><div class="chips" id="wr"></div></div>
+<div><p class="lab">Abilities</p><div class="chips" id="sk"></div></div></div>
+<p class="dim">Damage numbers are starting values. They will move once the game is playable and we can feel them.</p>
+</div></section>
+
+<section class="band" id="realms" style="background:#141315"><div class="in">
+<h2>Ten panes and an empty one</h2>
+<p class="lede">Each realm has its own rules, monsters and three abilities that suit it. The "how to play" part is what the game shows you when you arrive.</p>
+<div><div id="tabs" role="tablist" aria-label="Realms"></div><div id="realm" role="tabpanel"></div></div>
+</div></section>
+
+<section class="band" id="bosses"><div class="in">
+<h2>Four bosses, one for each part of the story</h2>
+<div class="pic"><img src="img/bosses.jpg" loading="lazy" alt="Four towering bosses in the fog, with a tiny lamplighter for scale"></div>
+<div class="steps">
+<div><h4>The Snuffer</h4><p>The night’s own hand, sent down to put you out. Halfway through, it flips gravity.</p></div>
+<div><h4>The First Draft</h4><p>Isaude’s unfinished self-portrait. Attacks with lines and words, and redraws itself when hurt.</p></div>
+<div><h4>The One Who Broke It</h4><p>You, on the night it happened. Dodges like you, and uses the class you picked.</p></div>
+<div><h4>Isaude</h4><p>Nothing left in her but skill. Turns the panes one by one, so the rules change mid-fight.</p></div>
+</div></div></section>
+
+<section class="band" id="run" style="background:#141315"><div class="in">
+<h2>How a run works</h2>
+<div class="steps">
+<div style="background:#1e2a3c"><h4>Fall in</h4><p>Pick a class. The Dark Pane is always first, then you choose which pane to fall into next. A run visits seven, then the empty one.</p></div>
+<div style="background:#33233c"><h4>Take one ability</h4><p>Each realm offers three abilities made for it. When you leave you keep only one: the one you brought or one you found.</p></div>
+<div style="background:#4d1216"><h4>Pick up words</h4><p>Words cling to your weapon: a burning, double Shard Bow. They stay with you between realms.</p></div>
+<div style="background:#4a2c14"><h4>Build a style</h4><p>Pick an upgrade after every room. Three from one family changes how you move and fight.</p></div>
+</div>
+<div class="two">
+<div><h3>What keeps fighting interesting</h3><ul style="margin-top:12px">
+<li>Flow: chain hits without being touched and you get faster and stronger. One hit halves it.</li>
+<li>Slams: knock enemies into walls, or into each other, for extra damage.</li>
+<li>Finishers: dash through a cracked enemy to shatter it and steal its attack.</li>
+<li>Cracked upgrades: big power with a price, such as +70% damage that drains your light.</li>
+<li>Six upgrade families: Dance, Fall, Echo, Ember, Thief and Hour.</li></ul></div>
+<div><h3>If you take too long in a realm</h3><ul style="margin-top:12px">
+<li>After 90 seconds without progress, a small hint appears in the world itself.</li>
+<li>After 3 minutes, a clearer one, and Tallow says it out loud.</li>
+<li>After 5 minutes the night leans in: tougher monsters arrive, but they drop better things.</li>
+<li>Running out of time never ends your run. Clearing a realm quickly earns an extra upgrade.</li></ul></div>
+</div></div></section>
+<script src="content.js"></script>
+<script>{
+const $=i=>document.getElementById(i),W=WEAPONS,S=SKILLS;
+let cls='lamplighter',wp='blade',sk='flare',rl='shadow';
+const rn=id=>REALMS.find(r=>r.id===id).n;
+const press=(k,v,on,fit,t,s)=>`<button data-${k}="${v}" aria-pressed="${on}" class="${k==='w'?'ic ':''}${fit&&!on?'fit':''}">${k==='w'?`<img src="img/w-${v}.jpg" alt="">`:''}<span>${t}<small>${s}</small></span></button>`;
+const dps=w=>Math.round(w[2]*w[3]);
+function classes(){
+ $('cls').innerHTML=CLASSES.map(c=>`<button data-c="${c[0]}" aria-pressed="${c[0]===cls}"><img src="img/${c[0]}.jpg" alt=""><span>${c[1]}</span></button>`).join('');
+ const c=CLASSES.find(x=>x[0]===cls),p=PAIRS.find(p=>p[0]===c[2]&&p[1]===c[3]);
+ $('cd').innerHTML=`<img src="img/${c[0]}.jpg" alt="${c[1]} concept art"><div><h3>${c[1]}</h3><p>${c[7]}</p>
+ <div class="kv"><div><b>${W[c[2]][0]}</b><span>starting weapon</span></div><div><b>${S[c[3]][0]}</b><span>first ability</span></div><div><b>${c[4]}</b><span>light (health)</span></div><div><b>${c[5]}</b><span>${c[5]>1?'dashes':'dash'}</span></div></div>
+ <p><strong>${c[6].split('. ')[0]}.</strong> ${c[6].split('. ').slice(1).join('. ')}</p>
+ <p class="dim">Starts with a combination: ${p[2]}. ${p[3]}</p><button class="go" id="use">See its weapon and combos</button></div>`;
+ $('use').onclick=()=>{wp=c[2];sk=c[3];bench();$('bench').scrollIntoView()};
+}
+function bench(){
+ const fitS=new Set(PAIRS.filter(p=>p[0]===wp).map(p=>p[1])),fitW=new Set(PAIRS.filter(p=>p[1]===sk).map(p=>p[0]));
+ const list=k=>Object.keys(W).filter(i=>W[i][1]===k).map(i=>press('w',i,i===wp,fitW.has(i),W[i][0],`${W[i][2]} damage`)).join('');
+ $('wc').innerHTML=list('close');$('wr').innerHTML=list('ranged');
+ $('sk').innerHTML=Object.keys(S).map(i=>press('s',i,i===sk,fitS.has(i),S[i][0],S[i][2]==='none'?'No damage':/^\d+$/.test(S[i][2])?S[i][2]+' damage':S[i][2])).join('');
+ const w=W[wp],s=S[sk],p=PAIRS.find(p=>p[0]===wp&&p[1]===sk);
+ const btn=(k,i,t)=>`<button data-${k}="${i}">${t}</button>`;
+ $('out').innerHTML=`<div><div><img class="wi" src="img/w-${wp}.jpg" alt="${w[0]}"><h3>${w[0]}</h3><p style="margin-top:10px">${w[8]}</p></div><div class="kv"><div><b>${w[2]}</b><span>per hit</span></div><div><b>${w[3]}</b><span>hits a second</span></div><div><b>${dps(w)}</b><span>damage a second</span></div></div>
+ <div><span class="dim">Cracks enemies</span><div class="bar"><i style="width:${w[5]*20}%"></i></div></div><p><strong>${w[6]}</strong> (special): ${w[7]} damage. Reach: ${w[4].toLowerCase()}.</p></div>
+ <div><h3>${s[0]}</h3><p>${s[4]}</p><div class="kv"><div><b>${s[2]==='none'?'0':s[2]}</b><span>damage</span></div><div><b>${s[3]}s</b><span>to recharge</span></div></div><p class="dim">Found in ${rn(s[1]).replace('The','the')}.</p></div>
+ <div class="syn ${p?'hit':''}">${p?`<h3>${p[2]}</h3><p>${p[3]}</p><p class="big">${p[4]}</p>`:`<h3>No special bond</h3><p>They still work side by side, but nothing extra happens.</p>`}
+ <div><p class="lab">${w[0]} combines with</p><div class="links">${PAIRS.filter(q=>q[0]===wp&&q!==p).map(q=>btn('s',q[1],S[q[1]][0])).join('')}</div></div>
+ <div><p class="lab">${s[0]} combines with</p><div class="links">${PAIRS.filter(q=>q[1]===sk&&q!==p).map(q=>btn('w',q[0],W[q[0]][0])).join('')||'<span>Only this weapon so far.</span>'}</div></div></div>`;
+}
+function realm(){
+ $('tabs').innerHTML=REALMS.map(r=>`<button role="tab" data-r="${r.id}" aria-selected="${r.id===rl}" class="${r.ink?'ink':''}" style="--t:${r.col}">${r.n.replace('The ','').replace(' Pane','')}</button>`).join('');
+ const r=REALMS.find(x=>x.id===rl),m=(a,g)=>`<div class="${g?'guard':''}"><h4>${a[0]}</h4><p>${a[1]}${g?'':'.'}</p>${g?'':`<p class="dim">${a[2]}.</p>`}</div>`;
+ $('realm').style.setProperty('--c',r.ink?'#6f6a8a':r.col);
+ const ab=Object.keys(S).filter(i=>S[i][1]===rl);
+ $('realm').innerHTML=`<img src="img/${r.id}.jpg" alt="Concept art of ${r.n}"><div class="top"><div style="display:grid;gap:12px;align-content:start"><h3>${r.n}</h3><p><strong>Plays like:</strong> ${r.like.toLowerCase()}. <strong>Holds:</strong> ${r.was.toLowerCase()}.</p><p>${r.story}</p></div>
+ <div style="display:grid;gap:12px;align-content:start"><h4>How to play</h4><p><strong>Goal:</strong> ${r.goal}</p><ul>${r.how.map(h=>`<li>${h}</li>`).join('')}</ul><p><strong>If you are stuck:</strong> ${r.hint.join(' Later: ')}</p></div></div>
+ <div class="cols">${r.mon.map(a=>m(a)).join('')}${m([(r.id==='heartr'?'Final boss: ':'Guardian: ')+r.guard[0],r.guard[1]+'.'],1)}</div>
+ ${ab.length?`<div class="cols three">${ab.map(i=>`<button data-s="${i}" data-jump="1"><h4>${S[i][0]}</h4><p>${S[i][4]}</p><p class="dim">Ability. Damage: ${S[i][2]}. See what it combines with</p></button>`).join('')}</div>`:''}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.c){cls=d.c;classes()}else if(d.r){const x=$('tabs').scrollLeft;rl=d.r;realm();$('tabs').scrollLeft=x;$('tabs').querySelector('[aria-selected=true]').focus({preventScroll:true})}
+ else if(d.w||d.s){if(d.w)wp=d.w;if(d.s)sk=d.s;if(d.jump){const h=PAIRS.find(p=>p[1]===sk);wp=h[0]}bench();if(d.jump)$('bench').scrollIntoView()}});
+classes();bench();realm();
+}</script></body></html>
