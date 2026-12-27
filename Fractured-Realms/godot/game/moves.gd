@@ -38,7 +38,8 @@ static func library(cls: String, weapon: String, own: Skeleton3D, root: Node, si
 	if side: put.call("hang", blow(own, root, ["hang"], {hip = P2.hip, up = 1}, .1, 6.0))
 	if weapon == "bow": # nocked and drawn to the cheek, held as long as you like; then the hand flies back off the string
 		put.call("draw", blow(own, root, ["draw", "m"], {hip = P2.hip, up = 1, bow = 1}, .6, 6.0)); put.call("shoot", blow(own, root, ["loose", "m"], {hip = P2.hip, up = 1, bow = 1}, .04, .22)); put.call("rain", blow(own, root, ["rain", "m"], {hip = P2.hip, up = 1, bow = 1}, .1, .5)); made[id] = L; return L
-	if Hero.W[weapon].k == "gun": put.call("shoot", blow(own, root, Z[0], P2, .05, minf(.3, .8 / Hero.W[weapon].rate))); made[id] = L; return L
+	if Hero.W[weapon].k == "gun": for i in Z.size() - 1: put.call("shoot" + ("" if i == 0 else str(i)), blow(own, root, Z[i], P2, .05, minf(.3, .8 / Hero.W[weapon].rate)))
+	if Hero.W[weapon].k == "gun": made[id] = L; return L
 	for i in Z.size() - 1: put.call("atk%d" % i, blow(own, root, Z[i], P2, H[i][0], H[i][1]))
 	if Z: put.call("atk_dash", blow(own, root, P2.dash, P2, .06, .34)); put.call("atk_special", blow(own, root, P2.special, P2, .09, .34))
 	made[id] = L; return L
@@ -114,10 +115,10 @@ const PLAN := {
 	kiln = [["Punch_Jab"], ["Punch_Cross"], ["Melee_Hook"], ["Melee_Uppercut"], {dash = ["Melee_Hook"], special = ["Melee_Uppercut"]}], blade = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Regular_C"], {dash = ["Sword_Dash"], special = ["Sword_UpperCut"]}], cutters = [["Sword_Light_A"], ["Sword_Light_B"], ["Sword_Light_A", "m"], ["Sword_Light_B", "m"], ["Sword_Light_C", "turn"], {dash = ["Sword_Dash", "turn"], special = ["Sword_UpperCut"]}],
 	spear = [["Sword_Dash", "point"], ["Melee_Hook", "point"], ["Sword_Heavy_C", "turn"], {dash = ["Punch_Cross", "point"], special = ["Punch_Cross", "point"], two = -.24}], rapier = [["Punch_Cross", "point"], ["Melee_Hook", "point"], ["Punch_Cross", "point"], ["Sword_Dash"], {dash = ["Punch_Cross", "point"], special = ["Sword_Light_D"]}], scythe = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_C", "turn"], {dash = ["Sword_Heavy_A"], special = ["Sword_Heavy_C", "turn"], two = .26, flip = 1}],
 	maul = [["Sword_Heavy_D"], {dash = ["Sword_GroundPound"], special = ["Sword_GroundPound"], two = -.2}], anchor = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.16}],
-	staff = [["OverhandThrow"], {two = -.18}], needle = [["flick"], {}], bell = [["ring"], {up = 1}], prism = [["aim"], {up = 1}], crossbow = [["aim"], {two = .17, up = 1}],
-	pole = [["Sword_Dash", "point"], ["Sword_UpperCut"], ["Sword_Heavy_C", "turn"], {dash = ["Punch_Cross", "point"], special = ["Sword_Heavy_D"], two = -.24}], censer = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Regular_C", "turn"], {dash = ["Sword_Light_C", "turn"], special = ["Sword_Regular_C", "turn"]}], candles = [["OverhandThrow"], {}], shards = [["OverhandThrow"], {}], pavise = [["punch"], ["hook"], ["over"], {dash = ["punch"], special = ["punch"], up = 1}], owl = [["OverhandThrow"], {}],
+	staff = [["OverhandThrow"], {two = -.18}], needle = [["OverhandThrow"], ["Sword_Light_B"], {}], bell = [["Sword_Light_A"], ["Sword_Light_B"], {}], prism = [["Spell_Simple_Shoot"], {}], crossbow = [["Pistol_Shoot"], {two = .17, up = 1}],
+	pole = [["Sword_Dash", "point"], ["Sword_UpperCut"], ["Sword_Heavy_C", "turn"], {dash = ["Punch_Cross", "point"], special = ["Sword_Heavy_D"], two = -.24}], censer = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Regular_C", "turn"], {dash = ["Sword_Light_C", "turn"], special = ["Sword_Regular_C", "turn"]}], candles = [["OverhandThrow"], ["Sword_Light_A"], {}], shards = [["OverhandThrow"], ["Sword_Light_B"], {}], pavise = [["punch"], ["hook"], ["over"], {dash = ["punch"], special = ["punch"], up = 1}], owl = [["OverhandThrow"], {}],
 	shears = [["Sword_Dash", "point"], ["Sword_Heavy_A"], ["Sword_Heavy_D"], {dash = ["Punch_Cross", "point"], special = ["Punch_Cross", "point"], two = -.14}], whip = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Light_D"], {dash = ["Sword_Light_C", "turn"], special = ["OverhandThrow"]}], clapper = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.14}], fork = [["Sword_Dash", "point"], ["Sword_UpperCut"], ["Melee_Hook", "point"], {dash = ["Punch_Cross", "point"], special = ["Punch_Cross", "point"], two = -.2}],
-	brush = [["Sword_Heavy_B"], ["Sword_Heavy_A"], ["Sword_Heavy_C", "turn"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_UpperCut"], two = -.26}], drafts = [["ring"], {up = 1}], wheel = [["jab"], ["low"], ["jab"], ["low"], ["jab"], ["over"], {dash = ["jab"], special = ["low"], two = -.09, up = 1}], telescope = [["aim"], {two = .17, up = 1}], blowpipe = [["aim"], {two = -.2, up = 1}], greatpane = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.11}]}
+	brush = [["Sword_Heavy_B"], ["Sword_Heavy_A"], ["Sword_Heavy_C", "turn"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_UpperCut"], two = -.26}], drafts = [["Sword_Light_B"], ["Sword_Light_A"], {}], wheel = [["jab"], ["low"], ["jab"], ["low"], ["jab"], ["over"], {dash = ["jab"], special = ["low"], two = -.09, up = 1}], telescope = [["Pistol_Shoot"], {two = .17, up = 1}], blowpipe = [["Pistol_Shoot"], {two = -.2, up = 1}], greatpane = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.11}]}
 static func out(yaw: float, up: float) -> Vector3: var a := deg_to_rad(yaw); var p := deg_to_rad(up); return Vector3(sin(a) * cos(p), sin(p), cos(a) * cos(p))
 static func frame_(d: Vector3, side: Vector3) -> Basis: d = d.normalized(); var n := d.cross(side).normalized(); return Basis(d, n, d.cross(n))
 # the arm bends at the elbow so that the hand gets where it has to be. gives the turn of both bones, seen from the chest
@@ -131,7 +132,7 @@ const CLIPS := {
 	Sword_Heavy_A = [.3, .48, .73, "Sword_Heavy_A_Rec"], Sword_Heavy_B = [.2, .42, .5, "Sword_Heavy_B_Rec"], Sword_Heavy_C = [.33, .53, .7, "Sword_Heavy_C_Rec"], Sword_Heavy_D = [.4, .6, 2.33, ""],
 	Sword_Light_A = [.0, .2, .37, "Sword_Light_A_Rec"], Sword_Light_B = [.14, .25, .43, "Sword_Light_B_Rec"], Sword_Light_C = [.37, .47, .87, "Sword_Light_C_Rec"], Sword_Light_D = [.0, .23, 1.67, ""],
 	Sword_UpperCut = [.1, .22, .7, ""], Sword_GroundPound = [.1, .32, 1.17, ""], Sword_Dash = [.18, .32, 1.57, ""], Sword_Attack = [.33, .39, 1.53, ""], Sword_Aerial_A = [.13, .24, .4, "Sword_Regular_A_Rec"], Sword_Aerial_B = [.2, .33, .57, "Sword_Regular_B_Rec"],
-	Punch_Jab = [.05, .15, .87, ""], Punch_Cross = [.1, .21, 1.0, ""], Melee_Hook = [.15, .25, .47, "Melee_Hook_Rec"], Melee_Uppercut = [.13, .25, 1.07, ""], OverhandThrow = [.1, .36, 1.0, ""], Shield_Dash = [.0, .08, 1.1, ""], Shield_OneShot = [.0, .1, .83, ""], TreeChopping_Loop = [.03, .13, .97, ""], Zombie_Scratch = [.35, .55, 1.8, ""], Zombie_Bite = [.3, .6, 1.5, ""], Hit_Chest = [.0, .1, .33, ""], Zombie_Idle_Loop = [], Zombie_Walk_Fwd_Loop = [], Zombie_Run_Fwd_Loop = [], Spell_Simple_Shoot = [.0, .07, .5, ""]}
+	Punch_Jab = [.05, .15, .87, ""], Punch_Cross = [.1, .21, 1.0, ""], Melee_Hook = [.15, .25, .47, "Melee_Hook_Rec"], Melee_Uppercut = [.13, .25, 1.07, ""], OverhandThrow = [.1, .36, 1.0, ""], Shield_Dash = [.0, .08, 1.1, ""], Shield_OneShot = [.0, .1, .83, ""], TreeChopping_Loop = [.03, .13, .97, ""], Zombie_Scratch = [.35, .55, 1.8, ""], Zombie_Bite = [.3, .6, 1.5, ""], Hit_Chest = [.0, .1, .33, ""], Zombie_Idle_Loop = [], Zombie_Walk_Fwd_Loop = [], Zombie_Run_Fwd_Loop = [], Spell_Simple_Shoot = [.0, .07, .5, ""], Pistol_Shoot = [.0, .07, .5, ""]}
 static var film := {}
 static func swing(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: float, d: float) -> Animation:
 	if film.is_empty(): film = (load("res://hero/swings.json") as JSON).data
@@ -173,15 +174,26 @@ static func swing(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: f
 			A.rotation_track_insert_key(tr["leg_" + sd], t, (hips.transposed() * th).get_rotation_quaternion()); A.rotation_track_insert_key(tr["shin_" + sd], t, (th.transposed() * ca).get_rotation_quaternion()); A.rotation_track_insert_key(tr["foot_" + sd], t, (ca.transposed() * (q.call(k + 8) as Basis)).get_rotation_quaternion())
 	return A
 # a monster with bare claws: it walks, reels and strikes like the dead do
-const CLAWS := {idle = ["Zombie_Idle_Loop"], walk = ["Zombie_Walk_Fwd_Loop"], run = ["Zombie_Run_Fwd_Loop"], hit = ["Hit_Chest"], atk0 = ["Zombie_Scratch"], atk1 = ["Zombie_Scratch", "m"], grab = ["Zombie_Bite"], jab = ["Punch_Cross"], slam = ["Sword_GroundPound"]}
+const CLAWS := {idle = ["Zombie_Idle_Loop"], walk = ["Zombie_Walk_Fwd_Loop"], run = ["Zombie_Run_Fwd_Loop"], hit = ["Hit_Chest"], atk0 = ["Zombie_Scratch"], atk1 = ["Zombie_Scratch", "m"], grab = ["Zombie_Bite"], jab = ["Punch_Cross"], slam = ["Sword_GroundPound"], cast = ["Spell_Simple_Shoot"], throw = ["OverhandThrow"]}
 static func proud(b: Basis, k: float) -> Basis: return Basis(Vector3.UP, atan2(b.z.x, b.z.z)).slerp(b, k) # the dead bend so low that from above you see only a back
 static func claws(k: String, own: Skeleton3D, root: Node) -> AnimationLibrary:
 	if made.has(k): return made[k]
+	var L := AnimationLibrary.new(); var P := bare(own)
+	for n in CLAWS: L.add_animation(n, swing(own, root, CLAWS[n], P, .35 if n != "hit" else .1, .7 if n != "hit" else .3))
+	if k == "dancer": for n in ["idle", "walk", "run", "cast"]: L.remove_animation(n); L.add_animation(n, toes(own, root, P, {idle = .0, walk = .26, run = .42, cast = .0}[n])) # she never leaves her toes
+	made[k] = L; return L
+static func bare(own: Skeleton3D) -> Dictionary:
 	if film.is_empty(): film = (load("res://hero/swings.json") as JSON).data
 	var o := func(b: String) -> Vector3: return own.get_bone_rest(own.find_bone(b)).origin
-	var L := AnimationLibrary.new(); var P := {proud = 1, hip = o.call("hips") + Vector3(0, .5 + film.Sword_Idle[0][13] * ((o.call("shin_l") as Vector3).length() + (o.call("foot_l") as Vector3).length()), 0)}
-	for n in CLAWS: L.add_animation(n, swing(own, root, CLAWS[n], P, .35 if n != "hit" else .1, .7 if n != "hit" else .3))
-	made[k] = L; return L
+	return {proud = 1, hip = o.call("hips") + Vector3(0, .5 + film.Sword_Idle[0][13] * ((o.call("shin_l") as Vector3).length() + (o.call("foot_l") as Vector3).length()), 0)}
+static func toes(own: Skeleton3D, root: Node, P: Dictionary, s: float) -> Animation:
+	var A := Animation.new(); A.length = .5 if s > 0 else 2.4; A.loop_mode = Animation.LOOP_LINEAR; var path := str(root.get_path_to(own)) + ":"
+	var on := func(b: String, f: Callable) -> void: var t := A.add_track(Animation.TYPE_ROTATION_3D); A.track_set_path(t, NodePath(path + b)); for i in 13: A.rotation_track_insert_key(t, A.length * i / 12, Quaternion.from_euler(f.call(TAU * i / 12)))
+	for q in [["l", 0.0, 1], ["r", PI, -1]]:
+		on.call("leg_" + q[0], func(a: float) -> Vector3: return Vector3(-s * sin(a + q[1]), 0, 0)); on.call("shin_" + q[0], func(a: float) -> Vector3: return Vector3(s * 1.2 * maxf(0, cos(a + q[1])), 0, 0))
+		on.call("arm_" + q[0], func(a: float) -> Vector3: return Vector3(.12 * sin(a), 0, q[2] * (.18 + .14 * sin(a)))); on.call("fore_" + q[0], func(a: float) -> Vector3: return Vector3(0, 0, q[2] * .16 * sin(a - .9)))
+	var h := A.add_track(Animation.TYPE_POSITION_3D); A.track_set_path(h, NodePath(path + "hips")); A.position_track_insert_key(h, 0, own.get_bone_rest(own.find_bone("hips")).origin + Vector3(0, .5, 0))
+	on.call("chest", func(a: float) -> Vector3: return Vector3(.04 * sin(a), 0, .05 * sin(a))); on.call("head", func(a: float) -> Vector3: return Vector3(-.06, .1 * sin(a), 0)); return A
 static func at_time(K: Array, t: float) -> Array:
 	var i := 0
 	while i < K.size() - 2 and t > K[i + 1][0]: i += 1

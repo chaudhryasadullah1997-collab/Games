@@ -1,5 +1,8 @@
-import sys
+import sys,glob
 from PIL import Image
-L=sys.argv[1:]; w=Image.new('RGB',(1600,450*((len(L)+1)//2)))
-for i,x in enumerate(L): w.paste(Image.open(f'/tmp/f/lok/{x}-0.jpg').convert('RGB').resize((800,450)),(i%2*800,i//2*450))
-w.save('/tmp/f/t.jpg',quality=86)
+w=Image.new('RGB',(1920,360*2*len(sys.argv[2:])));y=0
+for n in sys.argv[2:]:
+    L=sorted(glob.glob(f'/tmp/f/fr_{n}/*.jpg'));P=L[min(24,len(L)//2):];P=[P[i*len(P)//6] for i in range(6)]
+    for k,i in enumerate(P):w.paste(Image.open(i).resize((640,360)),(k%3*640,y+k//3*360))
+    y+=720
+w.save(sys.argv[1],quality=86)

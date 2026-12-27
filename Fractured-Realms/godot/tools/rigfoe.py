@@ -7,12 +7,13 @@ j,b=load(f'/root/gd/foe0/{n}.glb');t,_=load('/root/gd/game/hero/regulator.glb');
 def A(i):
     a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];k={'VEC3':3,'VEC2':2,'SCALAR':1}[a['type']];return np.frombuffer(b,{5126:'<f4',5123:'<u2',5125:'<u4'}[a['componentType']],a['count']*k,v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,k)
 P,Nn,U,F=A(p['attributes']['POSITION']),A(p['attributes']['NORMAL']),A(p['attributes']['TEXCOORD_0']),A(p['indices']);x,y=P[:,0],P[:,1];sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-M=np.zeros((len(P),19));hip=J['hip'];up=sm(hip+.0,hip+.11,y);hd=sm(J['head']-.035,J['head']+.03,y);M[:,0]=1-up;M[:,1]=up*(1-hd);M[:,2]=up*hd
+M=np.zeros((len(P),19));hip=J['hip'];up=sm(hip+.0,hip+.11,y);hd=sm(J['head']-.035,J['head']+.03,y);hd=hd*(1-sm(J['out'][1][0],J['out'][2][0],np.abs(x))) if J.get('high') else hd;M[:,0]=1-up;M[:,1]=up*(1-hd);M[:,2]=up*hd
 # legs: near the bone they follow it; a robe swings along half as much
 dn=1-sm(hip-.07,hip+.03,y);lx=np.interp(-y,[-hip,-J['knee'],-J['foot']],J['leg']);kn=1-sm(J['knee']-.03,J['knee']+.03,y);ft=1-sm(J['foot']-.02,J['foot']+.02,y)
+if J.get('stiff'):kn=kn*0 # iron legs do not bend
 for sg,k in((1,9),(-1,12)):
     s=dn*sm(-.045,.045,x*sg)
-    if J.get('robe'):s=s*(.34+.66*np.maximum(1-sm(.03,.07,np.hypot(x*sg-lx,P[:,2])),ft))
+    if J.get('robe'):a_=(.6,.09,.17) if 'part' in J else (.34,.03,.07);s=s*(a_[0]+(1-a_[0])*np.maximum(1-sm(a_[1],a_[2],np.hypot(x*sg-lx,P[:,2])),ft))
     M[:,k]=s*(1-kn);M[:,k+1]=s*kn*(1-ft);M[:,k+2]=s*kn*ft
 M[:,0]=np.clip(M[:,0]-M[:,9:15].sum(1),0,1)
 for sg,k in((1,3),(-1,6)):
@@ -21,6 +22,13 @@ for sg,k in((1,3),(-1,6)):
     if 'out' in J:o_=J['out'];side=sm(np.interp(-y,o_[0],o_[1]),np.interp(-y,o_[0],o_[2]),x*sg);near=near*0
     else:side=sm(-.012,.012,x*sg-out)
     s=sm(-.03,.045,q)*(1-sm(.07,.11,near))*side*(1-hd*(M[:,2]>.5));f=sm(-.03,.03,q2);w=sm(L2-.02,L2+.02,q2);M*=(1-s)[:,None];M[:,k]+=s*(1-f);M[:,k+1]+=s*f*(1-w);M[:,k+2]+=s*f*w
+# parts that belong to one place: 1 a leg inside a robe, 2 wings, 3 a skirt of glass
+part=np.array(J.get('part',[0]*len(P)))
+if part.any():
+    q=part==1;M[q]=0;d=np.where(x>0,0,3)
+    up_=1-sm(hip-.05,hip+.0,y);M[q,0]=(1-up_)[q]
+    for a,v in((9,up_*(1-kn)),(10,up_*kn*(1-ft)),(11,up_*kn*ft)):M[np.where(q)[0],(a+d)[q]]=v[q]
+    M[part==2]=np.eye(19)[1];M[part==3]=np.eye(19)[0]
 # neighbours share: no torn seams
 W=np.unique(np.round(P,5),axis=0,return_inverse=True)[1].ravel();m=W.max()+1;E=W[F.reshape(-1,3)];E=np.vstack([E[:,[0,1]],E[:,[1,2]],E[:,[2,0]]]);E=np.vstack([E,E[:,::-1]]);V0=np.zeros((m,19));c=np.bincount(W,minlength=m);np.add.at(V0,W,M);V0/=c[:,None];dg=np.bincount(E[:,0],minlength=m).clip(1)
 for _ in range(4):

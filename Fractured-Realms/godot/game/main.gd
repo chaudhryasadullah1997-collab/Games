@@ -10,6 +10,7 @@ var state := "title"; var cls := "lamplighter"; var mode := "Normal"; var mode_d
 var panes: Array = []; var bag: Array = []; var known: Array = []; var flasks := 3; var queue: Array = []; var picked := ""; var L: Dictionary = Data.LEVELS[0]; var side := false; var weapon := ""; var spell := ""; var boons: Array = []; var curses: Array = []; var glass := 0; var spare := 0; var trial := {}; var fight := false; var near: Dictionary = {}; var after_pick: Callable; var map_t := 0.0; var by := ""; var still_t := 0.0; var eye := {px = 1.0, paper = 0.0, grey = 0.0}; var want := {px = 1.0, paper = 0.0, grey = 0.0}; var over := false; var forged := 0
 
 func _ready() -> void:
+	if not touch: DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ADAPTIVE) # a picture that comes a little late is shown at once: with the strict kind 55 a second becomes 30
 	if touch: get_window().content_scale_factor = 1.2; Engine.max_fps = 60; get_tree().quit_on_go_back = false
 	if OS.get_cmdline_user_args(): Save.path = "user://test%d.cfg" % OS.get_process_id()
 	Save.load_(); vows = Save.get_("vows", []).filter(func(v): return Data.VOWS.has(v)); Fx.root = self; cfg.load("user://settings.cfg"); Keys.load_(cfg); Keys.look = int(cfg.get_value("s", "pad_names", 0)); Input.joy_connection_changed.connect(pad_lost); env = Main_env.make(2); add_child(env); cam = Camera3D.new(); cam.fov = 38; cam.far = 190; add_child(cam); cam.make_current()
@@ -39,15 +40,15 @@ func set_quality(v: int) -> void:
 # ---------- a picture as good as the machine can keep up with ----------
 # auto: it also goes up again. Low, Medium or High chosen by hand: it only comes down, when the game would not be playable otherwise
 var auto := true; var scale_ := 1.0; var roof := 1.0; var lag := .016; var slow_s := 0.0; var fine_s := 0.0; var failed_q := 9; var stall := 0
-var log_n := 0; var log_t := 0.0; var log_max := 0.0
-func log_pace() -> void: # one line per hall in the game's own log file: how fast it really ran here
-	if log_t > 5: print("pace %s %d: %.0f fps, longest %.0f ms, card %.1f ms, quality %d%s, dots %.2f of %s" % [L.id, hall, log_n / log_t, log_max * 1000, RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()), q, " auto" if auto else "", get_viewport().scaling_3d_scale, get_window().size])
-	log_n = 0; log_t = 0; log_max = 0
+var log_n := 0; var log_t := 0.0; var log_max := 0.0; var log_late := 0 # late: pictures that took longer than a thirtieth of a second
+func log_pace() -> void: # one line per hall, and every 20 seconds, in the game's own log file: how fast it really ran here
+	if log_t > 5: print("pace %s %d: %.0f fps, longest %.0f ms, late %d, game %.1f ms, card %.1f ms, quality %d%s, dots %.2f of %s" % [L.id, hall, log_n / log_t, log_max * 1000, log_late, Performance.get_monitor(Performance.TIME_PROCESS) * 1000, RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()), q, " auto" if auto else "", get_viewport().scaling_3d_scale, get_window().size])
+	log_n = 0; log_t = 0; log_max = 0; log_late = 0
 func sharp() -> float: # what part of the screen's dots is really drawn; never more than 1080 lines, however big the screen is
 	return clampf(([.67, .8, .9] if touch else [.72, .85, 1.0])[q] * scale_ * minf(1, 1080.0 / maxf(1, get_window().size.y)), .4, 1.0)
 func pace(dt: float) -> void: # dt: real time
 	if not get_window().has_focus() and DisplayServer.get_name() != "headless": return
-	log_n += 1; log_t += dt; log_max = maxf(log_max, dt)
+	log_n += 1; log_t += dt; log_max = maxf(log_max, dt); log_late += int(dt > .034); if log_t > 20: log_pace()
 	stall = stall + 1 if dt > .25 else 0; if dt > .25 and stall < 4: return # one stop is something being loaded, four in a row is a machine that cannot keep up
 	lag = lerpf(lag, minf(dt, .25), .05); var hz := DisplayServer.screen_get_refresh_rate(); var good := 1.0 / minf(45 if touch else 60, hz if hz > 20 else 60.0); if not auto: good = maxf(good, 1 / 45.0)
 	if lag > good * 1.18: slow_s += dt; fine_s = 0
@@ -297,12 +298,15 @@ func dim(on: bool) -> void: # one light is all there is
 var warm: Array = [] # one of every monster of this realm, kept out of sight: nothing has to be loaded in the middle of a fight
 func meet_all() -> void:
 	for f in warm: f.queue_free()
-	warm = []; var K := {}
+	warm = []; Hero.scenes = {}; var K := {}
 	for h in L.waves: for W in h: for i in range(0, W.size(), 2): K[W[i]] = 1
-	if not side: K.nest = 1; K.thief = 1
+	if not side: K.nest = 1; K.thief = 1; K.scarecrow = 1; K.keeper = 1
 	for k in K:
 		var f: Foe = Boss.new() if Foe.K[k].has("boss") and k != "snuffer" else (Small.new() if side else Foe.new()); add_child(f); f.setup(k, self, hero.position + Vector3(randf_range(-3, 3), .5, -randf_range(1, 4)), 0); f.process_mode = Node.PROCESS_MODE_DISABLED; f.mesh.set_instance_shader_parameter("gone", .5); warm.append(f)
+	for n in ["chest", "glass", "lantern", "brazier"] + heroes.reduce(func(l, h): return l + Data.ARMS[h.cls], []) if not side else []: warm.append(Things.model(self, n, hero.position + Vector3(randf_range(-3, 3), .5, -randf_range(1, 4)))) # what the end of a hall brings: opening the way cost a tenth of a second
+	if not kept: for i in 40: if ResourceLoader.exists("res://ui/i%d.webp" % i): kept.append(load("res://ui/i%d.webp" % i))
 	Fx.ring(hero.position, 1, L.c, .3); Fx.pillar(hero.position, 1, L.c)
+static var kept: Array = []
 func arrive() -> void:
 	for f in warm: f.visible = false
 	state = "play"; hud.play(); hud.toast(L.n, L.s)
@@ -312,6 +316,7 @@ func arrive() -> void:
 func last() -> bool: return hall == L.halls.size() - 1
 func enter(k: int) -> void:
 	log_pace(); hall = k; wave = 0; quiet_t = 0; realm.lock = k; for h in standing(): if h != hero and realm.hall_of(h.position) != k: h.position = realm.fit(hero.position + Vector3(randf_range(-1, 1), 0, 0), .32, k)
+	if k == 0 and depth() > 0 and not side and way.is_empty() and randf() < .6: way = {k = ["ambush", "hunter", "keeper", "vigil", "dark", "lamps", "nests"].filter(func(q): return q not in did).pick_random(), tw = "", pay = Task.EASY.pick_random()}; if way.k == null: way = {}
 	task = Task.new(); task.begin(self, k, way); way = {}; since = clock
 	rally = 0.0; turns = [2, 3, 3, 4, 4][mini(k, 4)] + int(depth() > 1); fight = true; Fx.beast = str(L.id) if last() and L.id in Fx.VOICES else ""; Fx.music("window" if L.id == "window" else "boss_" + str(L.id) if last() else str(L.id) if L.id not in ["drowned", "kitchen", "library", "arena", "theatre"] else "battle"); if not task.holds(): later(.4 if k == 0 else .2, next_wave)
 	if realm.pits.any(func(q): return q.hall == k): later(2.0, teach.bind("pit", "Mind the hole", "Knock them in, or make them charge past you. A dash carries you across."))
@@ -339,10 +344,10 @@ func sound_(dt: float) -> void:
 	for o in heroes + foes:
 		if not (o.position + o.vel + o.kick).is_finite(): push_warning("lost its place: %s %s %s %s" % [o.name, o.position, o.vel, o.kick]); o.vel = Vector3.ZERO; o.kick = Vector3.ZERO; o.position = realm.fit(o.safe if o is Hero else lead().safe + Vector3(4, 1, 0), .5, hall)
 	dull = dull + dt if foes and not last() and kills == dull_k and not queue else 0.0; dull_k = kills
-	if dull > 90 and foes.size() <= 4: dull = 0; push_warning("out of reach: %s" % [foes.map(func(f): return [f.k, f.position, f.y, f.hp, f.state, f.born, f.hop])]); for f in foes.duplicate(): f.die(); kills += 1
+	if dull > 90 and foes.size() <= 4: dull = 0; push_warning("out of reach: %s" % [foes.map(func(f): return [f.k, f.position, f.y, f.hp, f.state, f.born, f.hop])]); for f in foes.duplicate(): if not f.D.has("stone"): f.die(); kills += 1
 var quiet_t := 0.0 # since the last blow. nobody hides behind a corner for ever
 func gather() -> void:
-	quiet_t = 0; for f in foes: f.position = realm.fit(hero.position + Vector3(randf_range(3, 5) * (1 if randf() < .5 else -1), 1, 0 if side else randf_range(-4, 4)), .5, hall); Fx.ring(f.position, 1.4, L.c, .6)
+	quiet_t = 0; for f in foes: if not f.D.has("stone"): f.position = realm.fit(hero.position + Vector3(randf_range(3, 5) * (1 if randf() < .5 else -1), 1, 0 if side else randf_range(-4, 4)), .5, hall); Fx.ring(f.position, 1.4, L.c, .6)
 func call_in() -> void: # one in a picture: a whole wave at once made the game stop for a moment
 	while queue and foes.size() < (7 if side else (8 if touch else 11)) + 3 * (heroes.size() - 1): spawn(queue.pop_front(), hall); if not last(): return
 var leader_due := false # the last wave of a hall brings one that leads
@@ -701,7 +706,7 @@ func gap(e: Foe, p: Vector3) -> float:
 func spot(e: Foe) -> Vector3: return realm.seen_at(e) if realm is Theatre else e.position # where a blow has to land to reach it
 func all_(f: Callable) -> void: realm.all_(f) if realm is Theatre else each(f)
 func nearest(p: Vector3, far: float) -> Foe:
-	var b: Foe = null; for f in foes: if f.live(): var d := gap(f, p) if side or p != hero.position else spot(f).distance_to(p); if d < far: far = d; b = f
+	var b: Foe = null; for f in foes: if f.live() and not f.D.has("stone"): var d := gap(f, p) if side or p != hero.position else spot(f).distance_to(p); if d < far: far = d; b = f
 	return b
 var fallen := 0 # how many went down a hole
 var rally := 0.0 # until when a leader has them all strike at once
@@ -721,6 +726,8 @@ var touch_t := 0.0 # what the realm adds to a blow, not for every monster of one
 func hit(e: Foe, d: float, o := {}) -> void:
 	if not e.live(): return
 	if realm is Clock and freeze_t > 0 and not o.has("dot"): store(e, d, o); return
+	if e.D.has("stone"): quiet_t = 0; if not o.has("dot"): Fx.sparks(e.position + Vector3(0, e.tall * .6, 0), 4, e.D.c, 3, .12); Fx.sound("parry", e.position, -10, .6)
+	if e.D.has("stone"): return # it feels nothing
 	if e.k == "straw": e.hp = 1e7
 	var H := hero; var dot := o.has("dot"); var w: bool = o.get("w", 0) and not o.has("soft"); var m: float = H.up.dmg * (1 + .35 * H.flow / 100); var crit: bool = not dot and (o.get("crit", 0) or H.sure or randf() < H.up.crit + better("crit")) and not web.has("drop"); if dot: m *= 1 + web.get("dot", 0.0)
 	if not dot and web.has("slow"): m *= .85

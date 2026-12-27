@@ -112,6 +112,8 @@ func read() -> Dictionary:
 	if A.has("swing"): r.move = Vector3(.8, 0, .6); r.aim = G.hero.position + Vector3(2, 0, 1); r[opt("do", "hit")] = true if opt("do", "hit") == "hit" else t > float(opt("dt", "3")) and t < float(opt("dt", "3")) + .1; return r
 	if G.side: return sideways(r)
 	var e: Foe = G.nearest(H.position, 99); var fallen: Array = G.heroes.filter(func(h): return h.dead); if fallen and H == G.standing().back() and randf() < .97: r.move = H.flat(fallen[0].position - H.position) if fallen[0].position.distance_to(H.position) > 1.2 else Vector3.ZERO; return r
+	if G.fight and G.task.k == "keeper" and G.task.shines(H.position, .22): r.dash = true
+	if not e and G.fight and G.task.marks(): r.move = H.flat(G.task.marks()[0] - H.position); return r
 	if not e and H != G.lead(): r.move = H.flat(G.lead().position - H.position) * minf(1, maxf(0, G.lead().position.distance_to(H.position) - 1.5)); return r
 	if not e:
 		var go_to := Vector3.INF; for s in G.realm.spots.filter(func(q): return G.realm.hall_of(q.p) == G.hall): if s.get("n", "") in ["The fountain", "The golden fountain"] or s.has("way") and s.way == G.realm.spots.filter(func(q): return q.has("way"))[(G.hall + G.depth()) % 2].way and not G.realm.spots.any(func(q): return q.get("n", "") in ["A chest"] or q.get("act", "") == "Set it") or s.get("act", "") == "Step through" and not G.realm.spots.any(func(q): return "ountain" in q.get("n", "")) or (s.get("n", "") == "A chest" or s.get("act", "") == "Set it" or s.has("made") and not s.has("seen_") and Loot.worth(s.w, s.made) > Loot.worth(G.weapon, G.made.get(G.weapon, {})) and Hero.W[s.w].k == H.w.k) and not G.fight or s.get("n", "") == "The hourglass" and A.has("dare") and not G.fight: go_to = s.p; break

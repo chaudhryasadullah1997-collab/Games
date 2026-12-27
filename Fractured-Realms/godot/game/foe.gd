@@ -4,9 +4,9 @@ const U := 1.0 / 62
 const K := {
 	knight = {n = "Rusted Knight", h = 134, hp = 90, sp = 92, r = 21, d = 14, kind = -1, fly = 0, po = 8, c = Color(.55, .3, .16), arm = "blade"}, halberd = {n = "Halberdier", h = 142, hp = 120, sp = 84, r = 22, d = 18, kind = -1, fly = 0, po = 10, c = Color(.5, .3, .18), arm = "spear"},
 	jelly = {n = "Drowned Light", h = 100, hp = 30, sp = 74, r = 17, d = 9, kind = 4, fly = 1.0, po = 4, c = Color(.45, 1, .92)}, lampeater = {n = "Lamp-eater", h = 82, hp = 50, sp = 135, r = 22, d = 13, kind = 1, fly = 0, po = 6.5, c = Color(.3, .38, .4)}, wickless = {n = "Wickless", h = 146, hp = 70, sp = 100, r = 20, d = 15, kind = -1, fly = 0, po = 9, c = Color(.35, .42, .45)}, snuffer = {n = "The Snuffer", h = 262, hp = 4200, sp = 84, r = 50, d = 17, kind = -1, fly = 0, po = 60, c = Color(.4, .5, .55), boss = 1},
-	listener = {n = "Listener", h = 128, hp = 85, sp = 120, r = 20, d = 14, kind = 0, fly = 0, po = 8, c = Color(.45, .45, .48)}, gazer = {n = "Gazer", h = 78, hp = 60, sp = 80, r = 21, d = 10, kind = 4, fly = 1.0, po = 6, c = Color(.5, .5, .55), air = 1}, goat = {n = "Bell Goat", h = 118, hp = 150, sp = 96, r = 27, d = 20, kind = 1, fly = 0, po = 12, c = Color(.35, .35, .38)}, metronome = {n = "Metronome", h = 150, hp = 130, sp = 0, r = 22, d = 13, kind = 7, fly = 0, po = 10, c = Color(.4, .4, .42)},
-	imp = {n = "Ink Imp", h = 82, hp = 46, sp = 130, r = 17, d = 10, kind = 0, fly = 0, po = 5, c = Color(.15, .13, .16)}, bat = {n = "Ink Bat", h = 62, hp = 28, sp = 170, r = 18, d = 9, kind = 3, fly = 0, po = 3.5, c = Color(.15, .13, .16), air = 1}, moth = {n = "Wick Moth", h = 80, hp = 44, sp = 120, r = 20, d = 9, kind = 3, fly = 0, po = 5, c = Color(.6, .5, .4), air = 1}, wasp = {n = "Lantern Wasp", h = 70, hp = 52, sp = 150, r = 19, d = 12, kind = 3, fly = 0, po = 5.5, c = Color(.8, .55, .25), air = 1}, spider = {n = "Chain Spider", h = 84, hp = 90, sp = 90, r = 25, d = 13, kind = 1, fly = 0, po = 8, c = Color(.3, .3, .33)},
-	draft = {n = "The First Draft", h = 250, hp = 4200, sp = 105, r = 44, d = 14, kind = 0, fly = 0, po = 50, c = Color(.2, .18, .2), boss = 1}, choir = {n = "The Choir", h = 265, hp = 4300, sp = 70, r = 52, d = 15, kind = 6, fly = .35, po = 60, c = Color(.6, .6, .62), boss = 1}, chandelier = {n = "The Chandelier", h = 250, hp = 3000, sp = 150, r = 62, d = 15, kind = 4, fly = 0, po = 55, c = Color(.8, .6, .3), boss = 1, air = 1}, isaude = {n = "Isaude", h = 158, hp = 8680, sp = 150, r = 24, d = 17, kind = -1, fly = 0, po = 60, c = Color(.9, .75, .6), boss = 1, dir = "hero"},
+	listener = {n = "Listener", h = 146, hp = 85, sp = 120, r = 20, d = 14, kind = -1, fly = 0, po = 8, c = Color(.45, .45, .48)}, gazer = {n = "Gazer", h = 152, hp = 60, sp = 80, r = 21, d = 10, kind = -1, fly = 0, po = 6, c = Color(.5, .5, .55)}, goat = {n = "Bell Goat", h = 118, hp = 150, sp = 96, r = 27, d = 20, kind = 1, fly = 0, po = 12, c = Color(.35, .35, .38)}, metronome = {n = "Metronome", h = 150, hp = 130, sp = 0, r = 22, d = 13, kind = 7, fly = 0, po = 10, c = Color(.4, .4, .42)},
+	imp = {n = "Ink Imp", h = 88, hp = 46, sp = 130, r = 17, d = 10, kind = -1, fly = 0, po = 5, c = Color(.15, .13, .16)}, bat = {n = "Ink Bat", h = 62, hp = 28, sp = 170, r = 18, d = 9, kind = 3, fly = 0, po = 3.5, c = Color(.15, .13, .16), air = 1}, moth = {n = "Wick Moth", h = 80, hp = 44, sp = 120, r = 20, d = 9, kind = 3, fly = 0, po = 5, c = Color(.6, .5, .4), air = 1}, wasp = {n = "Lantern Wasp", h = 70, hp = 52, sp = 150, r = 19, d = 12, kind = 3, fly = 0, po = 5.5, c = Color(.8, .55, .25), air = 1}, spider = {n = "Chain Spider", h = 84, hp = 90, sp = 90, r = 25, d = 13, kind = 1, fly = 0, po = 8, c = Color(.3, .3, .33)},
+	draft = {n = "The First Draft", h = 250, hp = 4200, sp = 105, r = 44, d = 14, kind = -1, fly = 0, po = 50, c = Color(.2, .18, .2), boss = 1}, choir = {n = "The Choir", h = 265, hp = 4300, sp = 70, r = 52, d = 15, kind = 6, fly = .35, po = 60, c = Color(.6, .6, .62), boss = 1}, chandelier = {n = "The Chandelier", h = 250, hp = 3000, sp = 150, r = 62, d = 15, kind = 4, fly = 0, po = 55, c = Color(.8, .6, .3), boss = 1, air = 1}, isaude = {n = "Isaude", h = 158, hp = 8680, sp = 150, r = 24, d = 17, kind = -1, fly = 0, po = 60, c = Color(.9, .75, .6), boss = 1, dir = "hero"},
 	crow = {n = "Candle Cage", ai = "gazer", h = 112, hp = 60, sp = 85, r = 21, d = 11, kind = 7, fly = .8, po = 6, c = Color(1, .72, .35), air = 1, lamp = 1}, crane = {n = "Folded Crane", ai = "gazer", h = 58, hp = 56, sp = 95, r = 21, d = 10, kind = 3, fly = 1.0, po = 5, c = Color(.75, .65, .45), air = 1},
 	# m: whose body it borrows. ai: whose brain. tint and glow make it its own. weak: small fry, comes in crowds
 	mite = {n = "Lamp Louse", m = "spider", h = 34, hp = 16, sp = 175, r = 13, d = 6, kind = 1, fly = 0, po = 2, c = Color(.4, .8, .75), tint = Color(.7, 1.1, 1.05), glow = .25, weak = 1},
@@ -17,7 +17,7 @@ const K := {
 	sentry = {n = "Star Clock", ai = "metronome", h = 172, hp = 150, sp = 0, r = 23, d = 14, kind = 7, fly = 0, po = 11, c = Color(1, .8, .45)},
 	stray = {n = "Stray", h = 58, hp = 26, sp = 190, r = 15, d = 8, kind = 1, fly = 0, po = 3, c = Color(.2, .2, .24), weak = 1},
 	walker = {n = "Night Walker", ai = "wickless", h = 168, hp = 80, sp = 105, r = 20, d = 15, kind = -1, fly = 0, po = 9, c = Color(.3, .32, .4)},
-	runner = {n = "Hood", ai = "listener", h = 128, hp = 88, sp = 150, r = 20, d = 14, kind = 0, fly = 0, po = 8, c = Color(.5, .4, .3)},
+	runner = {n = "Hood", ai = "listener", h = 140, hp = 88, sp = 150, r = 20, d = 14, kind = -1, fly = 0, po = 8, c = Color(.5, .4, .3)},
 	buzz = {n = "Streetlight Wasp", ai = "starmoth", h = 52, hp = 58, sp = 160, r = 19, d = 11, kind = 3, fly = .8, po = 5, c = Color(1, .7, .3), lamp = 1},
 	ant = {n = "Furnace Ant", h = 74, hp = 66, sp = 125, r = 22, d = 11, kind = 1, fly = 0, po = 6, c = Color(1, .4, .12), tint = Color(1.5, .7, .45), glow = .45},
 	spark = {n = "Spark Louse", ai = "mite", h = 48, hp = 18, sp = 190, r = 13, d = 7, kind = 1, fly = 0, po = 2, c = Color(1, .5, .15), weak = 1, burst = 1},
@@ -28,27 +28,33 @@ const K := {
 	cog = {n = "Little Winder", m = "beetle", ai = "mite", h = 40, hp = 20, sp = 180, r = 13, d = 7, kind = 1, fly = 0, po = 2, c = Color(1, .75, .3), weak = 1},
 	amberant = {n = "Amber Ant", tint = Color(.92, .62, .36), ai = "file", h = 78, hp = 74, sp = 125, r = 22, d = 12, kind = 1, fly = 0, po = 6.5, c = Color(1, .6, .2)}, sting = {n = "Glass Wasp", tint = Color(.92, .62, .36), ai = "stab", h = 84, hp = 54, sp = 120, r = 20, d = 13, kind = 3, fly = 1.15, po = 5.5, c = Color(1, .75, .25)}, weaver = {n = "Thread Weaver", h = 122, hp = 210, sp = 74, r = 34, d = 14, kind = 1, fly = 0, po = 13, c = Color(1, .45, .3)},
 	crumbling = {n = "Little Ant", tint = Color(.92, .62, .36), m = "amberant", ai = "mite", h = 38, hp = 18, sp = 180, r = 13, d = 6, kind = 1, fly = 0, po = 2, c = Color(1, .6, .2), weak = 1},
-	folded = {n = "Folded Sting", h = 84, hp = 58, sp = 150, r = 21, d = 12, kind = 1, fly = 0, po = 5, c = Color(.95, .86, .66), paper = 1}, bookmaw = {n = "Bookmaw", ai = "maw", h = 128, hp = 270, sp = 105, r = 38, d = 16, kind = 1, fly = 0, po = 14, c = Color(1, .80, .5), paper = 1, glow = .08}, censor = {n = "The Censor", h = 150, hp = 96, sp = 90, r = 24, d = 12, kind = 6, fly = .45, po = 6.5, c = Color(1, .55, .2), glow = .3, wet = 1},
+	folded = {n = "Folded Sting", h = 84, hp = 58, sp = 150, r = 21, d = 12, kind = 1, fly = 0, po = 5, c = Color(.95, .86, .66), paper = 1}, bookmaw = {n = "Bookmaw", ai = "maw", h = 128, hp = 270, sp = 105, r = 38, d = 16, kind = 1, fly = 0, po = 14, c = Color(1, .80, .5), paper = 1, glow = .08}, censor = {n = "The Censor", h = 158, hp = 96, sp = 90, r = 24, d = 12, kind = -1, fly = 0, po = 6.5, c = Color(1, .55, .2), glow = .3, wet = 1},
 	inkpot = {n = "Spilt Ink", ai = "mite", h = 52, hp = 24, sp = 165, r = 15, d = 7, kind = 1, fly = 0, po = 2.5, c = Color(.30, .22, .55), weak = 1, wet = 1}, tale = {n = "The Unfinished Tale", h = 168, hp = 5900, sp = 230, r = 62, d = 16, kind = 7, fly = .55, po = 64, c = Color(1, .86, .6), boss = 1, glow = .06, tint = Color(.95, .97, 1.12)},
 	blot = {n = "Ink Blot", ai = "mite", h = 58, hp = 24, sp = 165, r = 16, d = 7, kind = 4, fly = 0, po = 2.5, c = Color(.05, .045, .06), weak = 1}, bigblot = {n = "Great Blot", m = "blot", h = 118, hp = 210, sp = 84, r = 34, d = 13, kind = 4, fly = 0, po = 12, c = Color(.05, .045, .06), split = "blot"},
-	scribble = {n = "Scribbled Wolf", h = 86, hp = 88, sp = 185, r = 23, d = 13, kind = 1, fly = 0, po = 6.5, c = Color(.05, .045, .06), cuts = 1}, papercrane = {n = "Paper Crane", m = "crane", ai = "dive_", h = 74, hp = 58, sp = 110, r = 21, d = 11, kind = 3, fly = 1.1, po = 5, c = Color(.95, .95, .92), tint = Color(1.45, 1.75, 2.4), air = 1}, compass = {n = "The Compass", h = 168, hp = 170, sp = 88, r = 24, d = 16, kind = 7, fly = 0, po = 11, c = Color(1, .72, .25)},
-	dancer = {n = "Glass Dancer", h = 152, hp = 92, sp = 150, r = 22, d = 14, kind = 6, fly = 0, po = 6.5, c = Color(.72, .88, 1), skin = "crystal"}, cygnet = {n = "Little Swan", m = "understudy", ai = "file", h = 56, hp = 24, sp = 150, r = 16, d = 7, kind = 7, fly = 0, po = 2.5, c = Color(.72, .88, 1), weak = 1, skin = "crystal"},
-	critic = {n = "The Critic", h = 104, hp = 84, sp = 92, r = 23, d = 12, kind = 7, fly = .75, po = 7, c = Color(1, .22, .20), glow = .12}, marionette = {n = "The Marionette", h = 176, hp = 260, sp = 78, r = 27, d = 18, kind = 0, fly = 0, po = 16, c = Color(1, .72, .4)},
+	scribble = {n = "Scribbled Wolf", h = 86, hp = 88, sp = 185, r = 23, d = 13, kind = 1, fly = 0, po = 6.5, c = Color(.05, .045, .06), cuts = 1}, papercrane = {n = "Paper Crane", m = "crane", ai = "dive_", h = 74, hp = 58, sp = 110, r = 21, d = 11, kind = 3, fly = 1.1, po = 5, c = Color(.95, .95, .92), tint = Color(1.45, 1.75, 2.4), air = 1}, compass = {n = "The Compass", h = 168, hp = 170, sp = 88, r = 24, d = 16, kind = -1, fly = 0, po = 11, c = Color(1, .72, .25)},
+	dancer = {n = "Glass Dancer", h = 158, hp = 92, sp = 150, r = 22, d = 14, kind = -1, fly = 0, po = 6.5, c = Color(.72, .88, 1), skin = "crystal"}, cygnet = {n = "Little Swan", m = "understudy", ai = "file", h = 56, hp = 24, sp = 150, r = 16, d = 7, kind = 7, fly = 0, po = 2.5, c = Color(.72, .88, 1), weak = 1, skin = "crystal"},
+	critic = {n = "The Critic", h = 122, hp = 84, sp = 92, r = 23, d = 12, kind = 7, fly = .75, po = 7, c = Color(1, .22, .20), glow = .12}, marionette = {n = "The Marionette", h = 190, hp = 260, sp = 78, r = 27, d = 18, kind = -1, fly = 0, po = 16, c = Color(1, .72, .4)},
 	understudy = {n = "The Understudy", h = 322, hp = 5400, sp = 178, r = 72, d = 16, kind = 7, fly = 0, po = 64, c = Color(.72, .88, 1), boss = 1, skin = "crystal"},
-	scrawl = {n = "The Scrawl", m = "scribble", h = 236, hp = 5200, sp = 190, r = 58, d = 16, kind = 1, fly = 0, po = 62, c = Color(.05, .045, .06), boss = 1},
+	scrawl = {n = "The Scrawl", h = 262, hp = 5200, sp = 190, r = 58, d = 16, kind = -1, fly = 0, po = 62, c = Color(.05, .045, .06), boss = 1},
 	step = {n = "The Step", ai = "treads", h = 419, hp = 5400, sp = 60, r = 84, d = 17, kind = 7, fly = 0, po = 66, c = Color(1, .6, .3), boss = 1},
-	nest = {n = "Black Nest", h = 165, hp = 700, sp = 0, r = 34, d = 0, kind = 6, fly = 0, po = 22, c = Color(1, .6, .2), weak = 1, lamp = 1, fixed = 1}, thief = {n = "The Glass Thief", ai = "nest", h = 138, hp = 460, sp = 285, r = 22, d = 0, kind = 0, fly = 0, po = 14, c = Color(.6, .95, .9), weak = 1, lamp = 1, glow = .2},
+	nest = {n = "Black Nest", h = 165, hp = 700, sp = 0, r = 34, d = 0, kind = 6, fly = 0, po = 22, c = Color(1, .6, .2), weak = 1, lamp = 1, fixed = 1}, thief = {n = "The Glass Thief", ai = "nest", h = 130, hp = 460, sp = 285, r = 22, d = 0, kind = -1, fly = 0, po = 14, c = Color(.6, .95, .9), weak = 1, lamp = 1, glow = .2},
+	scarecrow = {n = "The Scarecrow", ai = "nest", h = 188, hp = 1e7, sp = 150, r = 22, d = 12, kind = -1, fly = 0, po = 1e6, c = Color(1, .78, .4), fixed = 1, stone = 1}, keeper = {n = "The Lighthouse Keeper", ai = "nest", h = 330, hp = 1e7, sp = 0, r = 46, d = 11, kind = -1, fly = 0, po = 1e6, c = Color(.65, .9, 1), fixed = 1, stone = 1, lamp = 1},
 	straw = {n = "Straw Knight", m = "knight", h = 138, hp = 300, sp = 0, r = 24, d = 0, kind = -1, fly = 0, po = 9, c = Color(1, .75, .35), arm = "blade", tint = Color(1.7, 1.25, .6), fixed = 1}, # in the workshop, to try things on
-	regulator = {n = "The Regulator", h = 285, hp = 4500, sp = 118, r = 46, d = 16, kind = -1, fly = 0, po = 60, c = Color(1, .72, .3), boss = 1, dir = "hero", tint = Color(1, .84, .58)},
-	orrery = {n = "The Orrery", h = 290, hp = 4600, sp = 88, r = 54, d = 16, kind = 1, fly = .4, po = 62, c = Color(1, .8, .45), boss = 1, lamp = 1}, cat = {n = "The Landlord", h = 205, hp = 4400, sp = 190, r = 50, d = 16, kind = 1, fly = 0, po = 58, c = Color(.15, .15, .2), boss = 1}, bob = {n = "The Iron Mouth", h = 330, hp = 4600, sp = 66, r = 72, d = 16, kind = 7, fly = .25, po = 70, c = Color(.6, .35, .2), boss = 1, lamp = 1}}
+	regulator = {n = "The Regulator", h = 270, hp = 4500, sp = 118, r = 46, d = 16, kind = -1, fly = 0, po = 60, c = Color(1, .72, .3), boss = 1},
+	orrery = {n = "The Orrery", h = 290, hp = 4600, sp = 88, r = 54, d = 16, kind = 1, fly = .4, po = 62, c = Color(1, .8, .45), boss = 1, lamp = 1}, cat = {n = "The Landlord", h = 262, hp = 4400, sp = 190, r = 50, d = 16, kind = -1, fly = 0, po = 58, c = Color(.15, .15, .2), boss = 1}, bob = {n = "The Iron Mouth", h = 330, hp = 4600, sp = 66, r = 72, d = 16, kind = 7, fly = .25, po = 70, c = Color(.6, .35, .2), boss = 1, lamp = 1}}
+# those made from a painting, with bones and bare hands: which movement goes with whatever has none of its own
+const BARE := {wickless = "slam", walker = "slam", listener = "slam", runner = "slam", gazer = "cast", censor = "throw", imp = "atk0", thief = "hit", dancer = "cast", marionette = "slam", compass = "slam", scarecrow = "atk0", keeper = "cast", draft = "cast", cat = "slam", scrawl = "atk0"}
 const ELITE := {Swift = Color(.4, .8, 1), Shielded = Color(.8, .85, .95), Volatile = Color(1, .45, .2), Many = Color(.75, .4, 1), Stormbound = Color(.55, .65, 1), Warding = Color(1, .85, .45), Grasping = Color(.3, .85, .7)}
 const EYES := { # where they burn, in the measures of the body: the place, and how wide
 	wickless = [Vector4(-.020, .368, .052, .011), Vector4(.021, .369, .049, .011)],
 	snuffer = [Vector4(0.014, 0.151, 0.046, 0.015), Vector4(0.085, 0.151, 0.037, 0.015)],
-	draft = [Vector4(0.035, 0.407, 0.032, 0.010), Vector4(0.088, 0.410, 0.034, 0.010)],
 	choir = [Vector4(-0.010, 0.441, 0.217, 0.036), Vector4(0.128, 0.403, 0.245, 0.033), Vector4(-0.140, 0.337, 0.237, 0.036), Vector4(0.041, 0.263, 0.324, 0.048), Vector4(0.207, 0.268, 0.197, 0.026)],
+	scarecrow = [Vector4(-0.031, 0.384, 0.057, 0.013), Vector4(0.025, 0.384, 0.058, 0.013)],
+	runner = [Vector4(-0.018, 0.340, 0.069, 0.010), Vector4(0.018, 0.340, 0.067, 0.010)],
+	draft = [Vector4(0.019, 0.426, 0.036, 0.009)],
+	cat = [Vector4(-0.037, 0.368, 0.111, 0.010), Vector4(0.037, 0.368, 0.111, 0.010)],
+	scrawl = [Vector4(-0.021, 0.400, 0.065, 0.009), Vector4(0.022, 0.400, 0.066, 0.009)],
 	orrery = [Vector4(-0.007, 0.182, 0.040, 0.045)],
-	cat = [Vector4(-0.062, 0.100, 0.308, 0.022), Vector4(0.061, 0.100, 0.322, 0.022), Vector4(0.001, -0.052, 0.343, 0.034)],
 	bob = [Vector4(-0.152, 0.071, 0.124, 0.061), Vector4(0.126, 0.071, 0.120, 0.061)],
 	tale = [Vector4(-0.086, 0.180, 0.427, 0.016), Vector4(0.044, 0.178, 0.470, 0.016), Vector4(0.000, -0.030, 0.499, 0.068)]}
 var skin_: ShaderMaterial; var stare := 1.0
@@ -58,7 +64,7 @@ var vel := Vector3.ZERO; var kick := Vector3.ZERO; var face := Vector3.BACK; var
 func setup(kind: String, game: Node3D, p: Vector3, h: int, hard := 1.0) -> Foe:
 	k = kind; G = game; D = K[k]; if not D.has("boss") and not D.has("weak") and not D.has("fixed"): D = D.duplicate(); D.hp *= 1.8; D.d *= 1.2; D.po *= 1.4; D.h *= 1.1; D.r *= 1.08 # fewer, but each of them counts
 	fast = (1.2 if G.vowed("quick") else 1.0) * G.MODES[G.mode][2]; hall = h; big = D.has("boss"); tall = D.h * U; mhp = D.hp * hard; hp = mhp; poise = D.po; r = D.r * U; position = p; cd = randf_range(.3, 1.2); ph = randf() * TAU; T = ph; born = .7 if not big else .1
-	var o: Node3D = load("res://%s/%s.glb" % [D.get("dir", "foe"), D.get("m", k)]).instantiate(); add_child(o); mesh = Hero.all_meshes(o)[0]; mesh.mesh = Lite.of(mesh.mesh, (9000 if D.has("boss") else 7000) if G.touch else (27000 if D.has("boss") else 16000)); mesh.lod_bias = .3; mesh.layers = 3; var b := mesh.get_aabb(); var s: float = D.h * U / b.size.y * (1.0 if big else (1.14 if not G.side else randf_range(.9, 1.3)))
+	var o: Node3D = Hero.scene("res://%s/%s.glb" % [D.get("dir", "foe"), D.get("m", k)]); add_child(o); mesh = Hero.all_meshes(o)[0]; mesh.mesh = Lite.of(mesh.mesh, (9000 if D.has("boss") else 7000) if G.touch else (27000 if D.has("boss") else 16000)); mesh.lod_bias = .3; mesh.layers = 3; var b := mesh.get_aabb(); var s: float = D.h * U / b.size.y * (1.0 if big else (1.14 if not G.side else randf_range(.9, 1.3)))
 	o.scale = Vector3.ONE * s; o.position.y = -b.position.y * s; mesh.extra_cull_margin = 3
 	if D.kind < 0: o.scale = Vector3.ONE * D.h * U; o.position.y = 0; b = AABB(Vector3.ZERO, Vector3.ONE); ap = Hero.own_player(o); rig(o)
 	var jel: bool = D.get("m", k) == "jelly"; var m := Hero.toon(D.get("tx", D.get("m", k)), D.get("dir", "foe")); m.shader = load("res://sh/foe.gdshader"); var ink := ShaderMaterial.new(); ink.shader = load("res://sh/foeink.gdshader"); if jel: m.shader = load("res://sh/ghost.gdshader"); m.set_shader_parameter("bends", true); mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; if not G.touch: var l := OmniLight3D.new(); l.light_color = D.c; l.light_energy = 1.1; l.omni_range = 3.6; l.position.y = 1.4; add_child(l)
@@ -68,7 +74,7 @@ func setup(kind: String, game: Node3D, p: Vector3, h: int, hard := 1.0) -> Foe:
 	if D.has("lamp") and (big or not G.touch): var l := OmniLight3D.new(); l.light_color = D.c; l.light_energy = 3.0 if big else 1.0; l.omni_range = 9.0 if big else 3.2; l.position.y = tall * .6; add_child(l)
 	if not jel: m.next_pass = ink
 	if k in ["wickless", "walker"]: m.set_shader_parameter("grim", .8); m.set_shader_parameter("eye_c", Color(.75, .95, 1))
-	if big and k != "isaude": m.set_shader_parameter("grim", 1.0 if k not in ["step", "scrawl", "snuffer"] else (.35 if k == "snuffer" else 0.0))
+	if big and k != "isaude": m.set_shader_parameter("grim", 1.0 if k not in ["step", "scrawl", "snuffer"] else (.35 if k == "snuffer" else 0.0)); if big and (BARE.has(k) or k == "regulator"): m.set_shader_parameter("grim", .25 if k != "scrawl" else 0.0)
 	if EYES.has(k): skin_ = m; var L := PackedVector4Array(EYES[k]); m.set_shader_parameter("eyed", L.size()); L.resize(5); m.set_shader_parameter("eyes", L)
 	if D.has("skin"): m.shader = load("res://sh/%s.gdshader" % D.skin); m.next_pass = null
 	if G.side: ink.set_shader_parameter("thick", .0021)
@@ -82,7 +88,8 @@ var hit_at := .1; var rows: Rows; var sway := Vector3.ZERO
 func rows_turn(v: Vector3, f: float) -> void: sway = v; if mesh.get_parent() != self and not ap: (mesh.get_parent() as Node3D).position.z = f
 func rig(o: Node3D) -> void: # a rusty blade or halberd in the hand
 	if k == "snuffer": arm_(o, "anchor"); return
-	if k in ["wickless", "walker"]: hit_at = .35; var own := Moves.skel_of(o); ap.add_animation_library("", Moves.claws(k, own, ap.get_node(ap.root_node))); ap.play("idle"); return
+	if BARE.has(k): hit_at = .35; var own := Moves.skel_of(o); ap.add_animation_library("", Moves.claws(k, own, ap.get_node(ap.root_node))); if big: Rows.arm(ap, k, own)
+	if BARE.has(k): ap.play("idle"); return
 	for a in ["idle", "walk", "run"]: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	ap.play("idle"); var s: Skeleton3D = o.find_children("*", "Skeleton3D", true, false)[0]; var h := BoneAttachment3D.new(); h.bone_name = "weapon"; s.add_child(h); var p: Node3D = load("res://prop/%s.glb" % D.arm).instantiate(); h.add_child(p); var m := StandardMaterial3D.new(); m.albedo_color = Color(.3, .19, .12) if not D.has("tx") else Color(.85, .62, .28); m.metallic = .55; m.roughness = .5; for i in Hero.all_meshes(p): i.material_override = m
 var lead := false; var pw := 2.0; var soak := 0.0; var age := 0.0
@@ -196,7 +203,7 @@ func pair_up() -> void: # somebody on your other side joins in
 	if big or G.side or G.clock < G.duo + 1.2 or randf() > .4 * wits(): return
 	var h: Vector3 = G.hero.position; var L: Array = G.foes.filter(func(f): return f != self and f.live() and not f.big and f.state == "go" and not f.calm() and f.guard <= 0 and f.position.distance_to(h) < 7); if L.is_empty(): return
 	L.sort_custom(func(a, b): return (a.position - h).normalized().dot(position - h) < (b.position - h).normalized().dot(position - h)); L[0].cd = 0; G.duo = G.clock + .9
-func wind(t: float, f: Callable, rest: float) -> void: pair_up(); t /= 1.0 if warns else fast; state = "wind"; st = t; wt = t; hand = -hand; fn = f; after = rest; vel = Vector3.ZERO; swing = []
+func wind(t: float, f: Callable, rest: float) -> void: pair_up(); t /= 1.0 if warns else fast; state = "wind"; st = t; wt = t; hand = -hand; fn = f; after = rest; vel = Vector3.ZERO; swing = []; if BARE.has(k): var a: String = BARE[k]; ap.stop(); swing = [a if a != "atk0" or hand > 0 else "atk1", wt, hit_at]
 func circle(p: Vector3, rad: float, t: float, f: Callable, col := Color(1, .23, .16)) -> void: warns.append({n = Fx.warn(p, Vector3.ZERO, 0, rad * U, col), t = 0.0, m = t, f = f, free = true})
 func strip(d: Vector3, len: float, w: float, t: float, f := Callable()) -> void: warns.append({n = Fx.warn(position, d, len * U, w * U), t = 0.0, m = t, f = f, free = false})
 func drop_warns(all := false) -> void: for q in warns.duplicate(): if all or not q.free: q.n.queue_free(); warns.erase(q)
@@ -337,12 +344,15 @@ func flex(dt: float, stop: bool) -> void:
 # the knights: the blow creeps up while the floor warns, and lands when the warning ends
 func body(sp: float, stop: bool, up: float) -> void:
 	var o := ap.get_parent() as Node3D; o.position.y = up; o.rotation.z = sin(T * 3) * .25 if lift > 0 else (sin(T * 40) * .05 if cracked > 0 else 0.0); ap.speed_scale = 0.0 if stop else 1.0; if stop: return
+	if hop and ap.has_animation("slam"): # both arms up while it flies, down where it lands
+		if ap.current_animation != "slam": ap.play("slam", .1)
+		ap.speed_scale = 0; ap.seek(hit_at * (.15 + .85 * clampf(hop.t / hop.m, 0, 1)), true); return
 	if state == "wind" and swing: var x: float = 1 - clampf(st / swing[1], 0, 1); if ap.current_animation != swing[0]: ap.play(swing[0], .12)
 	if state == "wind" and swing: var x: float = 1 - clampf(st / swing[1], 0, 1); ap.speed_scale = swing[2] / swing[1] * (.35 + 2.6 * x * x * x)
 	elif stun > 0 or flinch > 0 or cracked > 0:
 		if ap.current_animation != "hit": ap.play("hit", .08, .6)
 	elif ap.current_animation in ["", "idle", "walk", "run", "hit"]: var a := "idle" if sp < .35 else ("walk" if sp < 1.9 else "run"); if ap.current_animation != a: ap.play(a, .2, 1.0 if a == "idle" else clampf(sp / (1.2 if a == "walk" else 3.4), .6, 1.6))
-func blow(a: String, at_t: float, t: float, f: Callable, rest: float) -> void: wind(t, f, rest); swing = [a, t, at_t]; ap.stop()
+func blow(a: String, at_t: float, t: float, f: Callable, rest: float) -> void: wind(t, f, rest); if ap: swing = [a, t, at_t]; ap.stop()
 func knight(to: Vector3, d: float, _dt: float) -> void:
 	if d < 2.4 and cd <= 0: cd = randf_range(1.6, 2.5); Fx.sound("growl", position, -6); cut_("atk0", .58, 1 + randi() % 3)
 	elif d > 3.6 and d < 7 and cd <= 0 and randf() < .5: cd = randf_range(2.4, 3.4); var p: Vector3 = G.realm.fit(to + G.hero.vel * .4, r, hall); Fx.sound("growl", position, -4); circle(p, 95, .85, func(): pass); blow("atk2" if ap.has_animation("atk2") else "atk0", .16, .85, func(): Fx.sound("heavy", position), .8); G.later(.45, func(): if is_instance_valid(self) and not dead and not calm(): hop = {a = position, b = p, t = 0.0, m = .4, h = 130, f = func(): G.boom(p, 95, D.d * 1.1, Color(1, .6, .35), 0); G.realm.wave(p, Color(.5, .9, .85), .8)})
@@ -390,7 +400,7 @@ func listener(to: Vector3, d: float, _dt: float) -> void:
 	elif d < 8 and cd <= 0 and hop.is_empty(): cd = randf_range(2.2, 3.4); Fx.sound("growl", position); pounce(2 if randf() < .4 else 1)
 	else: go(to, D.sp, .8 if d < 3 else sin(T + ph) * .5)
 func claw(n: int) -> void:
-	var q: Vector3 = G.hero.flat(G.hero.position - position); face = q; var t := hold_back(.42); strip(q, 140, 40, t); wind(t, func():
+	var q: Vector3 = G.hero.flat(G.hero.position - position); face = q; var t := hold_back(.42); strip(q, 140, 40, t); blow("atk%d" % (n % 2), hit_at, t, func():
 		Fx.slash(position, q, 2.3, 2.2, Color(1, .5, .4), n % 2 == 0, .4); Fx.sound("swing", position); kick += q * 2; G.cut(position, q, 140 * U, 40 * U + .2, D.d, position)
 		if n > 1: claw(n - 1), .6)
 func pounce(n: int) -> void:

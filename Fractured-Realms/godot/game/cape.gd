@@ -5,11 +5,11 @@ var P: Array[Vector3] = []; var Q: Array[Vector3] = []; var pin: BoneAttachment3
 func setup(h: Hero, c: Dictionary) -> void:
 	hero = h; top_level = true; pin = BoneAttachment3D.new(); pin.bone_name = "chest"; h.skel.add_child(pin); h.add_child(self); mesh = ImmediateMesh.new(); var m := ShaderMaterial.new(); m.shader = load("res://sh/cape.gdshader"); m.set_shader_parameter("col", c.col); m.set_shader_parameter("rim_col", c.get("rim", c.col)); m.set_shader_parameter("star", float(c.get("star", 0))); material_override = m; layers = 2; extra_cull_margin = 4
 func shoulder(i: int) -> Vector3: # along the shoulders, a little curved
-	var x := (i / (W - 1.0) - .5) * 2; var b := Basis(Vector3.UP, hero.body.rotation.y); return pin.global_position + b * Vector3(x * .27, .30 - absf(x) * .05, -.17 + absf(x) * .10)
+	var x := (i / (W - 1.0) - .5) * 2; var b := Basis(Vector3.UP, hero.yaw); return pin.global_position + b * Vector3(x * .27, .30 - absf(x) * .05, -.17 + absf(x) * .10)
 func _process(dt: float) -> void:
 	if not is_instance_valid(hero) or not hero.is_inside_tree(): return
 	T += dt; var far: bool = ready_ and P[0].distance_to(shoulder(0)) > 3; if not ready_ or far: ready_ = true; P.clear(); Q.clear(); for j in H: for i in W: P.append(shoulder(i) - Vector3(0, j * GAP, 0)); Q.append(P.back())
-	var d := minf(dt, .033); var b := Basis(Vector3.UP, hero.body.rotation.y); var back := b * Vector3(0, 0, -1); var c := hero.position
+	var d := minf(dt, .033); var b := Basis(Vector3.UP, hero.yaw); var back := b * Vector3(0, 0, -1); var c := hero.position
 	for j in range(1, H): for i in W:
 		var k := j * W + i; var p := P[k]; var v := (p - Q[k]) * .93; Q[k] = p; P[k] = p + v + (Vector3(0, -11, 0) + back * (1.6 + sin(T * 2.1 + i) * 1.1) + b.x * sin(T * 1.7 + j * .8) * .8) * d * d
 	for i in W: P[i] = shoulder(i); Q[i] = P[i]

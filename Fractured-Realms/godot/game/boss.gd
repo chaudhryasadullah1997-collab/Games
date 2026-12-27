@@ -63,6 +63,7 @@ func choir(to: Vector3, _d: float, _dt: float) -> void:
 
 # ---- Isaude: she cut this window. She fights with everything the five panes taught her ----
 func rig(o: Node3D) -> void:
+	if BARE.has(k): super(o); return
 	arm_(o, "cutters" if k == "regulator" else "scythe"); if k == "regulator": return
 	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(1.25, 1.25); q.mesh = m; var t := StandardMaterial3D.new(); t.albedo_texture = load("res://tex/rose.webp"); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.albedo_color = Color(2.6, 2.4, 2.2, .95); t.cull_mode = BaseMaterial3D.CULL_DISABLED; q.material_override = t; q.position = Vector3(0, 1.55, -.55); add_child(q); q.create_tween().set_loops().tween_property(q, "rotation:z", TAU, 16).as_relative()
 func isaude(to: Vector3, d: float, _dt: float) -> void:

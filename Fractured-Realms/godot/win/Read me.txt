@@ -1,12 +1,18 @@
-FRACTURED REALMS 2.5
+FRACTURED REALMS 2.6
 
-NEW in 2.5: the Wickless (Drowned Cathedral) and the Night Walker (The Real World) are made
-anew after Asad's own paintings: a candle that lost its flame and a coat with a street lamp for
-a head. Both have real arms and legs now. They stagger towards you, swing one long claw after
-the other, and beat the ground to throw their blows far. Your light still holds them where they
-stand, but not their arms.
-Since 2.4: recorded blows for every close-combat weapon, and bosses that strike in rows: wait
-for the glint, dash, and hit back while the gold ring is open. The recorded movements are by
+NEW in 2.6
+Moving while you fight: a blow no longer pulls you forward when you walk another way. Left,
+right and back work with every weapon, and the legs step that way while you keep looking at the
+monster. Without the stick a blow still steps up to your target.
+Faster: monsters, chests and rewards are loaded before a realm starts, no longer in the middle
+of a fight, and the light programs are built in, so a new version starts quicker.
+Laptops: plug in the charger and set the Windows power mode to Best performance.
+Monsters: twelve monsters and four bosses are made anew after Asad's own paintings, each with
+its own arms, steps and attacks.
+New halls: The Bait (a chest, and then they stand all round you), The Scarecrow (nothing hurts
+it: stay out of its way and let it trample the others, from the second realm on), and The
+Lighthouse Keeper (pull three chains, and stay out of the beam).
+Ranged weapons throw, swing and aim with recorded movements now. The recorded movements are by
 Quaternius (Universal Animation Library, CC0); the licence is in the folder "licences".
 
 Start: double-click "Fractured Realms.exe". Windows may say it does not know the

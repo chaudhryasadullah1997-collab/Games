@@ -1,7 +1,7 @@
 class_name Things
 # what stands about once a hall is quiet: chests, the hourglass, riddles, the mirror that leads on
 static func model(o: Node3D, n: String, p: Vector3, turn := 0.0, size := 1.0, glow := 4.0) -> Node3D:
-	var m: Node3D = load("res://prop/%s.glb" % n).instantiate(); m.position = p; m.rotation.y = turn; m.scale = Vector3.ONE * size; o.add_child(m); for i in Hero.all_meshes(m):
+	var m: Node3D = Hero.scene("res://prop/%s.glb" % n); m.position = p; m.rotation.y = turn; m.scale = Vector3.ONE * size; o.add_child(m); for i in Hero.all_meshes(m):
 		if Fx.root: i.mesh = Lite.of(i.mesh, 4000 if Fx.root.touch else 12000)
 		i.material_override = Hero.paint_mat(n, glow) if n != "lantern" else Hero.prop_mat()
 	return m

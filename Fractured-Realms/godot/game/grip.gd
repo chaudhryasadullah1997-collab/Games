@@ -1,6 +1,7 @@
 class_name Grip extends SkeletonModifier3D
 # the last word on the arms: whatever movements are mixed, the weapon sits in the fist, and the other hand holds the shaft of a long one
 var two := INF; var left := false; var pair := false; var free := false # two: how far down the shaft, INF for one hand. free: the other hand is busy
+var twist := 0.0 # how far the hips are turned away from where the chest looks
 var ease_ := 0.0; var ids := {}; var H := {}; var line := Vector3.RIGHT
 const BEND := 1.35 # how far a wrist gives
 static func give(s: Skeleton3D, weapon: String, cls: String) -> Grip:
@@ -20,6 +21,7 @@ func close(s: Skeleton3D, side: String, W: Basis, either: bool, on := 1.0) -> Ve
 	s.set_bone_pose_rotation(ids["hand_" + side], (F.transposed() * T).get_rotation_quaternion()); return s.get_bone_global_pose(ids["hand_" + side]).origin + T * h[0]
 func _process_modification_with_delta(dt: float) -> void:
 	var s := get_skeleton(); if not s or ids.is_empty(): return
+	if absf(twist) > .01: var c := s.get_bone_global_pose(ids.chest); c.basis = Basis(Vector3.UP, -twist) * c.basis; s.set_bone_global_pose(ids.chest, c)
 	put(s, "weapon", "l" if left else "r"); if pair: put(s, "weapon2", "l")
 	if two == INF: return
 	ease_ = move_toward(ease_, 0.0 if free else 1.0, dt * 9); if ease_ <= 0: return

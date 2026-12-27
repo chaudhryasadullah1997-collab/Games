@@ -82,9 +82,13 @@ static func paint_mat(n: String, glow := 4.0) -> ShaderMaterial: # painted weapo
 	if mats.has(n): return mats[n]
 	var m := ShaderMaterial.new(); m.shader = load("res://sh/arm.gdshader"); m.set_shader_parameter("tex", load("res://prop/t-%s.webp" % n)); m.set_shader_parameter("glow", glow); var k := ShaderMaterial.new(); k.shader = load("res://sh/ink.gdshader"); m.next_pass = k; mats[n] = m; return m
 static var mats := {}
+static var scenes := {} # a scene nobody holds is read from the disk again each time: a knight cost 13 ms per knight
+static func scene(p: String) -> Node3D:
+	if not scenes.has(p): scenes[p] = load(p)
+	return scenes[p].instantiate()
 const HANDLE := {blade = Vector3(-.01, 0, 0), cutters = Vector3(.01, 0, 0), needle = Vector3(.05, 0, 0), prism = Vector3(.05, 0, 0), rapier = Vector3(.01, .04, 0)} # the middle of the handle
 static func hold(s: Skeleton3D, bone: String, n: String) -> Node3D:
-	var b := BoneAttachment3D.new(); b.bone_name = bone; s.add_child(b); var p: Node3D = load("res://prop/%s.glb" % n).instantiate(); b.add_child(p); p.position = -HANDLE.get(n, Vector3.ZERO); p.scale = Vector3.ONE * {staff = .8, kiln = .98}.get(n, 1.0)
+	var b := BoneAttachment3D.new(); b.bone_name = bone; s.add_child(b); var p: Node3D = scene("res://prop/%s.glb" % n); b.add_child(p); p.position = -HANDLE.get(n, Vector3.ZERO); p.scale = Vector3.ONE * {staff = .8, kiln = .98}.get(n, 1.0)
 	for i in all_meshes(p): i.material_override = paint_mat(n)
 	return b
 # the bow's string is a stiff part of its model. In the hand it is taken out and drawn here, so that it bends, with an arrow on it
@@ -130,6 +134,7 @@ func blend() -> void:
 # play one movement over the run. top: only from the waist up
 func act(n: String, speed := 1.0, top := false) -> void:
 	if not ap.has_animation(n): return
+	whole = 0.0 if top else ap.get_animation(n).length / speed
 	tree.set("parameters/shot%d/request" % slot, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT); slot = 1 - slot; var t: AnimationNodeBlendTree = tree.tree_root; t.get_node("act%d" % slot).animation = n; t.get_node("shot%d" % slot).filter_enabled = top; tree.set("parameters/ts%d/scale" % slot, speed); tree.set("parameters/shot%d/request" % slot, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 func rest() -> void: for s in 2: tree.set("parameters/shot%d/request" % s, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
@@ -166,7 +171,7 @@ func tick(dt: float, inp: Dictionary) -> void:
 	if side: mv = Vector3(mv.x, 0, 0)
 	# ---- run ----
 	var slow := 1.0
-	if atk: slow = .2 if atk.big and atk.t < atk.h + .12 else (.62 if atk.t < atk.h + .1 else .9)
+	if atk: slow = (.5 if mv.length() > .1 else .2) if atk.big and atk.t < atk.h + .12 else (.8 if atk.t < atk.h + .1 else .95)
 	elif charge >= 0: slow = .6
 	elif acd > 0 and w.k == "gun": slow = .78
 	var want: Vector3 = mv * RUN * float(D.sp) * up.speed * slow * (1.0 if G.fight or side else 1.3); vel = vel.lerp(want, 1 - exp(-(15.0 if mv.length() > .1 else 17.0) * dt)); idle_t = 0.0 if mv.length() > .1 else idle_t + dt
@@ -204,8 +209,8 @@ func tick(dt: float, inp: Dictionary) -> void:
 	elif w.k == "melee":
 		if (buf_hit > 0 or inp.hit) and dash_t <= .03 and (not atk or (atk.done and atk.t > atk.d * .55)):
 			var n: int = w.hits.size(); var i: int = 99 if ds else ((atk.i + 1) % n if atk and atk.i != 99 else ((last_i + 1) % n if last_i >= 0 and last_i != 99 and T - last_t < .5 else 0)); buf_hit = 0; after_dash = 0; snap()
-			var q: Array = [.05, .36, 380] if i == 99 else w.tm[i]; var close: bool = G.foes.any(func(e): return e.live() and G.gap(e, position) < e.r + 52 * U)
-			atk = {i = i, t = 0.0, h = q[0], d = q[1], push = 0.0 if close else float(q[2]), big = i == 99 or i == n - 1, done = false, far = reach_to(q[0])}; act("atk_dash" if i == 99 else "atk%d" % i, quick, vel.length() > 1.5 or side); if not side and i != 99: vel = vel.lerp(face * vel.length(), .35)
+			var q: Array = [.05, .36, 380] if i == 99 else w.tm[i]; var close: bool = G.foes.any(func(e): return e.live() and G.gap(e, position) < e.r + 52 * U); var on: bool = side or i == 99 or mv.length() < .2 or flat(mv).dot(face) > .4 # the stick leads: a blow only carries you forward if you are not walking another way
+			atk = {i = i, t = 0.0, h = q[0], d = q[1], push = 0.0 if close or not on else float(q[2]), big = i == 99 or i == n - 1, done = false, far = reach_to(q[0]) if on else 0.0}; act("atk_dash" if i == 99 else "atk%d" % i, quick, vel.length() > 1.5 or side); if on and not side and i != 99: vel = vel.lerp(face * vel.length(), .35)
 	elif w.has("hold"):
 		if ds and buf_hit > 0 and dash_t <= .03 and acd <= 0: buf_hit = 0; after_dash = 0; snap(); acd = .35; atk = {i = 99, t = 0.0, h = .05, d = .34, push = 300.0 if w.k == "maul" else 0.0, big = true, done = false}; act("atk_dash" if w.k == "maul" else "shoot")
 		elif inp.hit and acd <= 0 and dash_t <= 0 and not atk:
@@ -221,12 +226,21 @@ func tick(dt: float, inp: Dictionary) -> void:
 	if twin_n: twin_n.position = position + Vector3(sin(T * .9), 0, cos(T * .9)) * 2.2
 	follow(dt); pose(dt, mv)
 
+# he looks at the monster and walks another way: the hips turn to where he goes, the chest (grip.gd) stays on the monster, and going back the legs run backwards
+var hips := 0.0; var astern := false; var whole := 0.0 # whole: how long a movement of the whole body still has the legs
+func turn_hips(dt: float, sp: float) -> void:
+	whole -= dt; var a := 0.0
+	if play and not G.side and sp > .6 and dash_t <= 0 and whole <= 0:
+		a = angle_difference(yaw, atan2(vel.x, vel.z)); astern = absf(a) > (1.6 if astern else 1.95); if astern: a = wrapf(a + PI, -PI, PI)
+	else: astern = false
+	hips = lerpf(hips, clampf(a, -1.35, 1.35), 1 - exp(-dt * 14)); grip.twist = hips
+
 func pose(dt: float, mv := Vector3.ZERO) -> void:
 	var sp := Vector2(vel.x, vel.z).length(); if dash_t > 0: sp = RUN
 	grip.free = drink > 0 or ecd > spell_cd() - .5 if play else false
-	tree.set("parameters/go/blend_amount", lerpf(tree.get("parameters/go/blend_amount"), clampf(sp / 2.6, 0, 1), 1 - exp(-dt * 16))); tree.set("parameters/pace/scale", clampf(sp / 3.6, .5, 1.6))
+	tree.set("parameters/go/blend_amount", lerpf(tree.get("parameters/go/blend_amount"), clampf(sp / 2.6, 0, 1), 1 - exp(-dt * 16))); tree.set("parameters/pace/scale", clampf(sp / 3.6, .5, 1.6) * (-1.0 if astern else 1.0))
 	if play and not atk and charge < 0 and dash_t <= 0 and sp > .6 and acd <= -.15: var a := lerp_angle(atan2(face.x, face.z), atan2(vel.x, vel.z), 1.0 if G.side else 1 - exp(-dt * 16)); face = Vector3(sin(a), 0, cos(a))
-	var want := atan2(face.x, face.z); yaw = lerp_angle(yaw, want, 1 - exp(-dt * (30 if atk else 18))); body.rotation = Vector3(0, yaw, 0); if mark: mark.visible = play and not dead and not G.side and G.fight
+	var want := atan2(face.x, face.z); yaw = lerp_angle(yaw, want, 1 - exp(-dt * (30 if atk else 18))); turn_hips(dt, sp); body.rotation = Vector3(0, yaw + hips, 0); if mark: mark.visible = play and not dead and not G.side and G.fight
 	if G.side and play: # it leans in the picture, and hangs from the hand that holds the rope
 		var r := Vector3.ZERO; if rope: r = rope.p - position - Vector3(0, 1.7, 0)
 		lean_ = lerp_angle(lean_, clampf(-atan2(r.x, r.y), -1.3, 1.3) if rope else -clampf(vel.x * .02, -.16, .16), 1 - exp(-dt * 14)); body.basis = (Basis(Vector3.BACK, lean_) * Basis(Vector3.UP, yaw)).scaled(Vector3.ONE * 2); body.position = Vector3(0, 1.7, 0) - Basis(Vector3.BACK, lean_) * Vector3(0, 1.7, 0) if rope else body.position.lerp(Vector3.ZERO, minf(1, dt * 12))
@@ -342,10 +356,10 @@ func release(ch: float, perfect: bool) -> void:
 		tree.set("parameters/ts%d/scale" % slot, 1.0); act("atk0", 1.4); kick += face * 260 * ch * U; atk = {i = 0, t = 0.0, h = 9.0, d = .4, push = 0, big = true, done = true}; Fx.sound("heavy", position); trail_t = .3; Fx.slash(position, face, 2.3, 2.7, Color(w.c, .5), false, .5); G.arc(self, 120, 2.5, 22 + 48 * ch, 300 + 620 * ch, 2 + 4 * ch); G.shake(.15 + .3 * ch)
 		if ch > .95: G.blast(ahead(85), 105, 20, {kn = 300, po = 2, c = w.c}); G.realm.wave(ahead(85), w.c, 1.5)
 	else: act("shoot", 1.0, true); arrow(way(), ch, perfect); kick -= face * 120 * ch * U; Fx.sound("bow", position); G.realm.wave(position, w.c, .3)
-var nth := 0
+var nth := 0; var shots := 0
 func gun(ds: bool, part := 0.0) -> void:
 	var o := w; G.src = G.use("hit", part); if not part and G.facets.hit == "twice": G.later(.5 / w.rate, func(): if not dead and is_same(w, o): gun(ds, .35)) # unless he changed weapons in between
-	act("shoot", 1.0 if w.rate < 3 else 2.0, true); var fw := way(); var p := position + fw * .7
+	shots += 1; act("shoot1" if shots % 2 == 0 and ap.has_animation("shoot1") else "shoot", 1.0 if w.rate < 3 else 2.0, true); var fw := way(); var p := position + fw * .7
 	for q in (w.get("fan", [0]) if not ds or w.shot in ["beam", "ray", "disc"] else ([-.24, 0, .24] if not w.has("fan") else [-.6, -.3, 0, .3, .6])):
 		var d := fan(fw, q)
 		match w.shot:

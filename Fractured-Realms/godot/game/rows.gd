@@ -15,13 +15,14 @@ const R := {
 	isaude = [[["sweep", .55, 3.7, 1.25], ["sweep", .36, 3.7, 1.25], ["spin", .9, 3.7, 0]], [["stab", .5, 5.5, .8], ["sweep", .36, 3.7, 1.25], ["smash", 1.0, 2.4, 2.2]], [["spin", .6, 3.7, 0], ["sweep", .36, 3.7, 1.25], ["sweep", .8, 3.9, 1.3], ["stab", .4, 6.0, .8]]]}
 # those with arms use the recorded movements: whose weapon, and which movement for which blow (sweep: there and back)
 const ARMS := {snuffer = ["anchor", {sweep0 = ["Sword_Heavy_A"], sweep1 = ["Sword_Heavy_B"], smash = ["Sword_Heavy_D"], spin = ["Sword_Heavy_C", "turn"]}], isaude = ["scythe", {sweep0 = ["Sword_Heavy_A"], sweep1 = ["Sword_Heavy_B"], smash = ["Sword_Heavy_D"], spin = ["Sword_Heavy_C", "turn"], stab = ["Sword_Dash"]}],
-	regulator = ["cutters", {sweep0 = ["Sword_Regular_A"], sweep1 = ["Sword_Regular_B"], smash = ["Sword_Heavy_D"], spin = ["Sword_Light_C", "turn"], stab = ["Sword_Dash"]}]}
+	regulator = ["cutters", {sweep0 = ["Sword_Regular_A"], sweep1 = ["Sword_Regular_B"], smash = ["Sword_Heavy_D"], spin = ["Sword_Light_C", "turn"], stab = ["Sword_Dash"]}],
+	draft = ["", {sweep0 = ["Zombie_Scratch"], sweep1 = ["Zombie_Scratch", "m"], stab = ["Punch_Cross"], smash = ["Sword_GroundPound"]}], cat = ["", {sweep0 = ["Melee_Hook"], sweep1 = ["Melee_Hook", "m"], stab = ["Punch_Cross"], smash = ["Sword_GroundPound"]}], scrawl = ["", {sweep0 = ["Zombie_Scratch"], sweep1 = ["Zombie_Scratch", "m"], stab = ["Punch_Cross"], spin = ["Melee_Hook", "turn"]}]}
 const AT := .5 # when the made movements strike
 const GOLD := Color(1, .76, .3)
 var e: Foe; var L: Array = []; var cd := 2.0; var n := 0; var opened := 0; var act := ""; var thru := 0.0; var since := 9.0; var gape := 0.0; var ring: MeshInstance3D; var turn := Vector3.ZERO; var ahead := 0.0
 func _init(foe: Foe) -> void: e = foe
 static func arm(ap: AnimationPlayer, k: String, own: Skeleton3D) -> void: # puts the movements in
-	var A: Array = ARMS[k]; var root: Node = ap.get_node(ap.root_node); var P: Dictionary = Moves.PLAN[A[0]].back().duplicate(); P.hip = Moves.hip_of(ap.get_animation("idle")); if A[0] == "cutters": P.pair = 1
+	var A: Array = ARMS[k]; var root: Node = ap.get_node(ap.root_node); var P: Dictionary = Moves.PLAN[A[0]].back().duplicate() if A[0] else Moves.bare(own); if A[0]: P.hip = Moves.hip_of(ap.get_animation("idle")); if A[0] == "cutters": P.pair = 1
 	var lib := AnimationLibrary.new(); for f in A[1]: lib.add_animation(f, Moves.swing(own, root, A[1][f], P, AT, AT + .6))
 	ap.add_animation_library("row", lib)
 func stop() -> void: L.clear(); act = ""; cd = maxf(cd if cd < 6 else 0.0, 2.0)
