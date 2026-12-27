@@ -7,7 +7,8 @@ float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); vec4
 void fragment() {
 	float head = t * 1.9, x = UV.x, back = head - x, on = step(0., back) * exp(-back * 2.6);
 	float y = UV.y, thin = smoothstep(0., .25, x) * smoothstep(1.02, .9, x);
-	float body = pow(clamp(y, 0., 1.), 2.4) * smoothstep(1., .93, y) + smoothstep(.07, 0., abs(y - .9)) * 1.4;
+	float in_ = 1. - .92 * pow(max(sin(clamp(x, 0., 1.) * 3.14159), 0.), .7); // a crescent: thin at both ends
+	float body = smoothstep(in_, in_ + .45, y) * pow(clamp(y, 0., 1.), 2.) * smoothstep(1., .96, y) + smoothstep(.05, 0., abs(y - .93)) * 1.7;
 	float streak = .55 + .75 * n2(vec2(x * 5. - t * 6., y * 22.));
 	float a = body * streak * on * thin * (1. - smoothstep(.55, 1., t));
 	ALBEDO = mix(col.rgb, vec3(1.), smoothstep(.75, 1., y) * .45 * on) * a * 2.2;

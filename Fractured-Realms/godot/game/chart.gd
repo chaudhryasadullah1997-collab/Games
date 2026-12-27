@@ -25,6 +25,7 @@ func _draw() -> void:
 	for i in R.halls.size():
 		var H: Dictionary = R.halls[i]; var p: Vector2 = at.call(H.c); var r: float = H.r * k; var seen: bool = i <= G.hall; draw_circle(p, r, LAND if seen else FAR); draw_arc(p, r, 0, TAU, 64, Hud.GOLD if i == G.hall else (EDGE if seen else Color(EDGE, .3)), 2, true)
 		if not seen or large: word(p + Vector2(0, 7), "Boss" if i == R.halls.size() - 1 else (str(i + 1)), 20 if large else 16, Color(FOE if i == R.halls.size() - 1 else EDGE, .9 if not seen else .35))
+		if seen: for q in R.pits: if q.hall == i: draw_circle(at.call(q.c), q.r * k, Color(0, .02, .03)); draw_arc(at.call(q.c), q.r * k, 0, TAU, 20, Color(EDGE, .8), 1, true)
 		if seen: for l in H.lamps: draw_circle(at.call(l.p), 2.6 if large else 1.8, Color(1, .7, .3) if l.on else Color(.3, .32, .32))
 	things(at)
 func across() -> void: # a pane seen from the side is a long strip; on the large map it is cut into rows
@@ -43,6 +44,7 @@ func across() -> void: # a pane seen from the side is a long strip; on the large
 func things(at: Callable) -> void:
 	for s in G.realm.spots: if s.has("i"): var p: Vector2 = at.call(s.p); var z := 30.0 if large else 18.0; draw_circle(p, z * .6, Hud.LEAD); draw_texture_rect(G.hud.dash.pic("res://ui/i%d.webp" % s.i), Rect2(p - Vector2(z, z) / 2, Vector2(z, z)), false)
 	for f in G.foes: if is_instance_valid(f) and not f.dead: var p: Vector2 = at.call(f.position); var z: float = (8.0 if f.big else 3.6) * (1.4 if large else 1.0); draw_circle(p, z + 1.5, Hud.LEAD); draw_circle(p, z, FOE)
+	for w in G.task.marks(): draw_arc(at.call(w), 9.0 if large else 7.0, 0, TAU, 20, Hud.GOLD, 2.5, true)
 	for h in G.heroes:
 		if not is_instance_valid(h): continue
 		var p: Vector2 = at.call(h.position); var u := flat(h.face).normalized() if not G.side else Vector2(signf(h.face.x), 0); chevron(p, u if u != Vector2.ZERO else Vector2.UP, 13.0 if large else 10.0, G.TINT[h.seat] if G.heroes.size() > 1 else Color(1, .95, .8))

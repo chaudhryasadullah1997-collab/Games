@@ -6,7 +6,7 @@ func next(L: Array) -> String:
 	var m: String = moves.pop_front(); moves.append(m); return m
 func angry(a: String, b: String) -> bool: # once, at half
 	if low or hp > mhp * .5: return false
-	low = true; moves.clear(); G.hud.toast(a, b); Fx.sound("bell", position, 0, .7); G.shake(.8); G.clear_shots(); Fx.ring(position + Vector3(0, tall * .5, 0), 9, Color(1, .4, .3), .7); return true
+	low = true; moves.clear(); G.hud.toast(a, b); Fx.sound("roar", position, 2); G.shake(.8); G.clear_shots(); Fx.ring(position + Vector3(0, tall * .5, 0), 9, Color(1, .4, .3), .7); return true
 func strip_at(p: Vector3, d: Vector3, len: float, w: float, t: float, dm: float, c := Color(1, .23, .16)) -> void: # a line that burns when its time is up
 	var n := Fx.warn(p, d, len, w, c); warns.append({n = n, t = 0.0, m = t, free = true, f = func(): Fx.beam(p + (Vector3.ZERO if G.side else Vector3(0, .8, 0)), p + d * len + (Vector3.ZERO if G.side else Vector3(0, .8, 0)), w * 1.5, c.lightened(.4), .3); Fx.sound("laser", p, -6, .7); G.cut(p, d, len, w + .15, dm, p)})
 func mouth() -> Vector3: return position + Vector3(0, tall * .55, 0)

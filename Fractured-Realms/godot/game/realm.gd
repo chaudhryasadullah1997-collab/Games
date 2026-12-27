@@ -6,7 +6,7 @@ const WATER := .13 # how high the water stands above the lowest floor
 const WALL := PI * 1.15
 var halls: Array = [] # {c, r, lamps, lit, goal, floor}
 var links: Array = [] # {a, b, open, gate}
-var plan := {}; var start := Vector3(0, 0, 3.4); var spots: Array = []; var blocks_: Array = [] # {c, x, z, a}: furniture you walk round
+var plan := {}; var start := Vector3(0, 0, 3.4); var spots: Array = []; var lands: Array = []; var blocks_: Array = [] # {c, x, z, a}: furniture you walk round
 var look_ := "stone" # stone, forge, space or city
 var lock := -1 # the hall the hero is shut in while there is a fight
 var stone: ShaderMaterial; var trim: ShaderMaterial; var dark: ShaderMaterial; var noise: Texture2D; var rips := PackedVector4Array(); var rip_i := 0
@@ -25,6 +25,7 @@ func put(mesh: Mesh, at: Transform3D, mat: Material = null, shadow := true) -> M
 	if not shadow: i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(i); return i
 func many(mesh: Mesh, L: Array, mat: Material, shadow := true) -> void:
+	if pits: L = L.filter(func(t): return pit_at(t.origin, .25).is_empty()) # nothing hangs over a hole
 	if L.is_empty(): return
 	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = mesh; m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
@@ -33,7 +34,6 @@ func many(mesh: Mesh, L: Array, mat: Material, shadow := true) -> void:
 
 # simple solids glued into one mesh
 # what is far away is not drawn, and what is small needs few corners
-static func far_off(o: Node, reach: float, corners := 1.0) -> void: for m in Hero.all_meshes(o): m.visibility_range_end = reach; m.lod_bias = corners; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 static func glue(parts: Array) -> ArrayMesh:
 	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for p in parts: s.append_from(p[0], 0, p[1])
@@ -102,8 +102,38 @@ func prepare() -> void:
 	var f := FastNoiseLite.new(); f.seed = 4; f.frequency = .012; f.fractal_octaves = 4; var t := NoiseTexture2D.new(); t.width = 512; t.height = 512; t.seamless = true; t.noise = f; t.generate_mipmaps = true; noise = t
 	var T: Array = {forge = [Color(.62, .5, .46), Color(.5, .42, .4), Color(.4, .3, .28)], space = [Color(.42, .46, .62), Color(1.0, .78, .5), Color(.3, .32, .46)]}.get(look_, [Color(.92, 1, .97), Color(1.05, 1.1, 1.05), Color(.6, .72, .72)])
 	stone = smat(T[0]); trim = smat(T[1], "block", .3, .75); dark = smat(T[2]); rips.resize(20)
+# ---- what a hall is like inside: holes to throw monsters in, and things to stand behind ----
+var pits: Array = [] # {c, r, hall}
+var over := false # who dashes or is thrown goes across the holes, and may fall in
+var forms := ["holes", "well", "trench", "rows", "ring"]
+func pit_at(p: Vector3, m := 0.0) -> Dictionary:
+	for q in pits: if absf(p.x - q.c.x) < 9 and Vector2(p.x - q.c.x, p.z - q.c.z).length() < q.r + m: return q
+	return {}
+func shape(k: int, rng: RandomNumberGenerator, free: Callable) -> void:
+	if k < 1 or k >= halls.size() - 1: return
+	var H: Dictionary = halls[k]; var c: Vector3 = H.c; var a0 := dir(k - 1, k) + PI / 2; var P := []; var S := []; var id: String = plan.id
+	match forms[(k - 1) % forms.size()]:
+		"holes": for i in 5: P.append([ring_pos(c, H.r * [.36, .6][i % 2], a0 + i * TAU / 5), rng.randf_range(1.5, 2.1)])
+		"well": P.append([c, 3.0]); for i in 4: S.append(ring_pos(c, 7.5, a0 + PI / 4 + i * PI / 2))
+		"trench": for i in 7: P.append([ring_pos(c, (i - 3) * 4.7, a0), 1.7])
+		"rows": for i in 8: S.append(c + Vector3((i % 4 - 1.5) * 6.0, 0, (i / 4 - .5) * 8.0).rotated(Vector3.UP, -a0))
+		"ring": for i in 6: (P if i % 2 else S).append([ring_pos(c, H.r * .46, a0 + i * TAU / 6), 1.9] if i % 2 else ring_pos(c, H.r * .46, a0 + i * TAU / 6))
+	var ok := func(p: Vector3, m: float) -> bool: return H.lamps.all(func(l): return l.p.distance_to(p) > m + 1.0) and lands.all(func(q): return Vector2(q.x - p.x, q.z - p.z).length() > m + 4.5) and spots.all(func(s): return s.p.distance_to(p) > m + 2.5)
+	for q in P: if ok.call(q[0], q[1]): hole(q[0], q[1], k)
+	var L: Array = {drowned = [["column", 1.8], ["coffin", 1.3]], quiet = [["column", 1.8], ["grave_A", 1.4]], forge = [["column", 1.9], ["crates_stacked", 1.3]], space = [["rock_B", 3.6], ["rocks_B", 2.0]], city = [["dumpster", 4.6], ["box_A", 6.0]]}.get(id, [["column", 1.8]])
+	for i in S.size(): var p: Vector3 = S[i]; p.y = c.y + maxf(ground(p.x, p.z), .1); if ok.call(p, 1.4): stands.append(p); Decor.piece(self, L[i % 2][0], p, rng.randf() * TAU if id in ["space"] else -a0, L[i % 2][1], Decor.look_mat(self, id))
+	cut(H.floor, k)
+var stands: Array = []
+func cut(m: ShaderMaterial, k := -1) -> void: # the holes in this floor, or in the whole street
+	var V: Array = pits.filter(func(q): return k < 0 or q.hall == k).map(func(q): return Vector4(q.c.x, q.c.z, q.r, 0)); while V.size() < 24: V.append(Vector4.ZERO)
+	m.set_shader_parameter("pits", PackedVector4Array(V))
+func hole(p: Vector3, r: float, k: int) -> void:
+	p.y = halls[k].c.y + .1; pits.append({c = p, r = r, hall = k}); var g: Color = {forge = Color(1, .32, .05), space = Color(.45, .3, 1), city = Color(1, .55, .2), quiet = Color(.6, .6, .62)}.get(plan.id, Color(.1, .75, .7))
+	var s := cyl(r * .8, r, 6.0, 40); s.cap_top = false; var m := ShaderMaterial.new(); m.shader = load("res://sh/pit.gdshader"); m.set_shader_parameter("wav", noise); m.set_shader_parameter("glow", Vector3(g.r, g.g, g.b)); var deep := clampf(p.y + 1.5, 1.6, 6.0) if look_ in ["stone", "forge"] else 6.0; put(s, Transform3D(Basis().scaled(Vector3(1, deep / 6, 1)), p - Vector3(0, deep / 2 - .1, 0)), m, false) # it ends above the sea
+	put(tube(r - .06, r + .34, .34, 40), at_(p.x, p.y, p.z), trim if look_ != "city" else smat(Color(.95, .6, .2), "block", .5, .4), false); Things.lamp(self, p + Vector3(0, .5, 0), g, 1.5, r + 2.6)
 func _init(l: Dictionary) -> void:
 	plan = l; look_ = l.get("look", "stone"); prepare(); for h in l.halls: halls.append({c = h[0], r = h[1], n = h[2], lamps = [], lit = 0.0, goal = 0.0})
+	forms.shuffle(); for f in forms.duplicate(): if f in OS.get_cmdline_user_args(): forms.erase(f); forms.push_front(f) # to look at one of them
 	for i in halls.size() - 1: links.append({a = i, b = i + 1, open = false, up = 0.0})
 
 func _ready() -> void:
@@ -114,13 +144,13 @@ func _ready() -> void:
 		var H: Dictionary = halls[k]; var c: Vector3 = H.c; var r: float = H.r; H.floor = floor_mesh(c, r)
 		# rim and drum
 		if look_ != "city": put(glue([[tube(r - .05, r + 1.0, .3), at_(0, .12, 0)], [tube(r - .05, r + 1.15, .5), at_(0, -.3, 0)]]), Transform3D(Basis(), c), trim)
-		if look_ in ["stone", "forge"]: put(cyl(r + .8, r + 1.0, 7.0, 64), Transform3D(Basis(), c - Vector3(0, 3.8, 0)), dark)
+		if look_ in ["stone", "forge"]: var drum := cyl(r + .8, r + 1.0, 7.0, 64); drum.cap_top = false; put(drum, Transform3D(Basis(), c - Vector3(0, 3.8, 0)), dark)
 		var gaps := []
 		for L in links:
 			if L.a == k: gaps.append(dir(k, L.b))
 			elif L.b == k: gaps.append(dir(k, L.a))
 		var free := func(a: float, m: float) -> bool: return gaps.all(func(g): return absf(angle_difference(a, g)) > m)
-		if look_ == "city": lamps(k, r, c); Decor.clutter(self, k, rng, free); continue
+		if look_ == "city": lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); continue
 		# the low rail, broken here and there
 		var posts := []; var bals := []; var rails := []; var R := r + .62; var N := int(R * TAU / 2.2); var gapm := (WIDE + .1) / R
 		for i in N:
@@ -132,7 +162,7 @@ func _ready() -> void:
 				for j in range(0, 5): var q := lerpf(a, a2, (j + .5) / 5.0); bals.append(Transform3D(Basis(Vector3.UP, -q + PI / 2), ring_pos(c, R, q) + Vector3(0, .25, 0)))
 		for g in gaps: for s in [-1, 1]: posts.append(Transform3D(Basis(Vector3.UP, -g).scaled(Vector3(1.7, 1.6, 1.7)), ring_pos(c, R, g + s * (WIDE + .25) / R) + Vector3(0, .2, 0)))
 		many(post, posts, trim); many(bal, bals, trim); many(box(R * TAU / N, .16, .34), rails, trim)
-		if look_ == "space": lamps(k, r, c); Decor.clutter(self, k, rng, free); continue
+		if look_ == "space": lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free); continue
 		# ruined walls stand behind, on the far half; the near side stays open for the camera
 		var M := int(ceil(WALL * (r + 4.4) / bay)); var W := bay / (2 * tan(WALL / M / 2)); var out := []; var inn := []; var used: Array = []; var frm := -PI / 2 - WALL / 2; var hang := []
 		for i in M:
@@ -153,7 +183,7 @@ func _ready() -> void:
 		for i in 9: var a := rng.randf() * TAU; if free.call(a, .3): RK[i % 3].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-.3, .3), rng.randf() * TAU, 0)).scaled(Vector3.ONE * rng.randf_range(.4, .9)), ring_pos(c, r - .35, a) + Vector3(0, .1, 0)))
 		if k != 1: var a := .75 if k == 0 else 2.4; for i in 3: put(cyl(.52, .52, 1.5, 14), Transform3D(Basis(Vector3.UP, -a + .5) * Basis(Vector3.BACK, PI / 2 + .1 * i), ring_pos(c, r + 1.9 + i * .25, a + i * .13) + Vector3(0, .1, 0)), trim) # a fallen column
 		# lamps
-		lamps(k, r, c); Decor.clutter(self, k, rng, free)
+		lamps(k, r, c); Story.land(self, k, free); shape(k, rng, free); Decor.clutter(self, k, rng, free)
 	for i in 3: many(rocks[i], RK[i], dark)
 	for L in links: stairs(L)
 	match look_:
@@ -167,14 +197,15 @@ func _ready() -> void:
 func lamps(k: int, r: float, c: Vector3) -> void:
 	var H: Dictionary = halls[k]; for i in int(H.n): var a: float = TAU * (i + .5) / H.n + .3; H.lamps.append(lamp(fit(ring_pos(c, r * (.76 if i % 2 else .5), a), 0, k)))
 func floor_mat(mid: Vector4, hot := false) -> ShaderMaterial: # the newer floors
-	var m := ShaderMaterial.new(); m.shader = load("res://sh/floor2.gdshader"); m.set_shader_parameter("kind", 3.0 if hot else {space = 1.0, city = 2.0, forge = 3.0}.get(look_, 1.0)); m.set_shader_parameter("wav", noise); m.set_shader_parameter("mid", mid); return m
+	var m := ShaderMaterial.new(); m.shader = load("res://sh/floor2.gdshader"); m.set_shader_parameter("kind", 3.0 if hot else {space = 1.0, city = 2.0, forge = 3.0}.get(look_, 1.0)); m.set_shader_parameter("wav", noise); m.set_shader_parameter("mid", mid); if look_ == "city": m.set_shader_parameter("up", load("res://tex/up_street.webp"))
+	return m
 func rose() -> void: # the window itself, with the moon behind it
 	var q := QuadMesh.new(); q.size = Vector2(38, 38); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://tex/rose.webp"); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(2.3, 2.3, 2.3); m.disable_fog = true; put(q, at_(0, 13, -halls[0].r - 9), m, false)
 	for i in 5: var l := SpotLight3D.new(); l.position = Vector3((i - 2) * 4.5, 14, -halls[0].r - 7); l.light_color = [Color(.4, .8, .9), Color(.95, .5, .9), Color(1, .75, .35), Color(.45, .95, .6), Color(.6, .5, 1)][i]; l.light_energy = 14; l.spot_range = 40; l.spot_angle = 11; l.light_volumetric_fog_energy = 3; add_child(l); l.look_at(Vector3((i - 2) * 4.2, 0, 1 - absf(i - 2) * 2))
 # the court: a grid that follows the ground and lies flat where water stands
 func floor_mesh(c: Vector3, r: float) -> ShaderMaterial: # in patches, so that a phone counts only the lamps that are near
 	var m: ShaderMaterial
-	if look_ == "stone": m = ShaderMaterial.new(); m.shader = load("res://sh/ground.gdshader"); m.set_shader_parameter("tex", load("res://tex/floor.webp")); m.set_shader_parameter("nrm", load("res://tex/floor_n.webp")); m.set_shader_parameter("wav", noise)
+	if look_ == "stone": m = ShaderMaterial.new(); m.shader = load("res://sh/ground.gdshader"); m.set_shader_parameter("tex", load("res://tex/floor.webp")); m.set_shader_parameter("nrm", load("res://tex/floor_n.webp")); m.set_shader_parameter("wav", noise); m.set_shader_parameter("up", load("res://tex/up_nave.webp")); m.set_shader_parameter("mid", Vector2(c.x, c.z))
 	else: m = floor_mat(Vector4(c.x, c.z, r, dir(0, 1) if halls.size() > 1 else 0.0))
 	var rings_ := int(r * 2.2) if not plan.has("dry") else 12; var seg := 120; var cut := [0, rings_ * 5 / 9, rings_]
 	for z in 2: for w in 8:
@@ -195,8 +226,7 @@ func fogbank() -> void:
 
 func statue(p: Vector3, a: float, i: int) -> void:
 	put(glue([[box(1.35, .3, 1.35), at_(0, .15, 0)], [box(1.05, 1.1, 1.05), at_(0, .8, 0)], [box(1.3, .22, 1.3), at_(0, 1.45, 0)]]), Transform3D(Basis(Vector3.UP, -a - PI / 2), p - Vector3(0, .5, 0)), trim)
-	var o: Node3D = load("res://hero/%s.glb" % ["seamstress", "inkwright", "watcher"][i % 3]).instantiate(); add_child(o); o.scale = Vector3.ONE * 2.7; o.position = p + Vector3(0, 1.05, 0); o.rotation.y = -a - PI / 2; var ap: AnimationPlayer = o.find_children("*", "AnimationPlayer", true, false)[0]; ap.play("parry" if ap.has_animation("parry") else "idle"); ap.seek(.2, true); ap.pause(); far_off(o, 48, .04)
-	var m := smat(Color(.95, 1.02, 1), "block", .3, 1.0); for q in o.find_children("*", "MeshInstance3D", true, false): q.material_override = m
+	var o := put(load("res://prop/stone_%s.res" % ["seamstress", "inkwright", "watcher"][i % 3]), Transform3D(Basis(Vector3.UP, -a - PI / 2).scaled(Vector3.ONE * 2.7), p + Vector3(0, 1.05, 0)), smat(Color(.95, 1.02, 1), "block", .3, 1.0)); o.visibility_range_end = 48; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # frozen by bake.gd
 
 func dir(a: int, b: int) -> float: var d: Vector3 = halls[b].c - halls[a].c; return atan2(d.z, d.x)
 func stairs(L: Dictionary) -> void:
@@ -260,6 +290,7 @@ func fit(p: Vector3, r: float, hall := -1) -> Vector3:
 		if not L.open: continue
 		var a: Vector3 = halls[L.a].c; var b: Vector3 = halls[L.b].c; var A := Vector2(a.x, a.z); var u := (Vector2(b.x, b.z) - A); var n := u.length(); u /= n; var x := clampf((v - A).dot(u), halls[L.a].r - .8, n - halls[L.b].r + .8); var y := clampf((v - A).dot(u.orthogonal()), -WIDE + r * .6, WIDE - r * .6); var q := A + u * x + u.orthogonal() * y; var e := q.distance_to(v)
 		if e < bd or (e == bd and bd > 0): bd = e; best = Vector3(q.x, .2 + lerpf(a.y, b.y, clampf((x - halls[L.a].r - .4) / (n - halls[L.a].r - halls[L.b].r - .8), 0, 1)), q.y)
+	if r > 0 and not over: var h := pit_at(best, r * .6); if h: var o := Vector2(best.x - h.c.x, best.z - h.c.z); o = (o.normalized() if o.length() > .01 else Vector2.RIGHT) * (h.r + r * .6); best.x = h.c.x + o.x; best.z = h.c.z + o.y
 	for l in halls[hall].lamps if hall >= 0 else halls.reduce(func(a, H): return a + H.lamps, []):
 		var o := Vector2(best.x - l.p.x, best.z - l.p.z); var m: float = .35 + r
 		if r > 0 and o.length() < m: o = o.normalized() * m if o.length() > .001 else Vector2(m, 0); best.x = l.p.x + o.x; best.z = l.p.z + o.y

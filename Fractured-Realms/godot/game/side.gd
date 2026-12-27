@@ -163,14 +163,15 @@ func ripple(_p: Vector3, _k := 1.0) -> void: pass
 func wave(_p: Vector3, _c: Color, _k := 1.0) -> void: pass
 func gaze(p: Vector3, vel: Vector3, k := 1.0) -> Vector3: # k: how much wider the picture is than for one player
 	var h := 11.0 * k; var x := p.x + clampf(vel.x * .35, -2, 2); if lock >= 0: x = clampf(x, halls[lock].x0 + h, halls[lock].x1 - h) if halls[lock].r > h else halls[lock].c.x
-	return Vector3(clampf(x, h, wide - h), maxf(p.y + 1.4, 6.6 * k) if not L.has("hook") else clampf(p.y + .8, 6.4 * k, maxf(6.4 * k, 8.8)), 0)
+	return Vector3(clampf(x, h, wide - h), maxf(p.y + 1.4, 6.6 * k) if not L.has("hook") else clampf(p.y + .8, 6.4 * k, maxf(maxf(6.4 * k, 8.8), p.y - 2.4)), 0)
 
 # ---- running, jumping, climbing, hanging ----
 func walk(H: Hero, dt: float, inp: Dictionary) -> void:
 	var top: float = Hero.RUN * 1.3 * float(H.D.sp) * H.up.speed; var mx: float = inp.move.x; H.foot -= dt; H.wall -= dt; H.buf_jump -= dt; if inp.jump: H.buf_jump = .14
 	through = inp.move.z > .6 and inp.jump_on
+	if H.diving: H.vel.x = move_toward(H.vel.x, mx * top * .5, dt * 60); H.vy = -21
 	# the hook: hold it and it pulls, let go and you fly on
-	if L.has("hook") and inp.hook and H.rope.is_empty() and H.rope_cd <= 0: var h := aim_hook(H, inp.aim); if h: H.rope = h; h.t = 0; H.jumps = 1; Fx.sound("needle", H.position); H.act("cast", 1.4, true)
+	if L.has("hook") and inp.hook and H.rope.is_empty() and H.rope_cd <= 0 and not H.diving: var h := aim_hook(H, inp.aim); if h: H.rope = h; h.t = 0; H.jumps = 1; Fx.sound("needle", H.position); H.act("cast", 1.4, true)
 	if H.rope and (not inp.hook or H.rope.off > 0 or H.dead): loose_rope(H)
 	if H.rope:
 		var to: Vector3 = H.rope.p + Vector3(0, -2.0, 0) - H.position; to.z = 0; var far := to.length(); H.rope.t += dt; var v := Vector3(H.vel.x, H.vy, 0)
@@ -180,7 +181,7 @@ func walk(H: Hero, dt: float, inp: Dictionary) -> void:
 		if H.buf_jump > 0: H.buf_jump = 0; loose_rope(H); H.vy = maxf(H.vy, 11.5); Fx.sound("dash", H.position, -6)
 	else:
 		var air := H.foot <= 0; H.vel.x = move_toward(H.vel.x, mx * top * (.75 if H.atk and not air else 1.0), dt * (38 if air else 90) * (.45 if air and absf(H.vel.x) > top and signf(mx) == signf(H.vel.x) else 1.0)); H.vel.z = 0
-		H.vy -= dt * (24 if H.vy > 0 and inp.jump_on else 42) * (.35 if H.atk and air and H.vy < 0 else 1.0); H.vy = maxf(H.vy, -19)
+		H.vy -= dt * (24 if H.vy > 0 and inp.jump_on else 42) * (.35 if H.atk and air and H.vy < 0 else 1.0); H.vy = maxf(H.vy, -19 if not H.diving else -21); if H.position.y > deep - 1.5: H.vy = minf(H.vy, 3) # no flying out of the picture
 		# hands on the wall
 		var wd := 0; if air: for s in [-1, 1]: if full(H.position.x + s * .42, H.position.y + 1.0) and full(H.position.x + s * .42, H.position.y + .3): wd = s
 		if wd and signf(mx) == wd and H.vy < -3.2: H.vy = -3.2; H.face = Vector3(-wd, 0, 0); if randf() < dt * 14: Fx.sparks(H.position + Vector3(wd * .35, 1, 0), 1, Color(.8, .75, .65), 1.5, .1)
@@ -196,7 +197,7 @@ func walk(H: Hero, dt: float, inp: Dictionary) -> void:
 		if hard(Vector2i(floori(H.position.x), floori(H.position.y - .5))) and not thorns.any(func(t): return absf(t.p.x - H.position.x) < 1.6): H.safe = H.position
 	elif H.vy > 0 and H.position.y < p0.y + v2.y - .0001: H.vy = 0
 	if H.rope: Fx.beam(H.position + Vector3(H.face.x * .2, 1.7, 0), H.rope.p, .045, Color(1, .8, .45), .05)
-	if H.position.y < -2.5: H.hurt_by(14, "the drop"); if not H.dead: H.position = H.safe + Vector3(0, 1.2, 0); H.vy = 6; H.vel = Vector3.ZERO; H.kick = Vector3.ZERO; H.inv = 1.4; H.jumps = 1; Fx.flash(H.position + Vector3(0, 1, 0), 2, Color(1, .8, .5))
+	if H.position.y < -2.5: H.hurt_by(10, "the drop"); if not H.dead: H.position = H.safe + Vector3(0, 1.2, 0); H.vy = 6; H.vel = Vector3.ZERO; H.kick = Vector3.ZERO; H.inv = 1.4; H.jumps = 1; Fx.flash(H.position + Vector3(0, 1, 0), 2, Color(1, .8, .5)); if Fx.root.heroes.size() < 2: Fx.root.look = gaze(H.position, Vector3.ZERO)
 func up(H: Hero, v: float) -> void: H.vy = v; H.buf_jump = 0; H.foot = 0; Fx.sound("dash", H.position, -9, 1.3); Fx.sparks(H.position, 5, Color(.8, .75, .65), 2.4, .12)
 func aim_hook(H: Hero, a: Vector3) -> Dictionary: # the light that lies best where you point
 	var b := {}; var bd := 1.25; var c := H.position + Vector3(0, 1, 0); for h in hooks: if h.off <= 0 and h.p.distance_to(c) < 13 and h.p.y > H.position.y + .8 and (lock < 0 or h.p.x > halls[lock].x0 and h.p.x < halls[lock].x1): var x: float = (a - c).angle_to(h.p - c) + h.p.distance_to(c) * .035 + h.p.distance_to(a) * .03; if x < bd: bd = x; b = h

@@ -1,20 +1,24 @@
 extends Node
 # sounds, sparks, broken glass, trails, light flashes, numbers. Everything here cleans itself up.
-var root: Node3D; var side := false; var ball: SphereMesh; var orb_m: Material; var shake := 0.0; var quality := 2; var snd := {}; var last := {}; var tri: ArrayMesh; var spark_m: Material; var glass_m: Material; var arcs := {}; var mus: Array = []; var songs := {}; var fading: Tween; var vol := .8; var shaky := 1.0; var numbers := true; var quad: QuadMesh; var glow_m: ShaderMaterial; var slash_m: ShaderMaterial; var warn_m: ShaderMaterial; var pillar_m: ShaderMaterial; var scorch_m: ShaderMaterial; var glint_m: ShaderMaterial; var pools: Array = []; var font: Font
+var root: Node3D; var side := false; var ball: SphereMesh; var orb_m: Material; var shake := 0.0; var quality := 2; var snd := {}; var last := {}; var tri: ArrayMesh; var spark_m: Material; var glass_m: Material; var arcs := {}; var mus: Array = []; var songs := {}; var fading: Tween; var vol := .8; var shaky := 1.0; var numbers := true; var quad: QuadMesh; var glow_m: ShaderMaterial; var slash_m: ShaderMaterial; var warn_m: ShaderMaterial; var pillar_m: ShaderMaterial; var scorch_m: ShaderMaterial; var glint_m: ShaderMaterial; var pools: Array = []; var font: Font; var dart: ArrayMesh; var dart_m: StandardMaterial3D; var punch := 0.0 # punch: the picture jumps closer for a moment
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for f in ["bell", "bow", "crit", "dash", "die", "finish", "heavy", "hurt", "laser", "mend", "needle", "pickup", "power", "shot", "slam", "tick", "ui"]: snd[f] = [load("res://snd/%s.wav" % f)]
-	for f in ["swing", "hit", "shatter", "growl"]: snd[f] = range(3).map(func(i): return load("res://snd/%s%d.wav" % [f, i]))
+	for f in ["bell", "bow", "crit", "dash", "die", "fell", "finish", "fire", "growl", "heavy", "hit", "hurt", "laser", "mend", "needle", "parry", "pickup", "power", "roar", "shatter", "shot", "slam", "step", "swing", "tick", "ui"]:
+		snd[f] = ["", 0, 1, 2, 3].map(func(i): return "res://snd/%s%s.wav" % [f, i]).filter(func(p): return ResourceLoader.exists(p)).map(func(p): return load(p))
+	AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 	snd.flick = snd.pickup
-	for i in 20: var p := AudioStreamPlayer3D.new(); p.unit_size = 14; p.max_distance = 60; p.panning_strength = .7; p.attenuation_filter_cutoff_hz = 20500; add_child(p); pools.append(p)
+	for i in 28: var p := AudioStreamPlayer3D.new(); p.unit_size = 14; p.max_distance = 60; p.panning_strength = .7; p.attenuation_filter_cutoff_hz = 20500; add_child(p); pools.append(p)
 	AudioServer.add_bus(); AudioServer.set_bus_name(1, "Music"); for i in 2: var m := AudioStreamPlayer.new(); m.bus = "Music"; m.volume_db = -60; add_child(m); mus.append(m)
+	AudioServer.add_bus(); AudioServer.set_bus_name(2, "Voice"); mouth.bus = "Voice"; add_child(mouth)
 	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.set_smooth_group(-1)
 	var V := [Vector3(0, .5, 0), Vector3(.16, -.1, .05), Vector3(-.13, -.32, 0), Vector3(-.02, -.05, -.07)]
 	for t in [[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]]: for i in t: s.add_vertex(V[i])
 	s.generate_normals(); tri = s.commit()
 	var g := StandardMaterial3D.new(); g.vertex_color_use_as_albedo = true; g.roughness = .08; g.metallic_specular = 1; g.rim_enabled = true; g.rim = 1; g.emission_enabled = true; g.emission = Color(.5, .6, .9); g.emission_energy_multiplier = .22; glass_m = g
-	spark_m = mat("spark")
+	spark_m = mat("spark"); s = SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES) # a thin splinter of light, thickest near its head
+	for i in 4: var a := Vector3(cos(i * PI / 2), 0, sin(i * PI / 2)) * .035 + Vector3(0, .22, 0); var b := Vector3(cos((i + 1) * PI / 2), 0, sin((i + 1) * PI / 2)) * .035 + Vector3(0, .22, 0); for q in [Vector3(0, .5, 0), a, b, Vector3(0, -.5, 0), b, a]: s.add_vertex(q)
+	dart = s.commit(); dart_m = StandardMaterial3D.new(); dart_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; dart_m.vertex_color_use_as_albedo = true; dart_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; dart_m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; dart_m.cull_mode = BaseMaterial3D.CULL_DISABLED; dart_m.disable_fog = true
 	quad = QuadMesh.new(); quad.size = Vector2.ONE * 2; font = load("res://ui/grenze.ttf")
 	ball = SphereMesh.new(); ball.radius = 1; ball.height = 2; ball.radial_segments = 16; ball.rings = 8; orb_m = mat("orb"); glow_m = mat("flat"); slash_m = mat("slash"); warn_m = mat("warn"); pillar_m = mat("pillar"); scorch_m = mat("scorch"); glint_m = mat("glint")
 
@@ -29,10 +33,17 @@ func music(n: String) -> void:
 	if mus[0].stream == f and mus[0].playing: return
 	mus.reverse(); mus[0].stream = f; if f: f.loop = true; mus[0].play()
 	if fading: fading.kill()
-	var t := create_tween().set_parallel(); fading = t; t.tween_property(mus[0], "volume_db", -9.0, 1.6).from(-40.0); t.tween_property(mus[1], "volume_db", -60.0, 1.6); t.chain().tween_callback(mus[1].stop)
+	var t := create_tween().set_parallel(); fading = t; t.tween_property(mus[0], "volume_db", -7.0, 1.6).from(-40.0); t.tween_property(mus[1], "volume_db", -60.0, 1.6); t.chain().tween_callback(mus[1].stop)
 
+var lines := {}; var mouth := AudioStreamPlayer.new(); var hush := 0.0
+func say(n: String) -> float: # one voice at a time, the music steps back for it. how long it takes
+	var p := "res://vo/%s.ogg" % n; if not ResourceLoader.exists(p): return 0.0
+	if not lines.has(n): lines[n] = load(p) # kept: the mixer may still hold on to the last one
+	mouth.stop(); mouth.stream = lines[n]; mouth.play(); return mouth.stream.get_length()
+func set_voice(v: float) -> void: AudioServer.set_bus_volume_db(2, linear_to_db(maxf(v * 1.6, .0001)))
 func set_music(v: float) -> void: AudioServer.set_bus_volume_db(1, linear_to_db(maxf(v * 1.25, .0001)))
-func _process(dt: float) -> void: shake = maxf(0, shake - dt * (3.0 + shake * 3))
+func _process(dt: float) -> void:
+	punch *= exp(-dt * 7); shake = maxf(0, shake - dt * (3.0 + shake * 3)); hush = move_toward(hush, 1.0 if mouth.playing else 0.0, dt * 2.5); if mus and not (fading and fading.is_running()) and mus[0].playing: mus[0].volume_db = -7.0 - 8.0 * hush
 func after(node: Node, t: float) -> void: get_tree().create_timer(t, false).timeout.connect(func(): if is_instance_valid(node): node.queue_free())
 
 func parts(p: Vector3, n: int, life: float, mesh: Mesh, m: Material) -> CPUParticles3D:
@@ -43,6 +54,9 @@ func shards(p: Vector3, n: int, col: Color, v := 5.0, size := 1.0, d := Vector3.
 	var k := Curve.new(); k.add_point(Vector2(0, 1)); k.add_point(Vector2(.7, .9)); k.add_point(Vector2(1, 0)); c.scale_amount_curve = k
 func sparks(p: Vector3, n: int, col: Color, v := 5.0, size := .12, d := Vector3.UP, g := -9.0) -> void:
 	var c := parts(p, n, .6, quad, spark_m); c.direction = d; c.spread = 60; c.initial_velocity_min = v * .3; c.initial_velocity_max = v; c.gravity = Vector3(0, g, 0); c.scale_amount_min = size * .4; c.scale_amount_max = size; c.damping_min = 2; c.damping_max = 5; c.color = col; var k := Curve.new(); k.add_point(Vector2(0, 1)); k.add_point(Vector2(1, 0)); c.scale_amount_curve = k
+# splinters of light that fly off a blow, along the way it went
+func darts(p: Vector3, n: int, col: Color, v: float, d: Vector3, wide := 38.0, size := 1.0) -> void:
+	var c := parts(p, n, .32, dart, dart_m); c.direction = d; c.spread = wide; c.initial_velocity_min = v * .35; c.initial_velocity_max = v; c.gravity = Vector3(0, -6, 0); c.damping_min = v * 1.2; c.damping_max = v * 2.2; c.particle_flag_align_y = true; c.scale_amount_min = .5 * size; c.scale_amount_max = 1.5 * size; c.color = Color(col.r * 2.4, col.g * 2.4, col.b * 2.4); var k := Curve.new(); k.add_point(Vector2(0, 1)); k.add_point(Vector2(.5, .8)); k.add_point(Vector2(1, 0)); c.scale_amount_curve = k
 func flame(k: float) -> CPUParticles3D:
 	var c := CPUParticles3D.new(); c.amount = 22; c.lifetime = .75; c.mesh = quad; c.material_override = spark_m; c.direction = Vector3.UP; c.spread = 12; c.initial_velocity_min = .7 * k; c.initial_velocity_max = 1.5 * k; c.gravity = Vector3(0, 1.4, 0); c.scale_amount_min = .13 * k; c.scale_amount_max = .3 * k; c.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; c.emission_sphere_radius = .11 * k; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var g := Gradient.new(); g.set_color(0, Color(1, .66, .26, .75)); g.set_color(1, Color(.7, .08, .02, 0)); g.add_point(.45, Color(1, .32, .07, .5)); c.color_ramp = g; var u := Curve.new(); u.add_point(Vector2(0, .8)); u.add_point(Vector2(1, .15)); c.scale_amount_curve = u; return c
@@ -72,7 +86,7 @@ func beam(a: Vector3, b: Vector3, w: float, col: Color, t := .12) -> void:
 	var cam := get_viewport().get_camera_3d().global_position; var x := z.normalized(); var side := x.cross(cam - a).normalized(); var i := show_mesh(quad, glow_m, Transform3D(Basis(z / 2, side * w, x.cross(side)), (a + b) / 2), 0, col); i.set_instance_shader_parameter("kind", 1.0); i.set_instance_shader_parameter("col", Color(col, 1.6))
 	var tw := i.create_tween(); tw.tween_method(func(v): i.set_instance_shader_parameter("col", Color(col, v)), 1.6, 0.0, t); tw.tween_callback(i.queue_free)
 func flash(p: Vector3, r: float, col: Color, t := .22) -> void:
-	var cam := get_viewport().get_camera_3d(); var i := show_mesh(quad, glow_m, Transform3D(cam.global_basis.scaled(Vector3.ONE * r), p), 0, col); i.set_instance_shader_parameter("kind", 0.0); var tw := i.create_tween(); tw.tween_method(func(v): i.set_instance_shader_parameter("col", Color(col, v)), 1.5, 0.0, t); tw.tween_callback(i.queue_free)
+	var cam := get_viewport().get_camera_3d(); var i := show_mesh(quad, glow_m, Transform3D(cam.global_basis.scaled(Vector3.ONE * r), p + (cam.global_basis.z * r * .8 if r > 1.5 and not side else Vector3.ZERO)), 0, col); i.set_instance_shader_parameter("kind", 0.0); var tw := i.create_tween(); tw.tween_method(func(v): i.set_instance_shader_parameter("col", Color(col, v)), 1.5, 0.0, t); tw.tween_callback(i.queue_free)
 func ring(p: Vector3, r: float, col: Color, t := .4) -> void:
 	var i := show_mesh(quad, warn_m, Transform3D(lying(), p + (Vector3(0, .9, .3) if side else Vector3(0, .06, 0))), 0, col); i.set_instance_shader_parameter("kind", 2.0); i.scale = Vector3.ONE * .1; var tw := i.create_tween().set_parallel(); tw.tween_property(i, "scale", Vector3.ONE * r, t).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_method(func(v): i.set_instance_shader_parameter("col", Color(col, v)), 1.0, 0.0, t); tw.chain().tween_callback(i.queue_free)
 func lying() -> Basis: return Basis() if side else Basis(Vector3.RIGHT, -PI / 2)
@@ -115,7 +129,7 @@ func air(r: Node3D, id: String) -> void:
 		"ash", "glass":
 			c.direction = Vector3(.5, -1, .1); c.position.y = 6.0; c.mesh = tri if kind == "glass" else flake(); c.scale_amount_min = a[3]; c.scale_amount_max = a[3] * 3; c.material_override = glass_m if kind == "glass" else flake_m; c.angular_velocity_min = -90; c.angular_velocity_max = 90; c.angle_max = 360; c.particle_flag_rotate_y = true
 		"rain":
-			c.direction = Vector3(-.16, -1, .05); c.spread = 1.5; c.initial_velocity_min = a[4]; c.initial_velocity_max = a[4] * 1.2; c.position.y = 13; c.emission_box_extents.y = 1; c.scale_amount_min = .7; c.scale_amount_max = 1.2; var q := QuadMesh.new(); q.size = Vector2(.022, 1.0); c.mesh = q; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y; m.disable_fog = true; c.material_override = m; c.color_ramp = null
+			c.direction = Vector3(-.16, -1, .05); c.spread = 1.5; c.initial_velocity_min = a[4]; c.initial_velocity_max = a[4] * 1.2; c.position.y = 13; c.emission_box_extents.y = 1; c.scale_amount_min = .7; c.scale_amount_max = 1.2; var q := QuadMesh.new(); q.size = Vector2(.022, 1.0); c.mesh = q; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y; m.disable_fog = true; m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; m.distance_fade_min_distance = 4; m.distance_fade_max_distance = 11; c.material_override = m; c.color_ramp = null
 			var d := CPUParticles3D.new(); wx.add_child(d); d.amount = c.amount; d.lifetime = .28; d.local_coords = false; d.mesh = quad; d.material_override = spark_m; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; d.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; d.emission_box_extents = Vector3(wide.x, .02, wide.z); d.position.y = .08; d.direction = Vector3.UP; d.spread = 50; d.initial_velocity_min = .8; d.initial_velocity_max = 2.0; d.scale_amount_min = .03; d.scale_amount_max = .07; d.color = Color(.6, .72, .95, .5); d.custom_aabb = c.custom_aabb
 var flake_m: StandardMaterial3D
 func flake() -> Mesh:
@@ -131,7 +145,7 @@ func glint(p: Vector3, r: float, col: Color, t := .3) -> void: var i := show_mes
 # what you won flies to you
 func fly(p: Vector3, n: int, col: Color) -> void:
 	for j in mini(n, 8):
-		var i := show_mesh(quad, spark_m, Transform3D(Basis().scaled(Vector3.ONE * .24), p), 0, col); var a := p + Vector3(randf_range(-1.6, 1.6), randf_range(.8, 2.4), 0.0 if side else randf_range(-1.6, 1.6)); var w := i.create_tween(); w.tween_property(i, "position", a, .28 + j * .03).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		var i := show_mesh(quad, spark_m, Transform3D(Basis().scaled(Vector3.ONE * .13), p), 0, col); var a := p + Vector3(randf_range(-1.6, 1.6), randf_range(.8, 2.4), 0.0 if side else randf_range(-1.6, 1.6)); var w := i.create_tween(); w.tween_property(i, "position", a, .28 + j * .03).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		w.tween_method(func(v): i.position = a.lerp((root.hero.position if is_instance_valid(root.hero) else p) + Vector3(0, 1, 0), v), 0.0, 1.0, .34).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); w.tween_callback(i.queue_free)
 # the picture you were in breaks and falls away
 func break_picture() -> void:

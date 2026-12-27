@@ -47,7 +47,7 @@ func name_of(k: String) -> String: return "Hook" if k == "special" and G.L.has("
 func _draw() -> void:
 	var H: Hero = G.hero; if not H: return
 	var c := from if thumb >= 0 else Vector2(size.x - 190 if lefty() else 190.0, size.y - 170); draw_circle(c, R, Color(.02, .07, .075, .35)); draw_arc(c, R, 0, TAU, 48, Color(.5, .75, .72, .35), 2.5, true); draw_circle(tip if thumb >= 0 else c, 40, Color(.75, .95, .9, .4 if thumb >= 0 else .2))
-	var full := {hit = 1.0, dash = 1.0 if H.dashes > 0 else H.dash_cd / .8, special = 1 - H.scd / (H.w.scd * H.up.cd), ability = 1 - H.ecd / (Hero.AB[G.spell][2] * H.up.cd), ult = H.ult / 100, pause = 1.0, jump = 1.0, flask = 1.0 if G.flasks else 0.0, swap = 1.0, bag = 1.0, map = 1.0}; if G.near: full.ability = 1.0
+	var full := {hit = 1.0, dash = 1.0 if H.dashes > 0 else H.dash_cd / .8, special = 1 - H.scd / H.special_cd(), ability = 1 - H.ecd / H.spell_cd(), ult = H.ult / 100, pause = 1.0, jump = 1.0, flask = 1.0 if G.flasks else 0.0, swap = 1.0, bag = 1.0, map = 1.0}; if G.near: full.ability = 1.0
 	if G.L.has("hook"): full.special = 1.0
 	for k in B:
 		if not shown(k) or k == "map": continue

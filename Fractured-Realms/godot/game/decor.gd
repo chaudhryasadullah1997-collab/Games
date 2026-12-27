@@ -21,7 +21,7 @@ static func clutter(R: Realm, k: int, rng: RandomNumberGenerator, free: Callable
 	var city := id == "city"; var few: bool = Fx.root.touch; var last: bool = k == R.halls.size() - 1; var m := look_mat(R, id); var set_: Array = BIG[id]; var spots := []; var n := int(H.r * (.62 if not last else .42))
 	for i in n * 6: # never in the middle, never in the way in or out
 		if spots.size() >= n: break
-		var a := rng.randf() * TAU; var far: float = H.r * rng.randf_range(.42 if not last else .7, .93); var p: Vector3 = Realm.ring_pos(H.c, far, a); if not free.call(a, .34) or spots.any(func(q): return q.distance_to(p) < 4.2) or H.lamps.any(func(l): return l.p.distance_to(p) < 3.6): continue
+		var a := rng.randf() * TAU; var far: float = H.r * rng.randf_range(.42 if not last else .7, .93); var p: Vector3 = Realm.ring_pos(H.c, far, a); if not free.call(a, .34) or spots.any(func(q): return q.distance_to(p) < 4.2) or R.lands.any(func(q): return q.distance_to(p) < 8) or H.lamps.any(func(l): return l.p.distance_to(p) < 3.6) or R.pit_at(p, 2.6) or R.stands.any(func(q): return q.distance_to(p) < 4.5): continue
 		spots.append(p); var s: Array = set_[(i + spots.size()) % set_.size()]; p.y = H.c.y + maxf(R.ground(p.x, p.z), .1); var turn := -a + PI / 2 + rng.randf_range(-.5, .5) if not city else (rng.randi() % 4) * PI / 2 + rng.randf_range(-.3, .3)
 		piece(R, s[0], p, turn, s[1] * rng.randf_range(.92, 1.08), car(R, rng) if s[0].begins_with("car") else m)
 		if s[0] in ["shrine_candles", "plaque_candles"]: Things.lamp(R, p + Vector3(0, 1.7, 0), Color(1, .6, .25), 1.7, 4.5)
@@ -62,12 +62,12 @@ static func lamp(R: Realm, p: Vector3) -> Dictionary:
 	match id:
 		"city":
 			var c := (R.halls[maxi(0, R.halls.size() - 1)].c as Vector3); for H in R.halls: if p.distance_to(H.c) < c.distance_to(p): c = H.c
-			var a := atan2(-(c - p).z, (c - p).x); piece(R, "streetlight", p, a + PI, 5.6, mat(R, Color(.4, .42, .45), .8, 0.0, 6.0), false); at = p + Vector3(cos(a), 0, -sin(a)) * 1.1 + Vector3(0, 5.1, 0); var s := SpotLight3D.new(); s.spot_range = 14; s.spot_angle = 58; s.spot_attenuation = .5; s.light_specular = .3; s.light_color = Color(1, .74, .42); s.rotation.x = -PI / 2; l = s; f.visible = false
+			var a := atan2(-(c - p).z, (c - p).x); piece(R, "streetlight", p, a + PI, 5.6, mat(R, Color(.4, .42, .45), .8, 0.0, 6.0), false); at = p + Vector3(cos(a), 0, -sin(a)) * 1.1 + Vector3(0, 5.1, 0); var s := SpotLight3D.new(); s.spot_range = 14; s.spot_angle = 58; s.spot_attenuation = .5; s.light_specular = .3; s.light_color = [Color(1, .84, .64), Color(.45, .85, 1), Color(1, .84, .64), Color(1, .5, .72)][absi(int(p.x * 3 + p.z * 5)) % 4]; s.rotation.x = -PI / 2; l = s; f.visible = false
 		"space":
 			R.put(crystal(9), Transform3D(Basis().scaled(Vector3.ONE * .8), p), glow_mat(Color(.35, .8, 1), 1.3), false); at = p + Vector3(0, 2.3, 0); l = OmniLight3D.new(); l.light_color = Color(.4, .75, 1); l.omni_range = 8; f.visible = false; Fx.tint(f, Color(.3, .7, 1)); f.visible = true
 		_:
 			R.put(Realm.glue([[Realm.cyl(.5, .32, .3, 8), Realm.at_(0, .1, 0)], [Realm.cyl(.12, .1, 1.0, 8), Realm.at_(0, .7, 0)], [Realm.cyl(.24, .62, .5, 8), Realm.at_(0, 1.35, 0)]]), Transform3D(Basis(), p), mat(R, Color(.2, .17, .16), .8, 0.0), true); at = p + Vector3(0, 1.75, 0); l = OmniLight3D.new(); l.light_color = Color(1, .42, .12); l.omni_range = 8; f.queue_free(); f = Fx.flame(1.7)
-	l.position = at; l.light_volumetric_fog_energy = 1.4; l.distance_fade_enabled = true; l.distance_fade_begin = 32; l.distance_fade_length = 8; R.add_child(l); f.position = at - Vector3(0, .14, 0); R.add_child(f); return {p = p, on = true, light = l, fire = f, lock = 0.0, k = 6.0 if id == "city" else 1.3}
+	l.position = at; l.light_volumetric_fog_energy = .5 if id == "city" else 1.4; l.distance_fade_enabled = true; l.distance_fade_begin = 32; l.distance_fade_length = 8; R.add_child(l); f.position = at - Vector3(0, .14, 0); R.add_child(f); return {p = p, on = true, light = l, fire = f, lock = 0.0, k = 4.4 if id == "city" else 1.3}
 static func beam_mat(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_color = c; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.disable_fog = true; return m
 
 # ---- outside: the sky between the stars ----
@@ -76,12 +76,12 @@ static func space(R: Realm) -> void:
 	for H in R.halls:
 		for i in 90: var a := rng.randf() * TAU; var d: float = H.r + rng.randf_range(2.5, 26); var s := rng.randf_range(.5, 3.2) * (1.0 if d < H.r + 8 else 1.8); L[i % 3].append(Transform3D(Basis.from_euler(Vector3(rng.randf() * 6, rng.randf() * 6, rng.randf() * 6)).scaled(Vector3.ONE * s), Realm.ring_pos(H.c, d, a) + Vector3(0, rng.randf_range(-14, -2.5) + (5.0 if sin(a) < -.3 else 0.0), 0)))
 		for i in 5: var a := rng.randf_range(PI * 1.1, PI * 1.9); piece(R, "arch", Realm.ring_pos(H.c, H.r + rng.randf_range(3, 7), a) + Vector3(0, rng.randf_range(-1.5, 1.5), 0), -a + PI / 2 + rng.randf_range(-.4, .4), rng.randf_range(1.6, 2.6), mat(R, Color(.42, .46, .66), .7, 0.0), false).rotation.z = rng.randf_range(-.5, .5)
-		var under: MeshInstance3D = R.put(Realm.cyl(1.5, H.r + 1.0, 12, 24), Transform3D(Basis(), H.c - Vector3(0, 6.4, 0)), m) # the island ends below
+		var cone := Realm.cyl(1.5, H.r + 1.0, 12, 24); cone.cap_top = false; var under: MeshInstance3D = R.put(cone, Transform3D(Basis(), H.c - Vector3(0, 6.4, 0)), m) # the island ends below
 		under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 3: R.many(rocks[i], L[i], m, false)
 # ---- outside: a real street at night ----
 static func city(R: Realm) -> void:
-	var rng := RandomNumberGenerator.new(); rng.seed = 21; var p := PlaneMesh.new(); p.size = Vector2(560, 560); var road := R.floor_mat(Vector4(9999, 9999, 0, 0)); R.put(p, Realm.at_(0, .185, -90), road, false); var B := []; var tall := []; var fm := ShaderMaterial.new(); fm.shader = load("res://sh/facade.gdshader"); fm.set_shader_parameter("wav", R.noise); var walk := R.smat(Color(.62, .64, .68), "block", .5, .5); var m := look_mat(R, "city")
+	var rng := RandomNumberGenerator.new(); rng.seed = 21; var p := PlaneMesh.new(); p.size = Vector2(560, 560); var road := R.floor_mat(Vector4(9999, 9999, 0, 0)); R.cut(road); R.put(p, Realm.at_(0, .185, -90), road, false); var B := []; var tall := []; var fm := ShaderMaterial.new(); fm.shader = load("res://sh/facade.gdshader"); fm.set_shader_parameter("wav", R.noise); var walk := R.smat(Color(.62, .64, .68), "block", .5, .5); var m := look_mat(R, "city")
 	for k in R.halls.size():
 		var H: Dictionary = R.halls[k]; var gaps := []; for L in R.links: if k in [L.a, L.b]: gaps.append(R.dir(k, L.b if L.a == k else L.a))
 		R.put(Realm.tube(H.r + .5, H.r + 5.5, .22), Transform3D(Basis(), H.c + Vector3(0, .22, 0)), walk, false)

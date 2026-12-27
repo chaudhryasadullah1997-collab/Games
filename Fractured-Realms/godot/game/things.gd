@@ -23,7 +23,8 @@ static func open(R: Realm, s: Dictionary, m: Node3D) -> void:
 	var bad := 0.0 if G.has("key") else .34 - .08 * Save.has("luck")
 	if randf() < bad:
 		var L := Data.CURSES.keys().filter(func(c): return not G.curses.has(c)); if L: var c: String = L.pick_random(); G.curse(c); G.gain(12, p); Fx.sound("growl", p, 0, .6); Fx.shards(p + Vector3(0, 1, 0), 18, Color(.45, .15, .5), 6); G.hud.toast("Cursed: " + Data.CURSES[c].n, Data.CURSES[c].t + " It lifts in the next world."); return
-	var luck := randf(); if luck < .4 and not R is SideRealm: var L := Data.TABLE.filter(func(w): return w != G.weapon and w not in G.bag); drop_arm(R, p + Vector3(0, 0, 1.3), L.pick_random()); G.hud.toast("A weapon", "It is yours for this run, if you want it.")
+	var luck := randf(); if luck < .35: Loot.weapon(G, p + Vector3(0, 0, 1.3), .1); G.hud.toast("A weapon", "It is yours for this run, if you want it.")
+	elif luck < .5: Loot.facet(G, p + Vector3(0, 0, 1.3)); G.hud.toast("A facet", "Set it in your strike, your special or your spell.")
 	elif luck < .65: G.gain(randi_range(12, 25), p); G.hero.heal(12)
 	elif luck < .78 and G.flasks < G.most_flasks(): G.flasks += 1; G.hud.toast("A flask", "Still full."); Fx.sound("mend", p)
 	else: G.pick(false, func(): pass)
@@ -74,9 +75,11 @@ static func bells(R: Realm, h: int) -> void:
 			S.i += 1; if S.i == 4: S.done = true; prize(R, "The Quiet hears you", "For a moment it remembers the song.")
 		R.spots.append({riddle = 1, p = p, r = 1.6, n = "A bell", t = "Four bells sang. Ring them back in the same order.", act = "Ring", i = 3, f = f, s = S})
 	G.hud.toast("Four bells", "Listen, then ring them in the same order."); sing.call()
-static func drop_arm(R: Realm, p: Vector3, n: String) -> void: # a weapon on the floor, turning in its own light
-	p = R.fit(p, .5, Fx.root.hall); var o := Node3D.new(); o.position = p + Vector3(0, 1.0, 0); R.add_child(o); model(o, n, Vector3.ZERO, 0, 1.6).rotation.z = .5; o.create_tween().set_loops().tween_property(o, "rotation:y", TAU, 5).as_relative(); lamp(o, Vector3(0, .6, 0), Hero.W[n].c, 2.5, 4); var s := {p = p, r = 1.5, w = n, found = 1}
-	s.f = func() -> void: R.spots.erase(s); o.queue_free(); Fx.root.hold(n)
+static func drop_arm(R: Realm, p: Vector3, n: String, M := {}) -> void: # a weapon on the floor, turning in its own light. M: how it was made
+	p = Loot.spot(Fx.root, p); if M.get("r", 0): Fx.sound("power" if M.r > 1 else "pickup", p, -4, .8)
+	var o := Node3D.new(); o.position = p + Vector3(0, 1.0, 0); R.add_child(o); model(o, n, Vector3.ZERO, 0, 1.6).rotation.z = .5; o.create_tween().set_loops().tween_property(o, "rotation:y", TAU, 5).as_relative(); lamp(o, Vector3(0, .6, 0), Loot.colour(M) if M else Hero.W[n].c, 2.5, 4); Loot.sign_(o, Loot.name_(n, M), Loot.colour(M)); if M.get("r", 0): Loot.shaft(o, Loot.colour(M), 5.0 + 2 * M.r)
+	var s := {p = p, r = 1.5, w = n, found = 1, made = M}
+	s.f = func() -> void: R.spots.erase(s); o.queue_free(); Fx.root.hold(n, M)
 	R.spots.append(s)
 # after a boss: a basin that gives back one flask. now and then its water is gold, and fills them all
 static func fountain(G: Node3D) -> void:
