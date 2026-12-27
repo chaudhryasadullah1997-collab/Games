@@ -2,7 +2,9 @@
 
 Four realms, one after another, in the browser on a computer or a phone. Version 2.7 had one realm and one hero, and this is the first step to the full game.
 
-![The Snuffer](pictures/snuffer.jpg)
+**[Play it](play/Fractured-Realms-2.8.html)**: open this file, press the download button, and double-click the file you get. · **[The full game](../Fractured-Realms)**
+
+[![The Snuffer](pictures/snuffer.jpg)](play/Fractured-Realms-2.8.html)
 
 | Realm | What is different there | Keeper |
 |---|---|---|

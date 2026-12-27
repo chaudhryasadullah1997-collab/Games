@@ -19,11 +19,12 @@ These are the files the game is made from. The finished game for Windows and And
 
 **To play one of these again:** run `bash build.sh 2.6` in the folder `Fractured-Realms`, on Linux or in WSL on Windows. It makes the Windows game from the files on GitHub. This works for 2.3 and newer. You can also open the version's `godot/game/project.godot` in [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable).
 
-## In the browser, one realm
+## In the browser, with Babylon.js
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
-| **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/8e3fe55c8d99c5765338d451ba3a207f66dc4cd4/Fractured-Realms/babylon-version) · [Play](../Fractured-Realms-2.7/play/Fractured-Realms-2.7.html) |
+| **2.8** | 27 December | Four realms, ten heroes with three weapons each, thirteen spells | [Look](../../../tree/5811f2e09e3d304d67681a5ec3ea3629edf07b6f/Fractured-Realms-Babylon) · [Play](../Fractured-Realms-Babylon/play/Fractured-Realms-2.8.html) |
+| **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/d07f841e5aab9fb05a40051cbd00292a4e720f7f/Fractured-Realms-2.7) · [Play](../../../blob/d07f841e5aab9fb05a40051cbd00292a4e720f7f/Fractured-Realms-2.7/play/Fractured-Realms-2.7.html) |
 
 **To play it now:** press *Play*, then the download button, and double-click the file you get.
 

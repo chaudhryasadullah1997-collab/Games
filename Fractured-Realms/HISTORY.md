@@ -10,7 +10,15 @@ The newest version is at the top. For each one you can read what Asad asked for,
 
 ---
 
-## One realm in the browser again (27 December)
+## In the browser again, with Babylon.js (27 December)
+
+### 2.8 · 27 December
+**Asked:** everything the earlier versions had, but better.  
+**Built:** four realms one after another: the Drowned Cathedral, the Furnace Below, the Quiet and the Glass Between Stars. Each has its own rule and its own keeper. There are ten heroes with three weapons each, thirteen spells and nineteen kinds of monsters, and the game remembers your run when you close it. It draws less for each picture than 2.7. The other realms, the hub and playing together are not in it yet. A program played whole runs, but no person has yet.
+
+![The Snuffer in version 2.8](pictures/progress/2.8-snuffer.jpg)
+
+![The heroes of version 2.8](pictures/progress/2.8-choose.jpg)
 
 ### 2.7 · 27 December
 **Asked:** make the new version with Babylon.js, an engine that runs in the browser.  
