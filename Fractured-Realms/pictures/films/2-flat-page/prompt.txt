@@ -1,0 +1,25 @@
+GLOBAL STYLE
+Dark gothic fantasy cinematic, a short film between two levels of a AAA action game. Painterly high-end 3D animation with real, worn materials. Everything is an ink drawing on old yellow paper that has come alive: brown and black pen lines, hatching, ink wash, torn paper edges, but with real depth and light. Low fog, fine film grain, anamorphic lens, 180-degree shutter, 24 fps. Serious and grand. NOT cartoon, NOT anime, NOT clean plastic 3D.
+
+REFERENCES
+@Image1 is the place and the drawing style: a crooked medieval town in brown ink on yellowed paper. Use this look for the whole film.
+@Image2 is THE FIRST DRAFT: a tall woman made of torn yellow paper, layers of paper as a dress, a face that was never finished, one hand drawn wrong. Ignore the grey background.
+
+SCENE
+An empty sheet of paper. A pen draws a street, and then the drawing that was thrown away stands up in it.
+
+SHOT 1 (0-3s)
+Close to an empty yellow sheet, camera low over the paper and moving forward. A black quill, large as a tree, scratches quickly from left to right. Behind its point the lines rise from the paper and become real: a crooked street, roofs, a lantern, a fence, exactly as in @Image1. Wet ink shines for a moment, then dries. The camera flies into the street as it is being drawn.
+HARD CUT.
+
+SHOT 2 (3-6s)
+Medium wide, eye height, 35 mm. In the middle of the drawn street the ground bulges and tears open like a page. THE FIRST DRAFT pulls herself up, sheets of paper sliding off her shoulders. She straightens to her full height, taller than the doors. Thick black ink runs from her wrong hand and spreads over the street toward the camera. She lifts her face: two unfinished pencil eyes blink and find us. The ink covers the lens. Black.
+
+LIGHT
+Soft warm lamplight from above left, as on a desk at night. Real shadows under the paper edges.
+
+SOUND
+<fast scratching quill, paper creasing and tearing, thick ink dripping>. (A single nervous violin, high and quiet.)
+
+LOCKS
+Exactly one woman. Everything stays paper and ink, no photographic skin. No other people, no hero in the picture. One clear movement at a time, real weight. No blood. No speech, no narrator, no readable text, no logo, no subtitles, no watermark.

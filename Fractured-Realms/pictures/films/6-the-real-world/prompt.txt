@@ -1,0 +1,25 @@
+GLOBAL STYLE
+Dark gothic fantasy cinematic, a short film between two levels of a AAA action game. Painterly high-end 3D animation with real, worn materials. A real modern city at night in heavy rain: wet asphalt, neon reflections in magenta and cyan, steam from the drains, photographic light but the same dark painterly mood. Low fog, fine film grain, anamorphic lens, 180-degree shutter, 24 fps. Serious and grand. NOT cartoon, NOT anime, NOT clean plastic 3D.
+
+REFERENCES
+@Image1 is the place: a rainy city with towers, a raised road and a harbour at night. Use the skyline and the colours.
+@Image2 is THE LANDLORD: a black alley cat as large as a truck, scarred fur, torn ears, round yellow eyes like headlights. Ignore the grey background and the pose.
+
+SCENE
+A hundred years later. Nobody here knows what lies under the street. One of them does.
+
+SHOT 1 (0-3s)
+Street level, 28 mm, the camera moves slowly forward down an empty crossing in the rain of @Image1. Traffic lights change for nobody. Neon signs without letters flicker and shine double in the puddles. In a stairwell window on the left hangs a small round stained-glass window, glowing softly in teal and amber. As the camera passes it, all the street lights behind us go out, one after the other.
+HARD CUT.
+
+SHOT 2 (3-6s)
+Low angle, 35 mm. At the end of a dark alley two round yellow headlights switch on. Rain falls through their beams. We hear an engine, very deep. The lights blink, and they are eyes. THE LANDLORD steps out over a parked taxi; the roof bends under one paw and the alarm lights flash orange. Wet fur, breath like steam. It lowers its head until the eyes fill the picture, and the pupils close to thin lines. Black.
+
+LIGHT
+Magenta and cyan neon from the sides, orange flashes from the taxi, yellow light from the eyes.
+
+SOUND
+<heavy rain on asphalt, buzzing neon, a traffic light clicking>, <an engine idling that turns into a giant purr>, <metal bending, car alarm, one low growl>. (No music until the growl, then one deep synth note.)
+
+LOCKS
+Exactly one cat, four legs, one tail. Signs have no readable letters. No blood. No other people, no hero in the picture. One clear movement at a time, real weight. No blood. No speech, no narrator, no readable text, no logo, no subtitles, no watermark.

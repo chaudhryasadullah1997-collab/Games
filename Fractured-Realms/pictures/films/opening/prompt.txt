@@ -1,0 +1,54 @@
+GLOBAL STYLE
+Dark gothic fantasy cinematic, the opening film of a AAA action game. Painterly high-end 3D animation with real materials: wet black stone, pitted rust, soaked wool, melted candle wax, thick hand-blown glass. Deep teal and black shadows against small sources of warm orange fire. Low fog, drifting embers, fine film grain, anamorphic lens, 180-degree shutter, 24 fps. Serious, sad and grand. NOT cartoon, NOT anime, NOT clean plastic 3D, NOT bright daylight.
+
+STORY
+A glassmaker poured her drowning town into one great window, then let it fall. Three strangers walk into the broken pieces to find out why.
+
+CHARACTERS
+@Image1 is LAMPLIGHTER: tall man, hood, pale tired face, long blue-grey torn coat, leather belts, heavy boots. Carries a small iron lantern and a long straight sword.
+@Image2 is LEADSMITH: huge knight in dented full plate, closed helmet with one dark slit. Carries a two-handed iron hammer as long as a man.
+@Image3 is WATCHER: slim, cloak of black feathers, an oval mirror instead of a face. Carries a tall bow.
+@Image4 is ISAUDE: old glassmaker, white hair, half of her face is cracked glass, a halo of broken stained glass behind her head, black layered dress.
+Use only the person from each picture. Ignore the plain backgrounds and the arms-out poses.
+
+PLACES
+@Image5 is the great round window: black lead lines, teal, violet and amber glass.
+@Image6 is the drowned cathedral under a teal moon, water to the knee.
+@Image7 is the furnace hall: black iron arches, rivers of molten glass.
+@Image8 is the observatory between the stars: brass rings, broken marble floor, violet nebula.
+
+SHOT 1 (0-4s) THE WAVE
+Extreme wide, high above a small harbour town at night. Slate roofs shine with rain, about a hundred windows glow amber, one church tower stands in the middle. Behind the town a black wave rises, three times higher than the tower, white foam tearing off its edge. The camera pushes slowly forward and down over the roofs toward it. One after another, from the sea inward, the windows go dark. End: the wave leans over the last lit window.
+HARD CUT.
+
+SHOT 2 (4-8s) THE POURING
+Inside @Image7. Medium shot, 50 mm, eye height. ISAUDE stands left, facing right, both hands on a long iron ladle. She tips it slowly. A thick ribbon of glowing orange glass pours down, heavy as honey, and inside it tiny houses, tiny boats and a tiny church tower turn and glow. Slow push in to a close-up of her face. The fire lights the skin side; the glass side reflects the falling town. She blinks once. A single drop of glass runs down her cheek and hardens.
+HARD CUT.
+
+SHOT 3 (8-12s) THE FALL
+Low angle, 24 mm. @Image5, five metres wide, stands upright on a black cliff against the moon. ISAUDE, very small beside it, holds its edge with both hands. She lets go and lowers her arms. The window tips forward over the camera, slowly at first, its colours sweeping over the wet rock. From second 10 extreme slow motion: it hits the rock, cracks race out from the centre along the lead lines, and it bursts into hundreds of thick shards that fly past the lens. Each has weight, spins, and catches the moonlight once.
+HARD CUT.
+
+SHOT 4 (12-16s) THE PIECES
+Silent dark space. The camera glides forward between huge floating shards that turn slowly. Inside the first, @Image6 with moving water. Inside the second, @Image8 with turning brass rings. Inside the third, @Image7 with falling fire. The worlds have true depth, as if seen through a window. The camera heads for a stone bridge, broken off in mid-air, where one small orange light is walking.
+HARD CUT.
+
+SHOT 5 (16-20s) THE LIGHT
+Tracking shot from behind at shoulder height, 35 mm. LAMPLIGHTER walks along the broken bridge toward the shard that holds @Image6, twice his height. Wet coat hem swings, boots land with weight, the lantern sways and its light moves over the stones. He stops, lifts his free hand and lays the palm on the glass. Orange light spreads from his fingers through the lead lines. The glass softens and opens in slow rings, like water. He steps through.
+HARD CUT.
+
+SHOT 6 (20-25s) THE FIGHT
+Inside @Image6, low camera just above the water, 28 mm. LAMPLIGHTER stands centre, knee-deep, facing right. Three knights in rusted armour rise from the water, streams running out of their helmets. He draws the long sword; fire runs along the edge from hilt to point. The nearest knight thrusts a spear from the right. He slips under it with one low dash to the right, plants his front foot, and cuts upward once with both arms, shoulders and hips turning together. The knight breaks apart into rust, orange sparks and pieces of coloured glass that rain into the water. The camera moves with him and shakes once, on the hit. Real weight, clear follow-through, real speed, no floating.
+HARD CUT.
+
+SHOT 7 (25-30s) THE MAKER
+Wide shot from behind, slow crane up. Exactly three heroes stand side by side on the broken bridge: WATCHER left with the bow, LAMPLIGHTER centre with lantern and burning sword, LEADSMITH right, hammer resting on the stone. Cloaks and feathers pull in the wind. In front of them the floating shards gather, turn and lock together into the head and shoulders of ISAUDE, as tall as a cathedral, the halo of @Image5 turning behind her head. Her eyes are closed. The three look very small. At second 29 she opens her eyes, two circles of white light, and the light washes over the heroes. Cut to black.
+
+LIGHT
+Moonlight always comes from behind, cold teal. Fire, lantern and molten glass are the only warm light, and they light the nearest faces and wet surfaces. Faces stay readable.
+
+SOUND
+<rain, deep sea, one slow church bell> in shot 1. <roaring furnace, thick glass pouring> in shot 2. Total silence from second 10 until the window hits, then <a huge glass crash with a long ringing tail>. <Footsteps on wet stone, creaking lantern> in shot 5. <Sword drawn, fire catching, spear passing, one heavy metal blow, glass rain> in shot 6. (Solo cello, low church choir; heavy slow drums from second 20; everything stops on the cut to black.)
+
+LOCKS
+Same faces, clothes and weapons in every shot. One LAMPLIGHTER only, exactly three heroes in shot 7. Normal hands, weapons held firmly in the fist. No blood. No speech, no narrator, no readable text, no logo, no subtitles, no watermark.

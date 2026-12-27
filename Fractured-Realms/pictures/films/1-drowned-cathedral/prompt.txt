@@ -1,0 +1,25 @@
+GLOBAL STYLE
+Dark gothic fantasy cinematic, a short film between two levels of a AAA action game. Painterly high-end 3D animation with real, worn materials. Wet black stone, moss, rust. Deep teal moonlight, a few small amber lamps. Low fog, fine film grain, anamorphic lens, 180-degree shutter, 24 fps. Serious and grand. NOT cartoon, NOT anime, NOT clean plastic 3D.
+
+REFERENCES
+@Image1 is the place: a drowned gothic cathedral under a teal moon. Use the buildings, the water and the light.
+@Image2 is THE SNUFFER: a giant thin drowned man, grey-green skin, rags, a huge tarnished brass candle snuffer covers his whole head down to the mouth. Ignore the grey background and the pose.
+
+SCENE
+A row of harbour lamps burns above black water. Something walks along it and puts them out.
+
+SHOT 1 (0-3s)
+Wide shot, 28 mm, camera just above the water, gliding slowly forward down the flooded nave of @Image1. On both sides iron lamps burn on poles and their light trembles on the water. Broken pews drift past. At the far end the lamps begin to go out, one pair after the other, coming closer to the camera. After each pair, the dark behind it is complete.
+HARD CUT.
+
+SHOT 2 (3-6s)
+Low angle, 35 mm. Only one lamp is left, in the foreground on the right. Slow heavy steps make rings in the water. THE SNUFFER comes out of the dark, four metres tall, water running off his arms, his brass hood shining in the last light. He stops, bends down slowly from the hips toward the lamp until the brass almost touches the glass. The flame shrinks to a blue point. He tilts his head at the camera. The flame goes out. Black.
+
+LIGHT
+Cold moonlight from behind, warm lamplight from the side. The last flame is the only light on his chest and hood.
+
+SOUND
+<dripping water in a huge hall, water pushed aside by slow steps, one iron creak, a small hiss when the flame dies>. (One low cello note that stops with the flame.)
+
+LOCKS
+Exactly one creature. His face stays hidden under the brass. No other people, no hero in the picture. One clear movement at a time, real weight. No blood. No speech, no narrator, no readable text, no logo, no subtitles, no watermark.
