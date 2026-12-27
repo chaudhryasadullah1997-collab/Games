@@ -31,12 +31,12 @@ These are the files the game is made from. The finished game for Windows and And
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
 | **6.2** | 24 December | Heroes and realms of stained glass | [Look](../../../tree/d24f0f907c7508cf1e42b8badc52dca19b3fe6c1/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/d24f0f907c7508cf1e42b8badc52dca19b3fe6c1.zip) |
-| **6** | 24 December | The first stained-glass look | [Look](../../../tree/fractured-realms-browser-6/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-6.zip) |
+| **6** | 24 December | The first stained-glass look | [Look](../../../tree/ce624d4d7bb02a0f9c4917bfe2c76b60b937e74f/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/ce624d4d7bb02a0f9c4917bfe2c76b60b937e74f.zip) |
 | **5.1** | 23 December | Recorded movement and real light | [Look](../../../tree/1df84d0db4e51cf53a1265e5dafcf607a9cc6af2/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/1df84d0db4e51cf53a1265e5dafcf607a9cc6af2.zip) |
 | **4.1** | 23 December | The first in 3D | [Look](../../../tree/c66895fbadb9f0756f3ed029052abe5ce8483c2f/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/c66895fbadb9f0756f3ed029052abe5ce8483c2f.zip) |
-| **3** | 23 December | Better mechanics | [Look](../../../tree/fractured-realms-browser-3/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-3.zip) |
-| **2** | 23 December | Combat like Hades, four players | [Look](../../../tree/fractured-realms-browser-2/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-2.zip) |
-| **1** | 23 December | The very first game | [Look](../../../tree/fractured-realms-browser-1/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-1.zip) |
+| **3** | 23 December | Better mechanics | [Look](../../../tree/e59c43ebfa51d14e929ce284e1299b99a045d5b9/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/e59c43ebfa51d14e929ce284e1299b99a045d5b9.zip) |
+| **2** | 23 December | Combat like Hades, four players | [Look](../../../tree/4931f2942ac2e994cf07c1bb64988136b75e5ff3/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/4931f2942ac2e994cf07c1bb64988136b75e5ff3.zip) |
+| **1** | 23 December | The very first game | [Look](../../../tree/57089df147a3f00b827b8c1d00719ee2331c7551/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/57089df147a3f00b827b8c1d00719ee2331c7551.zip) |
 
 **To play 6.2 now:** open [this file](browser-version/play/Fractured-Realms.html), press the download button, and double-click the file you get. Playing online does not work in it, playing together on one screen does.
 
