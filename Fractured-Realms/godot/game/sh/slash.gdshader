@@ -1,0 +1,14 @@
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
+// the trail of a blow. UV.x runs along the swing, UV.y from the inside out
+instance uniform float t = 0.;
+instance uniform vec4 col : source_color = vec4(1., .55, .2, 1.);
+float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i + vec2(1., 0.), vec2(12.9, 78.2)), dot(i + vec2(0., 1.), vec2(12.9, 78.2)), dot(i + 1., vec2(12.9, 78.2)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+void fragment() {
+	float head = t * 1.9, x = UV.x, back = head - x, on = step(0., back) * exp(-back * 2.6);
+	float y = UV.y, thin = smoothstep(0., .25, x) * smoothstep(1.02, .9, x);
+	float body = pow(clamp(y, 0., 1.), 2.4) * smoothstep(1., .93, y) + smoothstep(.07, 0., abs(y - .9)) * 1.4;
+	float streak = .55 + .75 * n2(vec2(x * 5. - t * 6., y * 22.));
+	float a = body * streak * on * thin * (1. - smoothstep(.55, 1., t));
+	ALBEDO = mix(col.rgb, vec3(1.), smoothstep(.75, 1., y) * .45 * on) * a * 2.2;
+}
