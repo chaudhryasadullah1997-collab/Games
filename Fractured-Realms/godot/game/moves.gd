@@ -7,7 +7,7 @@ static func skel_of(n: Node) -> Skeleton3D: return n.find_children("*", "Skeleto
 static func player_of(n: Node) -> AnimationPlayer: return n.find_children("*", "AnimationPlayer", true, false)[0]
 static func bone_of(a: Animation, i: int) -> String: return str(a.track_get_path(i).get_concatenated_subnames())
 # seen from the side a blow has to go up or down: from left to right it is a line
-const UPRIGHT := {right = "over", left = "rise", hook = "rise"}
+const UPRIGHT := {right = "over", left = "rise", hook = "rise", Sword_Regular_A = "Sword_Light_D", Sword_Regular_B = "Sword_UpperCut", Sword_Light_A = "Sword_Light_D", Sword_Light_B = "Sword_UpperCut", Sword_Heavy_A = "Sword_Heavy_D", Sword_Heavy_B = "Sword_UpperCut", Sword_Heavy_C = "Sword_Heavy_D", Sword_Regular_C = "Sword_Light_D", Sword_Light_C = "Sword_GroundPound", Sword_Dash = "Sword_Light_D"}
 static func library(cls: String, weapon: String, own: Skeleton3D, root: Node, side := false) -> AnimationLibrary:
 	var id := cls + weapon + str(side); if made.has(id): return made[id]
 	var from: Node = load("res://hero/%s.glb" % OWNER[weapon]).instantiate(); var S := skel_of(from); var P := player_of(from); var L := AnimationLibrary.new()
@@ -29,7 +29,7 @@ static func library(cls: String, weapon: String, own: Skeleton3D, root: Node, si
 	from.free(); var P2: Dictionary = {}; var Z: Array = PLAN.get(weapon, []).duplicate(true); if Z: P2 = Z.back()
 	if side: for q in Z.slice(0, -1) + [P2.get("dash", []), P2.get("special", [])]: if q: q[0] = UPRIGHT.get(q[0], q[0])
 	if weapon in ["kiln", "cutters"]: P2.pair = 1
-	var I: Animation = L.get_animation("idle"); P2.hip = I.position_track_interpolate(range(I.get_track_count()).filter(func(i): return bone_of(I, i) == "hips" and I.track_get_type(i) == Animation.TYPE_POSITION_3D)[0], 0) # how high the body stands; the rest pose lies in the floor
+	var I: Animation = L.get_animation("idle"); P2.hip = hip_of(I) # how high the body stands; the rest pose lies in the floor
 	stand(own, root, I, weapon)
 	var H: Array = Hero.W[weapon].get("tm", [[.12, .4, 0]]) # the blows themselves
 	var put := func(n: String, a: Animation) -> void:
@@ -57,6 +57,7 @@ const STAND := {
 	pavise = [Vector3(.02, -.16, .19), Vector3(.05, .05, 1), Vector3.UP, LOOSE], owl = [Vector3(-.1, -.2, .1), Vector3(-.5, -.1, .85), Vector3.UP, LOOSE], shears = [Vector3(-.03, -.2, .15), Vector3(.45, .55, .7), Vector3(0, .7, -.7), LOOSE], whip = [Vector3(-.09, -.21, .1), Vector3(-.35, -.35, .85), Vector3(0, .9, .4), Vector3(.05, -.17, .15)],
 	clapper = [Vector3(.0, -.17, .17), Vector3(-.5, .68, -.5), Vector3(.5, .7, .4), LOOSE], fork = [Vector3(-.03, -.16, .17), Vector3(-.3, .9, .3), Vector3(1, .1, .2), LOOSE], brush = [Vector3(-.03, -.16, .17), Vector3(-.38, .9, .2), Vector3(0, .2, -1), LOOSE], drafts = [Vector3(-.03, -.13, .18), Vector3(.1, 0, 1), Vector3.UP, Vector3(.0, -.12, .17)],
 	wheel = [Vector3(.0, -.2, .13), Vector3(.35, .1, .9), Vector3.UP, LOOSE], telescope = [Vector3(.0, -.16, .13), Vector3(.35, .25, .85), Vector3.UP, LOOSE], blowpipe = [Vector3(.0, -.16, .17), Vector3(.35, .45, .8), Vector3.UP, LOOSE], greatpane = [Vector3(.0, -.18, .16), Vector3(-.5, .7, -.45), Vector3(.5, .7, .4), LOOSE]}
+static func hip_of(I: Animation) -> Vector3: return I.position_track_interpolate(range(I.get_track_count()).filter(func(i): return bone_of(I, i) == "hips" and I.track_get_type(i) == Animation.TYPE_POSITION_3D)[0], 0)
 static func stand(own: Skeleton3D, root: Node, a: Animation, weapon: String) -> void:
 	var P: Array = STAND[weapon]; var path := str(root.get_path_to(own)) + ":"; var tr := {}; var body := {}
 	for i in range(a.get_track_count() - 1, -1, -1): if bone_of(a, i) in ["arm_l", "fore_l", "hand_l", "arm_r", "fore_r", "hand_r", "weapon", "weapon2"]: a.remove_track(i)
@@ -110,13 +111,13 @@ const BLOWS := {
 	flick = [[1, -46, 84, .22, -30, 132, -22, -6, 0, 0, .4], [2, -2, 8, .29, 0, 6, 26, 14, 0, .03, .9], [3, 4, -6, .27, 6, -14, 26, 14, 0, .03, .8]], aim = [[1, -14, 12, .27, 0, 2, -24, 2, 0, .02, .7], [2, -15, 17, .235, 0, 13, -30, -3, 0, .02, .7], [3, -14, 13, .265, 0, 4, -25, 1, 0, .02, .7]], ring = [[1, -30, 58, .27, 0, 42, -20, -4, 0, 0, .3], [2, -4, 26, .29, 0, -46, 20, 10, 0, .02, .7], [3, -8, 34, .28, 0, 30, 10, 6, 0, .01, .5]]}
 # what each weapon does, blow by blow. two: how far down the shaft the other hand holds. m: done with the other side
 const PLAN := {
-	kiln = [["punch"], ["punch", "m"], ["hook"], ["over", "both"], {dash = ["punch", "both"], special = ["rise"]}], blade = [["right"], ["left"], ["over"], {dash = ["jab"], special = ["left"], two = -.1}], cutters = [["right"], ["right", "m"], ["left"], ["left", "m"], ["spin", "both"], {dash = ["spin", "both"], special = ["right", "both"]}],
-	spear = [["jab"], ["low"], ["spin"], {dash = ["jab"], special = ["jab"], two = -.24}], rapier = [["jab"], ["low"], ["jab"], ["jab"], {dash = ["jab"], special = ["jab"]}], scythe = [["right"], ["left"], ["spin"], {dash = ["right"], special = ["spin"], two = .26, flip = 1}],
-	maul = [["over"], {dash = ["over"], special = ["over"], two = -.2}], anchor = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"], two = -.16}],
-	staff = [["flick"], {two = -.18}], needle = [["flick"], {}], bell = [["ring"], {up = 1}], prism = [["aim"], {up = 1}], crossbow = [["aim"], {two = .17, up = 1}],
-	pole = [["jab"], ["rise"], ["spin"], {dash = ["jab"], special = ["over"], two = -.24}], censer = [["right"], ["left"], ["spin"], {dash = ["spin"], special = ["spin"]}], candles = [["flick"], {}], shards = [["flick"], {}], pavise = [["punch"], ["hook"], ["over"], {dash = ["punch"], special = ["punch"], up = 1}], owl = [["left"], {}],
-	shears = [["low"], ["right"], ["over"], {dash = ["jab"], special = ["jab"], two = -.14}], whip = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"]}], clapper = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"], two = -.14}], fork = [["jab"], ["rise"], ["jab"], {dash = ["jab"], special = ["low"], two = -.2}],
-	brush = [["left"], ["right"], ["spin"], {dash = ["spin"], special = ["rise"], two = -.26}], drafts = [["ring"], {up = 1}], wheel = [["jab"], ["low"], ["jab"], ["low"], ["jab"], ["over"], {dash = ["jab"], special = ["low"], two = -.09, up = 1}], telescope = [["aim"], {two = .17, up = 1}], blowpipe = [["aim"], {two = -.2, up = 1}], greatpane = [["right"], ["left"], ["over"], {dash = ["spin"], special = ["over"], two = -.11}]}
+	kiln = [["Punch_Jab"], ["Punch_Cross"], ["Melee_Hook"], ["Melee_Uppercut"], {dash = ["Melee_Hook"], special = ["Melee_Uppercut"]}], blade = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Regular_C"], {dash = ["Sword_Dash"], special = ["Sword_UpperCut"]}], cutters = [["Sword_Light_A"], ["Sword_Light_B"], ["Sword_Light_A", "m"], ["Sword_Light_B", "m"], ["Sword_Light_C", "turn"], {dash = ["Sword_Dash", "turn"], special = ["Sword_UpperCut"]}],
+	spear = [["Sword_Dash", "point"], ["Melee_Hook", "point"], ["Sword_Heavy_C", "turn"], {dash = ["Punch_Cross", "point"], special = ["Punch_Cross", "point"], two = -.24}], rapier = [["Punch_Cross", "point"], ["Melee_Hook", "point"], ["Punch_Cross", "point"], ["Sword_Dash"], {dash = ["Punch_Cross", "point"], special = ["Sword_Light_D"]}], scythe = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_C", "turn"], {dash = ["Sword_Heavy_A"], special = ["Sword_Heavy_C", "turn"], two = .26, flip = 1}],
+	maul = [["Sword_Heavy_D"], {dash = ["Sword_GroundPound"], special = ["Sword_GroundPound"], two = -.2}], anchor = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.16}],
+	staff = [["OverhandThrow"], {two = -.18}], needle = [["flick"], {}], bell = [["ring"], {up = 1}], prism = [["aim"], {up = 1}], crossbow = [["aim"], {two = .17, up = 1}],
+	pole = [["Sword_Dash", "point"], ["Sword_UpperCut"], ["Sword_Heavy_C", "turn"], {dash = ["Punch_Cross", "point"], special = ["Sword_Heavy_D"], two = -.24}], censer = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Regular_C", "turn"], {dash = ["Sword_Light_C", "turn"], special = ["Sword_Regular_C", "turn"]}], candles = [["OverhandThrow"], {}], shards = [["OverhandThrow"], {}], pavise = [["punch"], ["hook"], ["over"], {dash = ["punch"], special = ["punch"], up = 1}], owl = [["OverhandThrow"], {}],
+	shears = [["Sword_Dash", "point"], ["Sword_Heavy_A"], ["Sword_Heavy_D"], {dash = ["Punch_Cross", "point"], special = ["Punch_Cross", "point"], two = -.14}], whip = [["Sword_Regular_A"], ["Sword_Regular_B"], ["Sword_Light_D"], {dash = ["Sword_Light_C", "turn"], special = ["OverhandThrow"]}], clapper = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.14}], fork = [["Sword_Dash", "point"], ["Sword_UpperCut"], ["Melee_Hook", "point"], {dash = ["Punch_Cross", "point"], special = ["Punch_Cross", "point"], two = -.2}],
+	brush = [["Sword_Heavy_B"], ["Sword_Heavy_A"], ["Sword_Heavy_C", "turn"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_UpperCut"], two = -.26}], drafts = [["ring"], {up = 1}], wheel = [["jab"], ["low"], ["jab"], ["low"], ["jab"], ["over"], {dash = ["jab"], special = ["low"], two = -.09, up = 1}], telescope = [["aim"], {two = .17, up = 1}], blowpipe = [["aim"], {two = -.2, up = 1}], greatpane = [["Sword_Heavy_A"], ["Sword_Heavy_B"], ["Sword_Heavy_D"], {dash = ["Sword_Heavy_C", "turn"], special = ["Sword_GroundPound"], two = -.11}]}
 static func out(yaw: float, up: float) -> Vector3: var a := deg_to_rad(yaw); var p := deg_to_rad(up); return Vector3(sin(a) * cos(p), sin(p), cos(a) * cos(p))
 static func frame_(d: Vector3, side: Vector3) -> Basis: d = d.normalized(); var n := d.cross(side).normalized(); return Basis(d, n, d.cross(n))
 # the arm bends at the elbow so that the hand gets where it has to be. gives the turn of both bones, seen from the chest
@@ -124,6 +125,49 @@ static func arm(S: Vector3, a: Vector3, b: Vector3, goal: Vector3, pole: Vector3
 	var d := goal - S; var la := a.length(); var lb := b.length(); var l := clampf(d.length(), absf(la - lb) + .01, (la + lb) * .995); d = d.normalized(); var x := (la * la - lb * lb + l * l) / (2 * l); var y := sqrt(maxf(0, la * la - x * x)); var off := (pole - d * pole.dot(d)).normalized(); var e := d * x + off * y; var h := d * l
 	var rest := a.cross(b); var now := e.cross(h - e); if now.length() < 1e-5: now = d.cross(off)
 	var A := frame_(e, now) * frame_(a, rest).transposed(); var B := frame_(h - e, now) * frame_(b, rest).transposed(); return [A.orthonormalized(), (A.transposed() * B).orthonormalized(), S + h]
+# ---------- blows of people, not made here: Quaternius' animation library (CC0), by tools/swings.py. [wound up at, strikes at, ends at, how it comes back] in its own seconds ----------
+const CLIPS := {
+	Sword_Regular_A = [.13, .24, .43, "Sword_Regular_A_Rec"], Sword_Regular_B = [.15, .25, .53, "Sword_Regular_B_Rec"], Sword_Regular_C = [.45, .65, 2.0, ""],
+	Sword_Heavy_A = [.3, .48, .73, "Sword_Heavy_A_Rec"], Sword_Heavy_B = [.2, .42, .5, "Sword_Heavy_B_Rec"], Sword_Heavy_C = [.33, .53, .7, "Sword_Heavy_C_Rec"], Sword_Heavy_D = [.4, .6, 2.33, ""],
+	Sword_Light_A = [.0, .2, .37, "Sword_Light_A_Rec"], Sword_Light_B = [.14, .25, .43, "Sword_Light_B_Rec"], Sword_Light_C = [.37, .47, .87, "Sword_Light_C_Rec"], Sword_Light_D = [.0, .23, 1.67, ""],
+	Sword_UpperCut = [.1, .22, .7, ""], Sword_GroundPound = [.1, .32, 1.17, ""], Sword_Dash = [.18, .32, 1.57, ""], Sword_Attack = [.33, .39, 1.53, ""], Sword_Aerial_A = [.13, .24, .4, "Sword_Regular_A_Rec"], Sword_Aerial_B = [.2, .33, .57, "Sword_Regular_B_Rec"],
+	Punch_Jab = [.05, .15, .87, ""], Punch_Cross = [.1, .21, 1.0, ""], Melee_Hook = [.15, .25, .47, "Melee_Hook_Rec"], Melee_Uppercut = [.13, .25, 1.07, ""], OverhandThrow = [.1, .36, 1.0, ""], Shield_Dash = [.0, .08, 1.1, ""], Shield_OneShot = [.0, .1, .83, ""], TreeChopping_Loop = [.03, .13, .97, ""], Zombie_Scratch = [.35, .55, 1.8, ""], Spell_Simple_Shoot = [.0, .07, .5, ""]}
+static var film := {}
+static func swing(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: float, d: float) -> Animation:
+	if film.is_empty(): film = (load("res://hero/swings.json") as JSON).data
+	var C: Array = CLIPS[parts[0]]; var F: Array = film[parts[0]]; var Z: Array = film[C[3]] if C[3] else []; var low: float = film.Sword_Idle[0][13]; var m := "m" in parts; var turn := "turn" in parts; var X := Vector3(-1, 1, 1) if m else Vector3.ONE
+	var L := maxf(d, h + .12) + .34; var from: float = maxf(C[0], C[1] - h * 2.2); var left: float = C[2] - C[1] + Z.size() / 30.0; var quick := .16 # after the blow it runs on as recorded for a moment, then it hurries home
+	var A := Animation.new(); A.length = L; var tr := {}; var path := str(root.get_path_to(own)) + ":"
+	for b in ["hips", "chest", "head", "arm_l", "fore_l", "arm_r", "fore_r", "hand_l", "hand_r", "leg_l", "shin_l", "foot_l", "leg_r", "shin_r", "foot_r", "weapon", "weapon2"]: tr[b] = A.add_track(Animation.TYPE_ROTATION_3D); A.track_set_path(tr[b], NodePath(path + b))
+	for b in ["hips", "weapon", "weapon2"]: tr[b + "+"] = A.add_track(Animation.TYPE_POSITION_3D); A.track_set_path(tr[b + "+"], NodePath(path + b))
+	var o := func(b: String) -> Vector3: return own.get_bone_rest(own.find_bone(b)).origin
+	var leg: float = (o.call("shin_l") as Vector3).length() + (o.call("foot_l") as Vector3).length()
+	for f in int(L * 60) + 1:
+		var t := minf(L, f / 60.0); var s: float = lerpf(from, C[1], t / h) if t < h else C[1] + (minf(t - h, quick) + maxf(0, t - h - quick) * minf(1.8 if Z else 1.4, maxf(1, (left - quick) / maxf(.05, L - h - quick)))); var x: float = s * 30.0; var W := F
+		if x > F.size() - 1 and Z: x -= F.size() - 1; W = Z
+		var Y := Basis(Vector3.UP, TAU * smoothstep(h * .3, h + .2, t) * (-1 if m else 1)) if turn else Basis() # once round
+		var i := clampi(int(x), 0, W.size() - 1); var a: Array = W[i]; var b: Array = W[mini(i + 1, W.size() - 1)]; var u := clampf(x - i, 0, 1)
+		var q := func(k: int) -> Basis: var r := Quaternion(a[k], a[k + 1], a[k + 2], a[k + 3]).normalized().slerp(Quaternion(b[k], b[k + 1], b[k + 2], b[k + 3]).normalized(), u); return Y * Basis(Quaternion(r.x, -r.y, -r.z, r.w) if m else r)
+		var v := func(k: int) -> Vector3: return Y * (Vector3(a[k], a[k + 1], a[k + 2]).lerp(Vector3(b[k], b[k + 1], b[k + 2]), u) * X)
+		var hips: Basis = q.call(0); var chest: Basis = q.call(4); var go: Vector3 = v.call(12); var pt := (smoothstep(0, h * .7, t) * (1 - smoothstep(d, L, t))) if "point" in parts else 0.0; var ho: Vector3 = P.hip + Vector3(go.x * .5, go.y - low, go.z * .5) * leg; var co: Vector3 = ho + hips * o.call("chest")
+		A.rotation_track_insert_key(tr.hips, t, hips.get_rotation_quaternion()); A.position_track_insert_key(tr["hips+"], t, ho); A.rotation_track_insert_key(tr.chest, t, (hips.transposed() * chest).get_rotation_quaternion()); A.rotation_track_insert_key(tr.head, t, (chest.transposed() * (q.call(8) as Basis)).get_rotation_quaternion())
+		var grip := {}
+		for sd in ["r", "l"]: # the armed hand first, the other one may hold the shaft
+			if m: sd = "l" if sd == "r" else "r"
+			var k := 15 if (sd == "l") != m else 27; var S: Vector3 = co + chest * o.call("arm_" + sd); var up: Vector3 = chest * o.call("fore_" + sd); var lo: Vector3 = chest * o.call("hand_" + sd); var len_ := up.length() + lo.length()
+			var goal: Vector3 = S + (v.call(k) as Vector3) * len_; var dir: Vector3 = (v.call(k + 6) as Vector3).normalized(); if pt > 0: dir = dir.slerp(Vector3(.05, .04, 1).normalized(), pt)
+			var second: bool = not grip.is_empty(); if second and P.has("two"): goal = grip.p + grip.d * P.two
+			var r := arm(S, up, lo, goal, v.call(k + 3)); var qa: Basis = chest.transposed() * r[0] * chest; var qb: Basis = chest.transposed() * r[1] * chest
+			A.rotation_track_insert_key(tr["arm_" + sd], t, qa.get_rotation_quaternion()); A.rotation_track_insert_key(tr["fore_" + sd], t, qb.get_rotation_quaternion()); A.rotation_track_insert_key(tr["hand_" + sd], t, Quaternion())
+			if not second: grip = {p = r[2], d = dir}
+			if second and not P.has("pair"): continue
+			var y: Vector3 = v.call(k + 9); if pt > 0: y = y.lerp(Vector3.UP, pt)
+			y = (y - dir * y.dot(dir)).normalized() * (-1.0 if P.has("flip") else 1.0); var w := "weapon" if sd == "r" else "weapon2"
+			A.rotation_track_insert_key(tr[w], t, Basis(dir, y, dir.cross(y)).get_rotation_quaternion()); A.position_track_insert_key(tr[w + "+"], t, r[2] + (r[2] - S).normalized() * .035)
+		for sd in ["l", "r"]:
+			var k := 39 if (sd == "l") != m else 51; var th: Basis = q.call(k); var ca: Basis = q.call(k + 4)
+			A.rotation_track_insert_key(tr["leg_" + sd], t, (hips.transposed() * th).get_rotation_quaternion()); A.rotation_track_insert_key(tr["shin_" + sd], t, (th.transposed() * ca).get_rotation_quaternion()); A.rotation_track_insert_key(tr["foot_" + sd], t, (ca.transposed() * (q.call(k + 8) as Basis)).get_rotation_quaternion())
+	return A
 static func at_time(K: Array, t: float) -> Array:
 	var i := 0
 	while i < K.size() - 2 and t > K[i + 1][0]: i += 1
@@ -132,6 +176,7 @@ static func at_time(K: Array, t: float) -> Array:
 	return R
 # h: when it hits, d: when the next one may start
 static func blow(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: float, d: float) -> Animation:
+	if CLIPS.has(parts[0]): return swing(own, root, parts, P, h, d)
 	var K := [IDLE.duplicate()]; for m in BLOWS[parts[0]]: K.append(m.duplicate())
 	K.append(IDLE.duplicate()); var T := [0.0, h * .6, h + minf(.09, h * .8), maxf(d, h + .12), maxf(d, h + .12) + .3]; for i in 5: K[i][0] = T[i]
 	if parts[0] in ["draw", "hang"]: K[4] = K[3].duplicate(); K[4][0] = T[4]

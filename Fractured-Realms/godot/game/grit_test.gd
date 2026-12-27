@@ -10,7 +10,8 @@ func go() -> void:
 		G.foes.clear(); var e = G.spawn(k, 0); e.mhp = 1e7; e.hp = 1e7; e.poise = 1e7; var still := 0; var blows := 0; var was := ""; G.hero.mhp = 1e7; G.hero.hp = 1e7; var hp: float = G.hero.hp; var hurt := 0; var free_ := 0; var g := 0.0
 		for i in 900: # 15 seconds: a stun every half second, thrown up every three
 			await process_frame; if G.state == "boon": G.take(G.offer(3, false)[0])
-			G.fight = true; if i % 30 == 0 and e.born <= 0: e.stun = maxf(e.stun, .45); G.hit(e, 5, {w = 1, kn = 60})
+			if not is_instance_valid(e): break # the game took it away: it stood out of reach
+			G.dull = 0; G.fight = true; if i % 30 == 0 and e.born <= 0: e.stun = maxf(e.stun, .45); G.hit(e, 5, {w = 1, kn = 60})
 			if i % 180 == 0: e.lift = maxf(e.lift, 1.0)
 			still += int(e.calm()); if e.state == "wind" and was != "wind": blows += 1
 			if e.grit > g: free_ += 1

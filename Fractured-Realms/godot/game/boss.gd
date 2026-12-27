@@ -45,7 +45,7 @@ func chandelier(to: Vector3, d: float, _dt: float) -> void:
 			wind(.8, func(): for i in 10: G.bolt(mouth(), Vector3.RIGHT.rotated(Vector3.BACK, i * TAU / 10) * 4.5, D.d * .7, Color(1, .5, .3), .24, 3.0, D.n), .8)
 func swoop(n: int) -> void:
 	if dead or calm(): return
-	var v: Vector3 = G.hero.position + Vector3(0, .8, 0) - mouth(); v.z = 0; v = v.normalized(); var nn := Fx.warn(mouth(), v, 11, .95); warns.append({n = nn, t = 0.0, m = .6, f = Callable(), free = false}); wind(.6, func(): dash(v, 1150, .5, D.d); if n > 1: G.later(.7, swoop.bind(n - 1)), .4)
+	var v: Vector3 = G.hero.position + Vector3(0, .8, 0) - mouth(); v.z = 0; v = v.normalized(); var nn := Fx.warn(mouth(), v, 11, .95); warns.append({n = nn, t = 0.0, m = .6, f = Callable(), free = false}); wind(.6, func(): dash(v, 1150, .5, D.d); G.later(.7, swoop.bind(n - 1) if n > 1 else rows.tired), .4)
 
 # ---- The Choir: every note is a ring. Step through them ----
 func choir(to: Vector3, _d: float, _dt: float) -> void:
@@ -63,9 +63,7 @@ func choir(to: Vector3, _d: float, _dt: float) -> void:
 
 # ---- Isaude: she cut this window. She fights with everything the five panes taught her ----
 func rig(o: Node3D) -> void:
-	if k == "regulator": var z := Moves.skel_of(o); ap.add_animation_library("", Moves.library("regulator", "cutters", z, ap.get_node(ap.root_node))); for b in ["weapon", "weapon2"]: Hero.hold(z, b, "blade"); ap.play("idle")
-	if k != "isaude": return
-	var s := Moves.skel_of(o); ap.add_animation_library("", Moves.library("isaude", "scythe", s, ap.get_node(ap.root_node))); Hero.hold(s, "weapon", "scythe"); ap.play("idle")
+	arm_(o, "cutters" if k == "regulator" else "scythe"); if k == "regulator": return
 	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(1.25, 1.25); q.mesh = m; var t := StandardMaterial3D.new(); t.albedo_texture = load("res://tex/rose.webp"); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.albedo_color = Color(2.6, 2.4, 2.2, .95); t.cull_mode = BaseMaterial3D.CULL_DISABLED; q.material_override = t; q.position = Vector3(0, 1.55, -.55); add_child(q); q.create_tween().set_loops().tween_property(q, "rotation:z", TAU, 16).as_relative()
 func isaude(to: Vector3, d: float, _dt: float) -> void:
 	if phase == 0 and hp < mhp * .66: phase = 1; low = true; turn_page("She takes the colours away", "The Quiet"); G.view(1, 0, 1.0); return
@@ -239,7 +237,7 @@ func spew(i: int, c: Vector3) -> void:
 	else: R.spill(q, 1.7, 12.0)
 func rush(n: int) -> void:
 	if dead or calm(): return
-	var a: Vector3 = G.hero.flat(G.hero.position + G.hero.vel * .3 - position); face = a; strip(a, 900, 62, .62); Fx.sound("growl", position, 0, .8); wind(.62, func(): dash(a, 1500, .52, D.d * 1.2); Fx.sound("dash", position, 2, .5); if n > 1: G.later(.62, rush.bind(n - 1)), .5)
+	var a: Vector3 = G.hero.flat(G.hero.position + G.hero.vel * .3 - position); face = a; strip(a, 900, 62, .62); Fx.sound("growl", position, 0, .8); wind(.62, func(): dash(a, 1500, .52, D.d * 1.2); Fx.sound("dash", position, 2, .5); G.later(.62, rush.bind(n - 1) if n > 1 else rows.tired), .5)
 func coil_(dt: float) -> void: # round you, then closer. After that it bites the middle
 	var q := ring_; q.t += dt; var u: float = q.t / 3.0; q.c = q.c.move_toward(G.hero.position, dt * 1.5) if u < .5 else q.c; var rr := lerpf(5.4, 2.5, smoothstep(.15, .95, u)); q.a += dt * 11.0 / rr; var p: Vector3 = q.c + Vector3(cos(q.a), 0, sin(q.a)) * rr; var v: Vector3 = p - position; v.y = 0; vel = v.limit_length(1.2) * 12.0; face = Vector3(-sin(q.a), 0, cos(q.a)); y = lerpf(y, .25, dt * 4); base = y
 	if u > .55 and not q.has("w"): q.w = 1; circle(Vector3(q.c.x, G.realm.halls[hall].c.y + .2, q.c.z), 165, 3.0 * .5, func(): pass)

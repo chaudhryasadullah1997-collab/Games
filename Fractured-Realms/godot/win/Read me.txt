@@ -1,11 +1,12 @@
-FRACTURED REALMS 2.3
+FRACTURED REALMS 2.4
 
-NEW in 2.3: fights are easier to read. Fire burns behind the fighters, a bright line runs round
-your hero, and tips stand at the side. There are about half as many monsters, but they are stronger
-and work together: one guards the shooters, one comes at your back. Every boss now has three stages,
-marked on its health bar, and each stage changes its hall: water rises, lava runs over, the floor
-breaks away. Stay on the light, the stone or the paper that is left. Twelve bosses have
-music and a roar of their own.
+NEW in 2.4: better swings and better boss fights. Every close-combat weapon now has its own
+recorded blows: the hero steps, turns and leans into them, and the weapon leaves a brighter
+trail. Bosses strike in rows of two to five blows, and some blows come late: wait for the
+glint, then dash. After the last blow the boss stands open inside a gold ring, and until that
+ring closes everything hurts it more. The Snuffer has real arms now and swings a ship's anchor.
+The camera hangs closer. The recorded movements are by Quaternius (Universal Animation
+Library, CC0); the licence is in the folder "licences".
 
 Start: double-click "Fractured Realms.exe". Windows may say it does not know the
 maker, because the file is not signed: choose "More info", then "Run anyway".

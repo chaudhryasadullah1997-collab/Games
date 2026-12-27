@@ -238,16 +238,22 @@ func pose(dt: float, mv := Vector3.ZERO) -> void:
 	glow.light_energy = lerpf(glow.light_energy, (2.8 if hidden_t <= 0 else .5) * (.55 + .45 * hp / mhp) + sin(T * 13) * .08, 1 - exp(-dt * 7)); glow.omni_range = light_r() + 2.4
 func light_r() -> float: return (130 + 215 * hp / mhp) * U * (.35 if hidden_t > 0 else 1.0) * (.65 if G.curses.has("dim") else 1.0)
 # the ribbon the swung weapon leaves: the last places of its handle and its point, smoothed
+const TRAIL := .24 # how long a blow hangs in the air
+var long_ := 0.0
+func stretch(dt: float) -> void: # in the blow itself the weapon is a little longer: at this distance that is what the eye catches
+	long_ = lerpf(long_, 1.0 if trail_t > 0 and not atk.is_empty() else 0.0, 1 - exp(-dt * 30)); if not held or w.k != "melee" or weapon in ["kiln", "whip", "pavise"]: return
+	var b: float = {staff = .8, kiln = .98}.get(weapon, 1.0); for q in held: if q.get_child_count(): var X := q.get_child(0) as Node3D; var H: Vector3 = HANDLE.get(weapon, Vector3.ZERO); X.scale = Vector3.ONE * b * (1 + .24 * long_); X.position = -H - H * b * .24 * long_
 func draw_trail(dt: float) -> void:
+	stretch(dt)
 	trail_t -= dt; for q in tips: q[2] += dt
-	tips = tips.filter(func(q): return q[2] < .16); var M: ImmediateMesh = trail.mesh; M.clear_surfaces()
-	if trail_t > 0 and held and held[0].visible and weapon != "rapier": var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16, pole = .62, censer = .72, brush = .74, greatpane = .74, clapper = .66, whip = .8, pavise = .25}.get(weapon, .5); var o := position + Vector3(0, 1.1, 0); tips.append([X.global_transform * Vector3(len * .3, 0, 0) - o, X.global_transform * Vector3(len, 0, 0) - o, 0.0, o])
+	tips = tips.filter(func(q): return q[2] < TRAIL); var M: ImmediateMesh = trail.mesh; M.clear_surfaces()
+	if trail_t > 0 and held and held[0].visible and weapon != "rapier": var X := (held[0] as Node3D).get_child(0) as Node3D; var len: float = {spear = .62, scythe = .5, maul = .5, anchor = .5, rapier = .6, blade = .55, cutters = .3, kiln = .16, pole = .62, censer = .72, brush = .74, greatpane = .74, clapper = .66, whip = .8, pavise = .25}.get(weapon, .5); var o := position + Vector3(0, 1.1, 0); tips.append([X.global_transform * Vector3(len * .12, 0, 0) - o, X.global_transform * Vector3(len, 0, 0) - o, 0.0, o])
 	if tips.size() < 3: return
 	trail.material_override.set_shader_parameter("col", w.c if lit <= 0 else Library.HOT); M.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in tips.size() - 1:
 		var b: Array = tips[i]; var c: Array = tips[i + 1] # round the shoulder, not straight: a fast blow turns a quarter in one frame
 		for k in 6:
-			var u := k / 6.0; for z in 2: M.surface_set_uv(Vector2(clampf(lerpf(b[2], c[2], u) / .16, 0, 1), z)); M.surface_set_color(Color(clampf(minf(i + u, tips.size() - 1 - i - u) / 1.5, 0, 1), 0, 0)); M.surface_add_vertex((b[3] as Vector3).lerp(c[3], u) + (b[z] as Vector3).slerp(c[z], u))
+			var u := k / 6.0; for z in 2: M.surface_set_uv(Vector2(clampf(lerpf(b[2], c[2], u) / TRAIL, 0, 1), z)); M.surface_set_color(Color(clampf(minf(i + u, tips.size() - 1 - i - u) / 1.5, 0, 1), 0, 0)); M.surface_add_vertex((b[3] as Vector3).lerp(c[3], u) + (b[z] as Vector3).slerp(c[z], u))
 	M.surface_end()
 # glass spears that float beside you
 func follow(dt: float) -> void:

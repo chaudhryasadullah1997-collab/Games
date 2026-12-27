@@ -621,14 +621,14 @@ func camera(dt: float) -> void:
 	if draw_t > 0: lens.set_shader_parameter("drawn_at", cam.unproject_position(draw_at) / get_viewport().get_visible_rect().size); lens.set_shader_parameter("seed", draw_at.x + draw_at.z)
 	var bend: bool = quakes(dt); var on: bool = bend or draw_t > 0 or eye.px > 1.01 or eye.paper > .01 or eye.grey > .01; get_meta("lens").visible = on
 	if on: var s := get_window().size.y / 900.0; lens.set_shader_parameter("px", maxf(1, roundf(eye.px * s))); lens.set_shader_parameter("paper", eye.paper); lens.set_shader_parameter("grey", eye.grey); lens.set_shader_parameter("warmth", .16 + .42 * hero.flow / 100); lens.set_shader_parameter("who", cam.unproject_position(hero.position + Vector3(0, 1, 0)) / get_viewport().get_visible_rect().size)
-const VIEWS := [[Vector3(0, 7.7, 13.0), 44.0], [Vector3(0, 10.0, 10.8), 41.0], [Vector3(0, 10.8, 8.4), 38.0]] # how low the camera hangs: low shows the place, from above shows the floor
+const VIEWS := [[Vector3(0, 7.7, 13.0), 41.0], [Vector3(0, 10.0, 10.8), 39.0], [Vector3(0, 10.8, 8.4), 38.0]] # how low the camera hangs: low shows the place, from above shows the floor
 var both_ := 1.0 # seen from the side: how much wider, so that the boss is in it too
 var fov_ := 38.0 # how wide the camera looks, before a blow nudges it
 var eye_h := 0; var spin_off := Vector3(0, 9, 9); var open_ := 1.1
 func open_up(dt: float) -> float: # close to the hero, and further back when the fight is spread out
 	var D := foes.map(func(f): return f.position.distance_to(hero.position)).filter(func(d): return d < 14); D.sort(); var k := maxf(open_, 1.0) # nobody left: stay where you are, a won hall never pulls the picture in
-	if D: k = remap(clampf(D[int(D.size() * .65)], 4.5, 10), 4.5, 10, 1.0, 1.12)
-	if hud.boss and is_instance_valid(hud.boss): k = maxf(k, 1.12 + .03 * hud.boss.tall + clampf(hud.boss.position.distance_to(hero.position) - 9, 0, 9) * .035)
+	if D: k = remap(clampf(D[int(D.size() * .65)], 4.5, 10), 4.5, 10, .9, 1.08)
+	if hud.boss and is_instance_valid(hud.boss): k = maxf(k, 1.0 + .03 * hud.boss.tall + clampf(hud.boss.position.distance_to(hero.position) - 9, 0, 9) * .035)
 	open_ = lerpf(open_, k, 1 - exp(-dt * 1.1)); return open_
 # a boss is shown before it fights: the camera goes to it, it roars, its name stands there. Any blow or dash goes on
 var intro_t := 0.0; var star: Foe
@@ -738,13 +738,14 @@ func hit(e: Foe, d: float, o := {}) -> void:
 	if has("chain"): m *= 1 + .08 * minf(8, streak)
 	if e.lift > 0: m *= 1.5
 	if e.cracked > 0: m *= 1.25
+	var gape: bool = e.rows and e.rows.gape > 0 and e.cracked <= 0; if gape: m *= 1.5
 	if e.frozen_t > 0: m *= 1.4
 	if not e.affix and not e.big and foes.any(func(f): return f.affix and "Warding" in f.affix and f.live() and f.position.distance_to(e.position) < 7): m *= .5; if not dot and randf() < .25: Fx.text(top + Vector3(0, .4, 0), "Warded", Foe.ELITE.Warding, 26)
 	var kept: float = 1.0 if dot else e.struck(from, w, o.get("po", 1.0) >= 3 or H.atk.get("big", false) and w); m *= kept; var shut := kept < 1
 	if e.shield > 0 and not dot: e.shield -= 1; m *= .15; Fx.text(top, "Shield", Color(.7, .8, .9), 30); Fx.sound("tick", e.position)
 	if crit: m *= 2
 	if twisted("brittle"): m *= 1.4
-	quiet_t = 0; d *= m; if e.big: var k := e.mhp * .011; d /= 1 + pow(e.soak / k, 2); if d > k * 2: d = k * 2 * (1 + log(d / k / 2)) # nobody melts a boss: the more it took this second, the less the next blow does
+	quiet_t = 0; d *= m; if e.big: var k := e.mhp * (.0165 if gape else .011); d /= 1 + pow(e.soak / k, 2); if d > k * 2: d = k * 2 * (1 + log(d / k / 2)) # nobody melts a boss: the more it took this second, the less the next blow does
 	if e.big: e.soak += d
 	if e.k == "straw": e.tally(d)
 	e.hp -= d; best_hit = maxf(best_hit, d if d < 5000 else 0.0); e.fl = maxf(e.fl, .1 if dot else (.16 if e.big else .4))
@@ -763,7 +764,7 @@ func hit(e: Foe, d: float, o := {}) -> void:
 		if w and not e.big and not shut and (e.state != "wind" or H.atk.get("big", false)): e.flinch = .17
 		if crit: Fx.punch = maxf(Fx.punch, .7)
 		if w and touch_t <= 0 and (crit or H.atk.get("big", false)): touch_t = .16; Magic.touch(c, way)
-		if e.cracked <= 0 and not shut: e.poise -= o.get("po", 1.0) * (1.4 if H.cls == "leadsmith" else 1.0) * (1 + better("po") + web.get("po", 0.0)) * ((1.5 if S.k == "hit" else 2.0) if S.f == "fault" else 1.0); if e.poise <= 0: e.cracked = 2.6 if not e.big else 3.4; e.state = "go"; e.lunge = {}; e.drop_warns(); Fx.text(top, "Cracked", Color(.81, .91, 1), 44 if e.big else 24); teach("crack", "Cracked", "Dash through it%s to shatter it and get your dashes back." % (" (%s)" % hud.key("dash") if hud.key("dash") else "")); Fx.sound("shatter", e.position); Fx.shards(c, 12, Color(.8, .9, 1), 5); if named("crack"): Loot.wonder(self, e.position)
+		if e.cracked <= 0 and not shut: e.poise -= o.get("po", 1.0) * (1.0 if not e.rows else (.5 if e.rows.busy() else (1.5 if gape else 1.0))) * (1.4 if H.cls == "leadsmith" else 1.0) * (1 + better("po") + web.get("po", 0.0)) * ((1.5 if S.k == "hit" else 2.0) if S.f == "fault" else 1.0); if e.poise <= 0: e.cracked = 2.6 if not e.big else 3.4; e.state = "go"; e.lunge = {}; e.drop_warns(); Fx.text(top, "Cracked", Color(.81, .91, 1), 44 if e.big else 24); teach("crack", "Cracked", "Dash through it%s to shatter it and get your dashes back." % (" (%s)" % hud.key("dash") if hud.key("dash") else "")); Fx.sound("shatter", e.position); Fx.shards(c, 12, Color(.8, .9, 1), 5); if named("crack"): Loot.wonder(self, e.position)
 	if w and e.hp > 0: marks(e)
 	if w: extras(e, d, crit)
 	if S.k: Loot.struck(self, e, S, w)
@@ -865,6 +866,10 @@ func boom(p: Vector3, rad: float, d: float, c: Color, quiet: int) -> void: # the
 	all_(func(): if hero_gap(p) < rad * U + .15: hero.hurt(d, p))
 # their blows, for everyone who stands in the way
 func cut(p: Vector3, d: Vector3, len: float, w: float, dm: float, from: Vector3) -> void: all_(func(): if on_strip(p, d, len, w): hero.hurt(dm, from))
+func on_fan(p: Vector3, d: Vector3, len: float, half: float) -> bool:
+	if side: return on_strip(p + Vector3(0, .8, 0), d, len, 1.0)
+	var v: Vector3 = hero.position - p; v.y = 0; var l := v.length(); return l < len + .15 and (l < .9 or absf(d.signed_angle_to(v, Vector3.UP)) < half + .3 / l)
+func sweep(p: Vector3, d: Vector3, len: float, half: float, dm: float, from: Vector3) -> void: all_(func(): if on_fan(p, d, len, half): hero.hurt(dm, from))
 func thump(p: Vector3, r: float, dm: float) -> void: all_(func(): if hero_gap(p) < r: hero.hurt(dm, p))
 func drag(p: Vector3, k: float, far := 99.0) -> void: each(func(): if hero.position.distance_to(p) < far: hero.kick += hero.flat(p - hero.position) * k)
 # something falls out of the dark: 0 burning glass, 1 a boot

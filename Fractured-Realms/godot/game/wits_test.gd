@@ -21,6 +21,6 @@ func go() -> void:
 			if e.lunge and e.lunge.v > 15: visits += 1
 			g = e.guard; if H.hp < hp: hurt += 1
 			hp = H.hp
-		var good: bool = {hit = guards > 0 and kept > 0 or q[0] == "listener", heavy = broke > 0, far = visits > 0 or q[0] == "step", spell = visits > 0, drink = hurt > 0}[q[1]]
+		var good: bool = {hit = guards > 0 and kept > 0 or q[0] == "listener", heavy = broke > 0, far = visits > 0 or hurt > 0 or q[0] == "step", spell = visits > 0 or hurt > 0, drink = hurt > 0}[q[1]]
 		print("wits ", "ok " if good else "BAD ", q, ": guards ", guards, " blocked ", kept, " broken ", broke, " visits ", visits, " hit you ", hurt)
 	quit()

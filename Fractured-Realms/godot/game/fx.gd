@@ -114,6 +114,9 @@ func warn(p: Vector3, d: Vector3, len: float, w: float, col := Color(1, .23, .16
 	var n := Vector3.BACK if side else Vector3.UP; var b := lying().scaled_local(Vector3(w, w, 1)) if len <= 0 else Basis(d * len / 2, d.cross(n) * w, n)
 	var i := show_mesh(quad, warn_m, Transform3D(b, p + (Vector3(0, 0, .5) if side else Vector3(0, .05, 0)) + (d * len / 2 if len > 0 else Vector3.ZERO)), 0, col); i.set_instance_shader_parameter("kind", 0.0 if len <= 0 else 1.0); return i
 
+func fan(p: Vector3, d: Vector3, len: float, half: float, col := Color(1, .23, .16)) -> MeshInstance3D: # a piece of a circle in front of somebody
+	if side: return warn(p + Vector3(0, .8, 0), d, len, 1.0, col)
+	var i := show_mesh(quad, warn_m, Transform3D(Basis(d * len, d.cross(Vector3.UP) * len, Vector3.UP), p + Vector3(0, .05, 0)), 0, col); i.set_instance_shader_parameter("kind", 4.0); i.set_instance_shader_parameter("half_", half); return i
 func text(p: Vector3, s: String, col := Color.WHITE, size := 40) -> void:
 	if not numbers and s.is_valid_int(): return
 	var l := Label3D.new(); l.text = s; l.font = font; l.font_size = size * 2; l.outline_size = size / 2; l.pixel_size = .0052; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = col; l.outline_modulate = Color(.02, .015, .04); l.position = p + Vector3(randf_range(-.3, .3), 0, 0); l.render_priority = 5; root.add_child(l)
