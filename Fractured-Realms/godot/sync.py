@@ -1,6 +1,6 @@
 # sync.py : copies the game into the two export folders; each keeps its own project.godot, presets and (phone) picture settings
 import os,shutil,filecmp,re
-G='/root/gd/game'; DEV=('bot.','bake.','look.','ttest.','sheet.','near.','keys_test.','web_test.')
+G='/root/gd/game'; DEV=('bot.','bake.','look.','ttest.','sheet.','near.','keys_test.','web_test.','boons_test.','lesson_test.')
 def files(r):
     for d,ds,fs in os.walk(r):
         ds[:]=[x for x in ds if x!='.godot']

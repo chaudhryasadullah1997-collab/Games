@@ -219,7 +219,7 @@ func choose(c := cls) -> void:
 # the workshop between two runs
 func hub() -> void:
 	var k := weapon; wipe(); set_level(0); save("hero", cls); save("mode", mode); weapon = k if k and Save.owned(k) else HEROES[cls].weapon; spell = picked if picked else str(HEROES[cls].s); known = spells(); for s in seats: if not Save.owned(s.weapon): s.weapon = HEROES[s.cls].weapon
-	boons = []; curses = []; panes = []; made = {}; glass = 0; over = false; turned = 0; tilt = 0; view(1, 0, 0, true); Main_env.mood(env, "hub"); place(Hub.new(self)); crew_in(Vector3(0, .2, 5.4)); straw(); for h in heroes: h.play = true; h.face = Vector3.FORWARD
+	boons = []; curses = []; panes = []; made = {}; glass = 0; over = false; turned = 0; tilt = 0; view(1, 0, 0, true); Main_env.mood(env, "hub"); place(Hub.new(self)); crew_in(Vector3(0, .2, 5.4)); straw(); done_i = 0 if new_here() and not Save.get_("taught", false) and seats.is_empty() else 9; for h in heroes: h.play = true; h.face = Vector3.FORWARD
 	look = Vector3.ZERO; state = "hub"; hud.play(); Fx.music("hub"); hud.toast("Welcome back, " + Save.who() if Save.who() else "The Workshop", "Pick a weapon from the table. Step into the mirror when you are ready."); later(1.8, func(): var k_ := Story.next_line(cls, false); if k_ and not Fx.mouth.playing: Story.say(k_, "The glazier"))
 func spells() -> Array: # what you may start with: the ten every hero brings, and what you found
 	var R := ORDER.map(func(c): return HEROES[c].s); for x in Save.get_("spells", []): if Hero.AB.has(x) and x not in R: R.append(x)
@@ -288,7 +288,8 @@ func next_wave() -> void: # they come a handful at a time, as many as the place 
 	if not last() and (task.tw == "many" or L.id == "page" or vowed("crowd")): for i in ceili(N.size() * (.5 if not vowed("crowd") else (1.0 if task.tw == "many" or L.id == "page" else .5))): N.append(N[randi() % N.size()])
 	if curses.has("hunted") and not last(): N.append(W[0])
 	if heroes.size() > 1 and not (last() and wave == L.waves[hall].size()): for i in ceili(N.size() * .4 * (heroes.size() - 1)): N.append(N[randi() % N.size()]) # more friends, more of them
-	N.shuffle(); queue.append_array(N); call_in(); if last(): hud.boss = foes.back(); if last() and foes.back().big: present(foes.back())
+	N.shuffle(); if new_here() and depth() == 0 and hall < 2 and not (side or task.k == "duel"): N = N.slice(0, ceili(N.size() * (.5 if hall == 0 else .75))) # the very first run starts gently
+	queue.append_array(N); call_in(); if last(): hud.boss = foes.back(); if last() and foes.back().big: present(foes.back())
 # a sum gone wrong, or two monsters nobody can reach, must never hold a run up
 var dull := 0.0; var dull_k := 0
 func sound_(dt: float) -> void:
@@ -354,7 +355,9 @@ func arena(dt: float) -> void:
 		"fall": if due: tide = 2.2; bolt(Vector3(hero.position.x + randf_range(-3, 3), hero.position.y + 11, 0), Vector3(0, -6.5, 0), d * .7, Color(1, .7, .35), .3, 4.0, b.D.n)
 # three lights to choose from. rare: only the ones you can have once
 func offer(n: int, rare: bool) -> Array:
-	var P: Array = Data.BOONS.keys().filter(func(k): return boons.count(k) < Data.BOONS[k].get("one", 99) and (not rare or Data.BOONS[k].has("one"))); P.shuffle(); var R: Array = P.slice(0, n)
+	var P: Array = Data.BOONS.keys().filter(func(k): return boons.count(k) < Data.BOONS[k].get("one", 99) and (not rare or Data.BOONS[k].has("one"))); P.shuffle()
+	if P.size() < n: var M: Array = Data.BOONS.keys().filter(func(k): return k not in P and not Data.BOONS[k].has("one")); M.shuffle(); P.append_array(M) # late in a run the rare ones run out
+	var R: Array = P.slice(0, n)
 	var fit: Array = P.filter(func(k): return advise(k)[0] >= 3); if n > 1 and fit and not R.any(func(k): return k in fit): R[randi() % R.size()] = fit[0] # one of them always suits you
 	if n > 1 and randf() < .4 and known.size() < Hero.AB.size(): var S: Array = Hero.AB.keys().filter(func(k): return k not in known); R[n - 1] = "spell:" + str(S.pick_random())
 	return R
@@ -380,7 +383,7 @@ func advice(L: Array) -> Array: # [which one, why]
 	return [b, advise(L[b])[1] if L else ""]
 func pick(rare: bool, then: Callable, spells_ := false) -> void:
 	if state != "play": return
-	var S: Array = Hero.AB.keys().filter(func(k): return k not in known); S.shuffle(); after_pick = then; state = "boon"; hud.boons(offer(3 + Save.has("choice"), rare) if not spells_ else S.slice(0, 3).map(func(k): return "spell:" + k))
+	var S: Array = Hero.AB.keys().filter(func(k): return k not in known); S.shuffle(); after_pick = then; state = "boon"; hud.boons(offer(3 + Save.has("choice"), rare) if not spells_ or not S else S.slice(0, 3).map(func(k): return "spell:" + k))
 func take(b: String) -> void: apply(b); was = "play"; hud.close(); state = "play"; if after_pick.is_valid(): after_pick.call()
 func apply(b: String) -> void:
 	if b.begins_with("spell:"): spell = b.substr(6); hero.ecd = 0; known.append(spell); Save.learned(spell); return
@@ -435,6 +438,15 @@ func hold(n: String, make := {}) -> void:
 func teach(k: String, a: String, b: String) -> void: # said once, in the moment it matters
 	if Save.get_("l_" + k, false): return
 	Save.put("l_" + k, true); hud.toast(a, b); slow(.35, .5)
+# the first visit: one thing at a time, on a straw knight that does not hit back
+const STEPS := [["move", "Walk to the straw knight"], ["hit", "Strike it"], ["dash", "Dash"], ["special", "Use your special"], ["ability", "Cast your spell"]]
+var done_i := 9; var step_t := 0.0 # how many are done
+func lesson(inp: Dictionary) -> void:
+	if done_i >= STEPS.size() or not trying(): return
+	step_t -= get_process_delta_time(); if step_t > 0 or done_i and not inp.get(STEPS[done_i][0], false): return
+	done_i += 1; step_t = .5; Fx.sound("pickup", hero.position); Fx.ring(hero.position, 1.6, Color(1, .8, .45), .4)
+	if done_i == STEPS.size(): Save.put("taught", true); Save.put("glass", Save.glass() + 20); Fx.sound("power", hero.position); hud.toast("That is all it takes", "Here are 20 glass. Now take a weapon you like from the tables, and step into the mirror.")
+func new_here() -> bool: return int(Save.get_("n_runs", 0)) == 0
 func trying() -> bool: return state == "hub" and foes.size() > 0 and foes[0].position.distance_to(hero.position) < 5 and near.is_empty() # out at the straw knight you may do anything
 func straw() -> void:
 	var f := Foe.new(); add_child(f); f.setup("straw", self, Vector3(5.4, .2, 3.4), 0); foes.append(f); f.mhp = 300; f.board = Label3D.new(); var t := f.board; t.text = "Try it on me"; t.font = Fx.font; t.font_size = 52; t.outline_size = 14; t.pixel_size = .005; t.billboard = BaseMaterial3D.BILLBOARD_ENABLED; t.position.y = 2.7; t.modulate = Color(1, .85, .5); f.add_child(t)
@@ -482,6 +494,7 @@ func _process(dt: float) -> void:
 			if not is_instance_valid(h): continue
 			as_(h); var inp: Dictionary = read_input() if on and not h.dead else NOTHING.merged({move = Vector3.ZERO, aim = hero.position + hero.face})
 			if on and not h.dead: find_near(); if near and inp.use: inp.use = false; inp.ability = false; near.f.call()
+			if state == "hub": lesson(inp)
 			if state == "hub" and not trying(): inp.ult = false; inp.ability = false
 			if state in ["map", "choose", "shop", "title", "boon", "realms", "bag", "chart", "dress", "lobby"]: return # the menu that opened is for this hero
 			h.tick(minf(dt, .05), inp); src = NOBODY; if state == "play" and not h.dead: pressure(dt)
@@ -630,7 +643,7 @@ func hit(e: Foe, d: float, o := {}) -> void:
 		Fx.sound("crit" if crit else "hit", e.position, -3); H.ult = minf(100, H.ult + minf(3, .4 + d * .02) * H.up.get("fuse", 1.0))
 		if w and slow_t <= 0: slow(.05, .04 if not crit and not H.atk.get("big", false) else .075)
 		if crit: Fx.punch = maxf(Fx.punch, .7)
-		if e.cracked <= 0: e.poise -= o.get("po", 1.0) * (1.4 if H.cls == "leadsmith" else 1.0) * (1 + better("po") + web.get("po", 0.0)) * ((1.5 if S.k == "hit" else 2.0) if S.f == "fault" else 1.0); if e.poise <= 0: e.cracked = 2.6 if not e.big else 3.4; e.state = "go"; e.lunge = {}; e.drop_warns(); Fx.text(top, "Cracked", Color(.81, .91, 1), 44 if e.big else 24); teach("crack", "Cracked", "Dash through it (%s) to shatter it and get your dashes back." % hud.key("dash")); Fx.sound("shatter", e.position); Fx.shards(c, 12, Color(.8, .9, 1), 5); if named("crack"): Loot.wonder(self, e.position)
+		if e.cracked <= 0: e.poise -= o.get("po", 1.0) * (1.4 if H.cls == "leadsmith" else 1.0) * (1 + better("po") + web.get("po", 0.0)) * ((1.5 if S.k == "hit" else 2.0) if S.f == "fault" else 1.0); if e.poise <= 0: e.cracked = 2.6 if not e.big else 3.4; e.state = "go"; e.lunge = {}; e.drop_warns(); Fx.text(top, "Cracked", Color(.81, .91, 1), 44 if e.big else 24); teach("crack", "Cracked", "Dash through it%s to shatter it and get your dashes back." % (" (%s)" % hud.key("dash") if hud.key("dash") else "")); Fx.sound("shatter", e.position); Fx.shards(c, 12, Color(.8, .9, 1), 5); if named("crack"): Loot.wonder(self, e.position)
 	if w and e.hp > 0: marks(e)
 	if w: extras(e, d, crit)
 	if S.k: Loot.struck(self, e, S, w)

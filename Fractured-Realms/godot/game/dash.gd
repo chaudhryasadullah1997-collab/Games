@@ -5,9 +5,10 @@ var G: Node3D; var H: Hud; var hp := 1.0; var lag := 1.0; var T := 0.0; var bhp 
 func pic(p: String) -> Texture2D:
 	if not tex.has(p): tex[p] = load(p)
 	return tex[p]
-func disc(c: Vector2, r: float, t: Texture2D, mod := Color.WHITE, zoom := 1.0, at := Vector2(.5, .5)) -> void: # a picture cut round
+func disc(c: Vector2, r: float, t: Texture2D, mod := Color.WHITE, zoom := 1.0, at := Vector2(.5, .5)) -> void: cut(self, c, r, t, mod, zoom, at)
+static func cut(ci: CanvasItem, c: Vector2, r: float, t: Texture2D, mod := Color.WHITE, zoom := 1.0, at := Vector2(.5, .5)) -> void: # a picture cut round
 	var P := PackedVector2Array(); var U := PackedVector2Array(); var z := t.get_size(); var k := Vector2(minf(1, z.y / z.x), minf(1, z.x / z.y)) * .5 / zoom; for i in 40: var v := Vector2.from_angle(i * TAU / 40); P.append(c + v * r); U.append(at + v * k)
-	draw_colored_polygon(P, mod, U, t)
+	ci.draw_colored_polygon(P, mod, U, t)
 func ring(c: Vector2, r: float, w: float, a: float, b: float, col: Color) -> void: draw_arc(c, r, a, b, maxi(6, int(absf(b - a) * 12)), col, w, true)
 func gem(c: Vector2, r: float, col: Color, edge := INK) -> void: var P := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * .72, 0), c + Vector2(0, r), c + Vector2(-r * .72, 0)]); draw_colored_polygon(P, col); P.append(P[0]); draw_polyline(P, edge, 2, true); draw_line(c + Vector2(-r * .3, -r * .35), c + Vector2(0, -r * .72), col.lightened(.6), 2, true)
 func say(p: Vector2, s: String, size := 20, col := PALE, mid := false, big := false) -> void:
@@ -79,6 +80,12 @@ func arrow(M: Rect2, z: Vector2, q: Vector2, hot: bool) -> void:
 		var d := (q - z / 2).normalized(); var t := minf(M.size.x / 2 / maxf(absf(d.x), .001), M.size.y / 2 / maxf(absf(d.y), .001)); var c := z / 2 + d * t; var o := d.orthogonal(); var col := Color(1, .27, .18) if hot else GOLD; var k := 1.0 + (.18 * sin(T * 16) if hot else 0.0)
 		var P := PackedVector2Array([c + d * 20 * k, c - d * 9 * k + o * 17 * k, c - d * 2 * k, c - d * 9 * k - o * 17 * k]); draw_colored_polygon(P, col); P.append(P[0]); draw_polyline(P, INK, 3, true)
 static func wait_(h: Hero) -> float: return (1 - h.help) / .45
+func steps(z: Vector2) -> void: # the first visit: what to do now, what is done
+	var p := Vector2(36, z.y * .3); draw_rect(Rect2(p - Vector2(18, 50), Vector2(392, 74 + G.STEPS.size() * 44)), Color(INK, .82)); draw_rect(Rect2(p - Vector2(18, 50), Vector2(392, 74 + G.STEPS.size() * 44)), Color(GOLD, .6), false, 2); say(p + Vector2(0, -12), "First steps", 30, GOLD, false, true)
+	for i in G.STEPS.size():
+		var y := p + Vector2(12, 34 + i * 44); var now: bool = i == G.done_i; var a: String = G.STEPS[i][0]; gem(y + Vector2(0, -7), 12 + (3 * sin(T * 6) if now else 0.0), GOLD if i < G.done_i else (Color(.5, .95, .88) if now else Color(.04, .1, .1)), IRON)
+		say(y + Vector2(28, 0), G.STEPS[i][1], 23, PALE if now else (GOLD if i < G.done_i else Color(.55, .62, .6)))
+		if a != "move" and i >= G.done_i: chip(y + Vector2(320, -7), H.key(a))
 func _draw() -> void:
 	var h: Hero = G.hero; if not h or not is_instance_valid(h): return
 	var z := size; var touch: bool = G.touch; var hub: bool = G.state == "hub" and not G.trying(); var c := Vector2(92, 92) if touch else Vector2(100, z.y - 104); var R := 54.0 if touch else 64.0
@@ -96,6 +103,7 @@ func _draw() -> void:
 			var hook: bool = G.L.has("hook"); var s := Vector2(z.x - 92, z.y - 96); skill(s, 50, "ult", pic("res://ui/i19.webp"), Hero.UL[h.cls], h.ult / 100, H.key("ult"), Color(.6, 1, .95)); skill(s + Vector2(-140, 8), 42, "ability", pic("res://ui/i%d.webp" % Data.SPELL_I[G.spell]), Hero.AB[G.spell][0], 1 - h.ecd / h.spell_cd(), H.key("ability"), GOLD, "spell"); skill(s + Vector2(-270, 8), 42, "special", pic("res://ui/w-%s.webp" % G.weapon) if not hook else pic("res://ui/i26.webp"), "Hook" if hook else h.w.sp, 1.0 if hook else 1 - h.scd / h.special_cd(), H.key("special"), GOLD, "special"); if G.facets.hit: stone(Vector2(c.x + 46, c.y - 46), G.facets.hit)
 			for i in G.bag.size(): var q := s + Vector2(-388 - i * 74, 22); draw_circle(q, 32, Color(INK, .85)); ring(q, 32, 2, 0, TAU, IRON); var t := pic("res://ui/w-%s.webp" % G.bag[i]); draw_texture_rect(t, Rect2(q - Vector2(26, 26), Vector2(52, 52)), false); if i == 0: chip(q + Vector2(0, 36), H.key("swap"))
 	if G.state == "play" or G.trying(): edges(z)
+	if G.state == "hub" and G.done_i < G.STEPS.size(): steps(z)
 	var b: Foe = H.boss if H.boss and is_instance_valid(H.boss) and not H.boss.dead else null
 	if b and not hub: var w := 520.0 if touch else 760.0; var p := Vector2(z.x / 2 - w / 2, 58); say(Vector2(z.x / 2, 44), b.D.n, 38, Color(.95, .92, .86), true, true); gauge(p, w, 18, bhp, blag, Color(.72, .12, .1) if not b.low else Color(1, .35, .1)); for s in [-1, 1]: var e := Vector2(z.x / 2 + s * (w / 2 + 20), 67); gem(e, 14, GOLD); gem(e + Vector2(s * 18, 0), 7, GOLD.darkened(.3))
 	if b and not hub: var w := 520.0 if touch else 760.0; draw_line(Vector2(z.x / 2, 56), Vector2(z.x / 2, 78), Color(INK, .9), 3)

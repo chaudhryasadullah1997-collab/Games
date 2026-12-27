@@ -1,6 +1,6 @@
 class_name Hud extends CanvasLayer
 # Everything flat: health, cooldowns, menus. Dark wet iron with a warm edge, like the lanterns in the hall.
-const GOLD := Color(1, .8, .46); const LEAD := Color(.008, .02, .022); const PALE := Color(.92, .95, .92); const DIM := Color(.62, .72, .7)
+const GOLD := Color(1, .8, .46); const LEAD := Color(.008, .02, .022); const PALE := Color(.92, .95, .92); const DIM := Color(.7, .8, .78)
 var G: Node3D; var th := Theme.new(); var game: Control; var menu: Control; var dash: Dash; var boss: Foe; var red: ColorRect; var toast_box: VBoxContainer; var wide: Label; var head: Font = load("res://ui/grenze.ttf"); var how: Label; var fade: ColorRect; var pop: Control; var here := {}; var signs: HBoxContainer; var signs_n := -1; var coins: Label; var clock: Label
 
 static func pane(bg: Color, edge := LEAD, w := 3, pad := 14, round := 5) -> StyleBoxFlat:
@@ -12,10 +12,10 @@ func _ready() -> void:
 	th.set_font("font", "Button", load("res://ui/a8.ttf")); th.set_color("font_color", "Button", PALE); th.set_color("font_hover_color", "Button", Color.WHITE)
 	th.set_stylebox("background", "ProgressBar", pane(Color(.01, .03, .034, .9), LEAD, 3, 0, 4)); th.set_stylebox("fill", "ProgressBar", pane(Color(1, .55, .2), Color(1, .8, .5), 1, 0, 3))
 	fade = ColorRect.new(); fade.color = Color(.01, .01, .025); full(fade); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; fade.z_index = 50; add_child(fade); create_tween().tween_property(fade, "color:a", 0.0, 1.2)
-	build_game(); build_exit(); menu = Control.new(); full(menu); menu.theme = th; add_child(menu)
+	build_game(); build_exit(); menu = Control.new(); full(menu); menu.theme = th; add_child(menu); get_tree().process_frame.connect(fit_in)
 func full(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT)
 func label(t: String, size := 22, col := PALE, big := false) -> Label:
-	var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", col); if big: l.add_theme_font_override("font", head)
+	var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", maxi(size, 18)); l.add_theme_color_override("font_color", col); if big: l.add_theme_font_override("font", head)
 	return l
 func text(t: String, w: float, size := 20, col := DIM) -> Label: var l := label(t, size, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = w; return l
 func button(t: String, f: Callable, size := 24) -> Button:
@@ -32,6 +32,10 @@ func inset() -> void: # keep clear of the camera hole and round corners of a pho
 	var a := DisplayServer.get_display_safe_area(); var w := DisplayServer.screen_get_size(); if w.x < 1: return
 	var d := maxf(a.position.x, w.x - a.end.x) * get_viewport().get_visible_rect().size.x / w.x; for c in [game, menu]: c.offset_left = d; c.offset_right = -d
 	red.offset_left = -d; red.offset_right = d
+func fit_in() -> void: # a panel taller than the screen, on a phone, is made smaller, so that its last button is always there
+	for P in menu.get_children():
+		if not P is PanelContainer: continue
+		var k: float = minf(1, minf((menu.size.y - 24) / maxf(1, P.size.y), (menu.size.x - 24) / maxf(1, P.size.x))); P.pivot_offset = P.size * Vector2(P.anchor_left, P.anchor_top); P.scale = Vector2(k, k)
 func open(show_game := false) -> void:
 	if G.touch: inset()
 	close(); asked = false; back_to = Callable(); exit.text = "Menu" if show_game and G.state != "pause" else "Quit  X"; exit.visible = not (G.touch and exit.text == "Menu"); game.visible = show_game; for c in toast_box.get_children(): c.queue_free()
@@ -215,7 +219,7 @@ func realm_pic(id: String) -> String: var p := "res://ui/r-%s.webp" % id; return
 func shop() -> void:
 	G.state = "shop"; open(); var v := box("The kiln altar"); var c := row(8); c.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(badge(24, 40)); c.add_child(label("%d glass" % Save.glass(), 30, Color(.7, 1, .95))); v.add_child(c); var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 12); v.add_child(g); var one: Button
 	for k in Data.BUY:
-		var U: Dictionary = Data.BUY[k]; var n := Save.has(k); var full_: bool = n >= U.m; var can: bool = not full_ and Save.glass() >= Save.price(k); var b := button("", func(): if Save.buy(k): Fx.sound("power"); shop()); b.custom_minimum_size = Vector2(370, 126); b.disabled = not can; var r := row(14); full(r); r.offset_left = 14; r.offset_right = -10; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.add_child(badge(U.i, 78)); var t := col(2); t.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_child(t); t.add_child(label(U.n, 26, GOLD if can else PALE, true)); t.add_child(text(U.t, 240, 17)); var d := row(5); for i in int(U.m): var p := PanelContainer.new(); p.custom_minimum_size = Vector2(20, 9); p.add_theme_stylebox_override("panel", full_pip if i < n else empty_pip); d.add_child(p)
+		var U: Dictionary = Data.BUY[k]; var n := Save.has(k); var full_: bool = n >= U.m; var can: bool = not full_ and Save.glass() >= Save.price(k); var b := button("", func(): if Save.buy(k): Fx.sound("power"); shop()); b.custom_minimum_size = Vector2(370, 126); b.disabled = not can; var r := row(14); full(r); r.offset_left = 14; r.offset_right = -10; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.add_child(badge(U.i, 78)); var t := col(2); t.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_child(t); t.add_child(label(U.n, 26, GOLD if can else PALE, true)); t.add_child(text(U.t, 240, 17)); var d := row(5); for i in int(U.m): var p := PanelContainer.new(); p.custom_minimum_size = Vector2(minf(20, 128.0 / U.m), 9); p.add_theme_stylebox_override("panel", full_pip if i < n else empty_pip); d.add_child(p)
 		d.add_child(label("  full" if full_ else "  %d glass" % Save.price(k), 18, DIM if not can else Color(.7, 1, .95))); t.add_child(d); r.modulate.a = 1.0 if can or full_ else .6; b.add_child(r); g.add_child(b); if can and not one: one = b
 	var x := button("Back to the workshop", G.leave, 24); v.add_child(x); first(one if one else x)
 func book() -> void:

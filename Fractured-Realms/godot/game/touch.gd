@@ -22,7 +22,7 @@ func _input(e: InputEvent) -> void:
 		for k in B: if shown(k) and p.distance_to(spot(k)) < rad(k) * 1.2: held[e.index] = k; press(k); return
 		if not (p.x > size.x * .5 if lefty() else p.x < size.x * .5): eye = e.index; return
 		if (p.x > size.x * .5 if lefty() else p.x < size.x * .5) and thumb < 0: thumb = e.index; from = p; tip = p
-func shown(k: String) -> bool: return (k != "map" or G.hud.mini.visible) and (k != "jump" or G.side) and (k != "swap" or not G.bag.is_empty()) and (G.state == "play" or k in ["ability", "pause", "bag"])
+func shown(k: String) -> bool: return (k != "map" or G.hud.mini.visible) and (k != "jump" or G.side) and (k != "swap" or not G.bag.is_empty()) and (G.state == "play" or G.trying() or k in ["ability", "pause", "bag"])
 func press(k: String) -> void:
 	if k == "pause": G.back(false); return
 	if k == "map": held.clear(); G.chart(); return
@@ -42,8 +42,11 @@ func steer() -> void:
 		else: Input.action_release(q[0])
 func _process(_dt: float) -> void:
 	if not G.state in ["play", "hub"] and (thumb >= 0 or held): for i in held.keys() + [thumb]: lift(i)
-	visible = G.seats.is_empty(); queue_redraw()
+	visible = G.seats.is_empty() and G.state in ["play", "hub"]; queue_redraw()
 func name_of(k: String) -> String: return "Hook" if k == "special" and G.L.has("hook") else (G.near.act.split(" ")[0] if k == "ability" and G.near.has("act") else ("Take" if k == "ability" and G.near else B[k][2]))
+func pic(k: String) -> String: # what stands on a button
+	if k == "ability" and G.near: return ""
+	return "res://ui/%s.webp" % {hit = "w-" + G.weapon, dash = "i6", special = "i26" if G.L.has("hook") else "i35", ability = "i%d" % Data.SPELL_I[G.spell], ult = "i19", jump = "i10"}[k]
 func _draw() -> void:
 	var H: Hero = G.hero; if not H: return
 	var c := from if thumb >= 0 else Vector2(size.x - 190 if lefty() else 190.0, size.y - 170); draw_circle(c, R, Color(.02, .07, .075, .35)); draw_arc(c, R, 0, TAU, 48, Color(.5, .75, .72, .35), 2.5, true); draw_circle(tip if thumb >= 0 else c, 40, Color(.75, .95, .9, .4 if thumb >= 0 else .2))
@@ -55,7 +58,8 @@ func _draw() -> void:
 		if k == "flask": draw_flask(p, r, G.flasks); continue
 		if k == "swap": draw_texture_rect(G.hud.dash.pic("res://ui/w-%s.webp" % G.bag[0]), Rect2(p - Vector2(r, r) * .8, Vector2(r, r) * 1.6), false); continue
 		if k == "bag": draw_texture_rect(G.hud.dash.pic("res://ui/i25.webp"), Rect2(p - Vector2(r, r) * .75, Vector2(r, r) * 1.5), false); continue
-		if k != "pause": draw_arc(p, r, -PI / 2, -PI / 2 + TAU * clampf(full[k], 0, 1), 48, Hud.GOLD if ok else Color(.45, .7, .68, .9), 5 if ok else 4, true); draw_string(G.hud.th.default_font, p + Vector2(-r, 7), name_of(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2, 26 if k == "hit" else 21, Hud.PALE if ok else Hud.DIM)
+		if k != "pause" and pic(k): Dash.cut(self, p, r - 4, G.hud.dash.pic(pic(k)), Color(.75, .6, .5) if on else (Color(1, 1, 1, .92) if ok else Color(.4, .46, .46, .85)), .86)
+		if k != "pause": draw_arc(p, r, -PI / 2, -PI / 2 + TAU * clampf(full[k], 0, 1), 48, Hud.GOLD if ok else Color(.45, .7, .68, .9), 5 if ok else 4, true); var low := p + Vector2(-r - 20, r + 4 if pic(k) else 7.0); var fs := 24 if k == "hit" else 20; draw_string_outline(G.hud.th.default_font, low, name_of(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2 + 40, fs, 9, Hud.LEAD); draw_string(G.hud.th.default_font, low, name_of(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2 + 40, fs, Hud.PALE if ok else Hud.DIM)
 		else: for x in [-10, 4]: draw_rect(Rect2(p + Vector2(x, -12), Vector2(6, 24)), Hud.PALE)
 func draw_flask(p: Vector2, r: float, n: int) -> void:
 	var k := r / 34; var P := PackedVector2Array(); for v in [Vector2(-4, -20), Vector2(4, -20), Vector2(4, -9), Vector2(11, 1), Vector2(12, 12), Vector2(7, 20), Vector2(-7, 20), Vector2(-12, 12), Vector2(-11, 1), Vector2(-4, -9)]: P.append(p + v * k)

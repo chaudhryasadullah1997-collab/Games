@@ -23,8 +23,9 @@ func go() -> void:
 	if A.has("choose"): G.choose(); return
 	var crew := int(opt("coop", "0")); if crew: for i in crew: var c: String = ([G.cls] + G.ORDER.filter(func(x): return x != G.cls))[i]; G.seats.append({dev = i, cls = c, weapon = G.HEROES[c].weapon, spell = G.HEROES[c].s, wear = ["ink", "tide", "ember", "star"][i]})
 	if A.has("hub") or A.has("shop") or A.has("book"): for k in opt("mems", "").split(",", false): Save.put("mem_" + k, true)
-	if A.has("hub") or A.has("shop") or A.has("book"): Save.c.set_value("s", "glass", 140); for i in 4: Save.note({hero = ["watcher", "cutter", "lamplighter", "kindler"][i], weapon = ["bow", "cutters", "scythe", "staff"][i], mode = "Normal", hard = 1, level = i + 1, won = i == 3, kills = 60 + i * 37, time = 400.0 + i * 222, glass = 30 + i * 12, by = ["the Snuffer", "thorns", "The Choir", ""][i], hit = 200})
+	if A.has("hub") or A.has("shop") or A.has("book"): Save.c.set_value("s", "glass", 140); for i in (0 if A.has("fresh") else 4): Save.note({hero = ["watcher", "cutter", "lamplighter", "kindler"][i], weapon = ["bow", "cutters", "scythe", "staff"][i], mode = "Normal", hard = 1, level = i + 1, won = i == 3, kills = 60 + i * 37, time = 400.0 + i * 222, glass = 30 + i * 12, by = ["the Snuffer", "thorns", "The Choir", ""][i], hit = 200})
 	if A.has("hub") or A.has("shop") or A.has("book"): G.hub(); if A.has("shop"): G.hud.shop()
+	if A.has("fresh"): G.done_i = int(opt("fr", "0")); G.hero.position = Vector3(3.6, .2, 4.2)
 	if A.has("book"): G.hud.book()
 	if G.state in ["hub", "shop"]: if opt("x", ""): G.hero.position = Vector3(float(opt("x", "0")), .2, float(opt("z", "0")))
 	if G.state in ["hub", "shop"]: return
@@ -84,6 +85,8 @@ func _process(dt: float) -> void:
 	if A.has('spikes'): spike()
 	if A.has('seen') and G.state == "play" and G.hero and G.cam and t > 3: seen_n += 1; var q: Vector2 = G.cam.unproject_position(G.hero.position + Vector3(0, .9, 0)); var z: Vector2 = get_viewport().get_visible_rect().size; if q.x < 0 or q.y < 0 or q.x > z.x or q.y > z.y: seen_out += 1; if seen_out % 5 == 1: print("OUT %.1f s at %s y %.1f %s fall %s foes %s" % [t, q.round(), G.hero.position.y, z, G.hero.vy, G.foes.map(func(f): return f.k)])
 	if A.has('seen') and int(t * 30) % 300 == 0: print("SEEN out %d of %d, foes %s" % [seen_out, seen_n, G.foes.map(func(f): return f.k)])
+	if A.has('zoo') and G.state == "play" and t > .5: A.erase('zoo'); G.timers = []; G.queue = []; for f in G.foes: f.queue_free()
+	if A.has('zoo2') and G.state == "play" and t > .7: A.erase('zoo2'); G.foes = []; var K := opt("zk", "").split(","); for i in K.size(): var f: Foe = G.spawn(K[i], G.hall, G.realm.halls[G.hall].c + Vector3((i % 5 - 2) * 3.4, .3, (i / 5) * 3.6 - 3.6)); f.cd = 99; f.D = f.D.duplicate(); f.D.sp = 1.0; f.face = Vector3.BACK
 	if A.has('shares') and t > float(opt('at', '8')): A.erase('shares'); shares()
 	if A.has('heavy') and t > 8 and G.foes.size() > 3: A.erase('heavy'); heavy()
 	if A.has('grip'): gripped(); if t > end and not A.has('said'): A.append('said'); print('GRIP %s %s: worst %.2f m, off the hand in %d of %d frames; lowest foot %.2f m, in the floor in %d' % [G.cls, G.weapon, worst, slips, frames, sunk, under])
@@ -108,7 +111,7 @@ func read() -> Dictionary:
 	r.move = d if far > want + .4 else (-d if far < want - .6 else d.cross(Vector3.UP) * .6); r.hit = far < (2.2 + e.r if melee else 9.0) and not (H.w.has("hold") and H.charge >= 1.05); r.hit_now = r.hit and fmod(t, .2) < .05
 	var K: Array = G.task.marks(); if K and G.task.k != "vigil": K.sort_custom(func(a, b): return a.distance_to(H.position) < b.distance_to(H.position)); var o: float = K[0].distance_to(H.position); if o > (4.5 if G.task.k == "dark" else 1.9): r.move = H.flat(K[0] - H.position)
 	if K and G.task.k in ["lamps", "nests", "thief"] and K[0].distance_to(H.position) < 2.4: r.aim = K[0]; r.hit = true; r.hit_now = fmod(t, .2) < .05
-	r.flask = H.hp < H.mhp * .45 and far > 3.5; r.special = far < 3 or not melee; r.ability = far < 4; r.ult = true; r.swap = G.bag.size() > 0 and H.fresh_cd <= 0 and randf() < .02; r.dash = danger(e) and randf() < .3 or (e.cracked > 0 and far < 3)
+	r.flask = H.hp < H.mhp * (.45 if far > 3 else .28); r.special = far < 3 or not melee; r.ability = far < 4; r.ult = true; r.swap = G.bag.size() > 0 and H.fresh_cd <= 0 and randf() < .02; r.dash = danger(e) and randf() < .3 or (e.cracked > 0 and far < 3)
 	return r
 func danger(e: Foe) -> bool:
 	var H: Hero = G.hero; return G.foes.any(func(f): return f.state == "wind" and f.st < .15 and f.position.distance_to(H.position) < 3.5) or (e.big and e.warns.any(func(q): return q.t / q.m > .75 and q.n.position.distance_to(H.position) < 2.4)) or G.bolts.any(func(b): return b.n.position.distance_to(H.position + Vector3(0, 1, 0)) < 1.3) or G.sounds.any(func(s): return absf(G.hero_gap(s.p) - s.r) < .7 and s.r < G.hero_gap(s.p))
@@ -118,7 +121,7 @@ func sideways(r: Dictionary) -> Dictionary:
 	if not G.fight: for s in R.spots: if s.get("act", "") == "Step through" or s.has("way"): to = s.p; r.use = not G.near.is_empty()
 	if e:
 		var melee: bool = H.w.k in ["melee", "maul"]; to = e.position; if not melee and absf(to.x - p.x) < 5: to.x = p.x * 2 - to.x
-		r.aim = e.position + Vector3(0, e.tall * .5, 0); var far: float = G.gap(e, p); r.hit = far < (2.0 + e.r if melee else 9.0) and not (H.w.has("hold") and H.charge >= 1.05); r.hit_now = r.hit and fmod(t, .2) < .05; r.flask = H.hp < H.mhp * .45 and far > 3; r.special = far < 3 or not melee; r.ability = far < 5; r.ult = true; r.dash = danger(e) and randf() < .3
+		r.aim = e.position + Vector3(0, e.tall * .5, 0); var far: float = G.gap(e, p); r.hit = far < (2.0 + e.r if melee else 9.0) and not (H.w.has("hold") and H.charge >= 1.05); r.hit_now = r.hit and fmod(t, .2) < .05; r.flask = H.hp < H.mhp * (.45 if far > 3 else .28); r.special = far < 3 or not melee; r.ability = far < 5; r.ult = true; r.dash = danger(e) and randf() < .3
 	if e and H.foot <= 0 and H.rope.is_empty() and H.vy < 5 and e.position.y < p.y - 1.2 and absf(e.position.x - p.x) < 1.3: r.move.z = 1; r.hit = true; r.hit_now = true; r.hook = false; r.move.x = signf(to.x - p.x); return r
 	var s := signf(to.x - p.x) if absf(to.x - p.x) > .5 else 0.0; r.move.x = s; var wall: bool = s != 0 and (R.full(p.x + s * .8, p.y + .3) or R.full(p.x + s * .8, p.y + 1.2)); var ground := func(x: float) -> bool: var y: float = R.under(Vector3(x, p.y + .3, 0)).y; return y > p.y - 2.6 and y < p.y + .29
 	var spike: bool = R.thorns.any(func(q): return absf(q.p.x - p.x - s * 1.1) < .8 and absf(q.p.y - p.y) < 1.5); var hole: bool = s != 0 and not ground.call(p.x + s * .9)
