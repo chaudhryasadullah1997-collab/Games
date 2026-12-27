@@ -69,8 +69,7 @@ const p3yaw=R=>atan2(R.d.x,R.d.z);
 const b0_=X3(),d0_=X3();
 const DYE3=DYES.map(d=>{if(!d[1])return null;const c=new THREE.Color(d[1]).convertSRGBToLinear();return[c.r,c.g,c.b].map(v=>.25+v*1.35)});
 function hero(p,cls,w,o={}){if(!MDL[cls]||!V3.r)return;mdlGeo(cls);const m=take3(cls);m.matrix.identity();m.x.matrix.identity();const R=pose4(m,cls,p,w,o),b={x:p.x,y:p.y,z:p.gz||0};
-  const L_={a:o.a,xray:o.xr||0,hit:p.fl>0?.35:o.wh||0,tint:o.gh?[.55,.75,1.1]:undefined,lit:o.gh?-1:0,noShadow:o.gh,dye:o.dark?[.42,.1,.1]:DYE3[p.dye||0]};look3(m,b,L_);
-  if(MDL['f-'+cls]){const f=take3('f-'+cls);f.matrix.copy(m.B[2].matrixWorld);f.x.matrix.identity();look3(f,b,{...L_,dye:o.dark?[.5,.15,.15]:null})}
+  const L_={a:o.a,xray:o.xr||0,hit:p.fl>0?.35:o.wh||0,tint:o.gh?[.55,.75,1.1]:undefined,lit:o.gh?-1:0,noShadow:o.gh,dye:o.dark&&cls!=='broke'?[.42,.1,.1]:DYE3[p.dye||0]};look3(m,b,L_);
   if(o.noW||p.down)return;const tip=held3(R,w,(n,M)=>arm3d(n,M,b,{a:o.a,hit:o.dark?.4:0,tint:[.35,.03,.05]})).clone();
   const q=R.q;
   if(w==='bow'&&p.ch>0){const c=min(1,p.ch);rod(R.h,b0_.copy(R.h).lerp(R.l,1.35),2.2,c>=1?'#ffe9b0':'#9fe0ff');gw(b0_.x,b0_.z,b0_.y,14+14*c,c>=1?'#ffe9b0':'#9fe0ff',.8*c)}

@@ -17,7 +17,7 @@ const RANKS=['','Lit','Bright','Blazing','Radiant'];
 
 // ---------- art ----------
 const IMG={},SP={};
-const MODELS='lamplighter cutter leadsmith watcher seamstress bellringer inkwright lensgrinder kindler ant bat bob cat chandelier choir draft gazer goat imp jelly lampeater listener metronome moth orrery snuffer spider wasp wickless f-lamplighter f-kindler f-cutter f-leadsmith f-watcher f-seamstress f-bellringer'.split(' ');
+const MODELS='lamplighter cutter leadsmith watcher seamstress bellringer inkwright lensgrinder kindler ant bat bob cat chandelier choir draft gazer goat imp jelly lampeater listener metronome moth orrery snuffer spider wasp wickless broke'.split(' ');
 const NAMES=('shadow tilted tiny sound space draft boss'.split(' ').flatMap(r=>[...'fwsg'].map(k=>`t-${r}-${k}`)).join(' ')+' '+MODELS.map(k=>'m-'+k).join(' ')+' urn barrel pew angel chest door anvil spikes moth lampeater wickless soot goat imp chandelier bob ant spider wasp cat bat listener choir metronome jelly hound gazer orrery draft snuffer meteor planet brazier weight box pillar tomb cup bread boot candle portal jar wax lamplighter kindler cutter leadsmith watcher seamstress bellringer inkwright lensgrinder w-blade w-cutters w-maul w-spear w-chain w-kiln w-bow w-needle w-prism w-pipe w-bell w-moth w-staff h-blade h-cutters h-maul h-spear h-chain h-lantern h-kiln h-bow h-needle h-pipe h-staff').split(' ');
 let loaded=0;
 const loadArt=cb=>{const all_=NAMES.length+MODELS.length,one=()=>cb(++loaded/all_);
