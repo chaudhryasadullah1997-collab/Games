@@ -131,26 +131,30 @@ const CLIPS := {
 	Sword_Heavy_A = [.3, .48, .73, "Sword_Heavy_A_Rec"], Sword_Heavy_B = [.2, .42, .5, "Sword_Heavy_B_Rec"], Sword_Heavy_C = [.33, .53, .7, "Sword_Heavy_C_Rec"], Sword_Heavy_D = [.4, .6, 2.33, ""],
 	Sword_Light_A = [.0, .2, .37, "Sword_Light_A_Rec"], Sword_Light_B = [.14, .25, .43, "Sword_Light_B_Rec"], Sword_Light_C = [.37, .47, .87, "Sword_Light_C_Rec"], Sword_Light_D = [.0, .23, 1.67, ""],
 	Sword_UpperCut = [.1, .22, .7, ""], Sword_GroundPound = [.1, .32, 1.17, ""], Sword_Dash = [.18, .32, 1.57, ""], Sword_Attack = [.33, .39, 1.53, ""], Sword_Aerial_A = [.13, .24, .4, "Sword_Regular_A_Rec"], Sword_Aerial_B = [.2, .33, .57, "Sword_Regular_B_Rec"],
-	Punch_Jab = [.05, .15, .87, ""], Punch_Cross = [.1, .21, 1.0, ""], Melee_Hook = [.15, .25, .47, "Melee_Hook_Rec"], Melee_Uppercut = [.13, .25, 1.07, ""], OverhandThrow = [.1, .36, 1.0, ""], Shield_Dash = [.0, .08, 1.1, ""], Shield_OneShot = [.0, .1, .83, ""], TreeChopping_Loop = [.03, .13, .97, ""], Zombie_Scratch = [.35, .55, 1.8, ""], Spell_Simple_Shoot = [.0, .07, .5, ""]}
+	Punch_Jab = [.05, .15, .87, ""], Punch_Cross = [.1, .21, 1.0, ""], Melee_Hook = [.15, .25, .47, "Melee_Hook_Rec"], Melee_Uppercut = [.13, .25, 1.07, ""], OverhandThrow = [.1, .36, 1.0, ""], Shield_Dash = [.0, .08, 1.1, ""], Shield_OneShot = [.0, .1, .83, ""], TreeChopping_Loop = [.03, .13, .97, ""], Zombie_Scratch = [.35, .55, 1.8, ""], Zombie_Bite = [.3, .6, 1.5, ""], Hit_Chest = [.0, .1, .33, ""], Zombie_Idle_Loop = [], Zombie_Walk_Fwd_Loop = [], Zombie_Run_Fwd_Loop = [], Spell_Simple_Shoot = [.0, .07, .5, ""]}
 static var film := {}
 static func swing(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: float, d: float) -> Animation:
 	if film.is_empty(): film = (load("res://hero/swings.json") as JSON).data
-	var C: Array = CLIPS[parts[0]]; var F: Array = film[parts[0]]; var Z: Array = film[C[3]] if C[3] else []; var low: float = film.Sword_Idle[0][13]; var m := "m" in parts; var turn := "turn" in parts; var X := Vector3(-1, 1, 1) if m else Vector3.ONE
+	var F: Array = film[parts[0]]; var loop: bool = CLIPS[parts[0]].is_empty(); var C: Array = CLIPS[parts[0]] if not loop else [0.0, 0.0, (F.size() - 1) / 30.0, ""]; var Z: Array = film[C[3]] if C[3] else []; var low: float = film.Sword_Idle[0][13]; var m := "m" in parts; var turn := "turn" in parts; var X := Vector3(-1, 1, 1) if m else Vector3.ONE
 	var L := maxf(d, h + .12) + .34; var from: float = maxf(C[0], C[1] - h * 2.2); var left: float = C[2] - C[1] + Z.size() / 30.0; var quick := .16 # after the blow it runs on as recorded for a moment, then it hurries home
-	var A := Animation.new(); A.length = L; var tr := {}; var path := str(root.get_path_to(own)) + ":"
+	if loop: L = C[2]
+	var A := Animation.new(); A.length = L; if loop: A.loop_mode = Animation.LOOP_LINEAR
+	var tr := {}; var path := str(root.get_path_to(own)) + ":"
 	for b in ["hips", "chest", "head", "arm_l", "fore_l", "arm_r", "fore_r", "hand_l", "hand_r", "leg_l", "shin_l", "foot_l", "leg_r", "shin_r", "foot_r", "weapon", "weapon2"]: tr[b] = A.add_track(Animation.TYPE_ROTATION_3D); A.track_set_path(tr[b], NodePath(path + b))
 	for b in ["hips", "weapon", "weapon2"]: tr[b + "+"] = A.add_track(Animation.TYPE_POSITION_3D); A.track_set_path(tr[b + "+"], NodePath(path + b))
 	var o := func(b: String) -> Vector3: return own.get_bone_rest(own.find_bone(b)).origin
 	var leg: float = (o.call("shin_l") as Vector3).length() + (o.call("foot_l") as Vector3).length()
 	for f in int(L * 60) + 1:
-		var t := minf(L, f / 60.0); var s: float = lerpf(from, C[1], t / h) if t < h else C[1] + (minf(t - h, quick) + maxf(0, t - h - quick) * minf(1.8 if Z else 1.4, maxf(1, (left - quick) / maxf(.05, L - h - quick)))); var x: float = s * 30.0; var W := F
+		var t := minf(L, f / 60.0); var s: float = lerpf(from, C[1], t / h) if t < h else C[1] + (minf(t - h, quick) + maxf(0, t - h - quick) * minf(1.8 if Z else 1.4, maxf(1, (left - quick) / maxf(.05, L - h - quick)))); if loop: s = t
+		var x: float = s * 30.0; var W := F
 		if x > F.size() - 1 and Z: x -= F.size() - 1; W = Z
 		var Y := Basis(Vector3.UP, TAU * smoothstep(h * .3, h + .2, t) * (-1 if m else 1)) if turn else Basis() # once round
 		var i := clampi(int(x), 0, W.size() - 1); var a: Array = W[i]; var b: Array = W[mini(i + 1, W.size() - 1)]; var u := clampf(x - i, 0, 1)
 		var q := func(k: int) -> Basis: var r := Quaternion(a[k], a[k + 1], a[k + 2], a[k + 3]).normalized().slerp(Quaternion(b[k], b[k + 1], b[k + 2], b[k + 3]).normalized(), u); return Y * Basis(Quaternion(r.x, -r.y, -r.z, r.w) if m else r)
 		var v := func(k: int) -> Vector3: return Y * (Vector3(a[k], a[k + 1], a[k + 2]).lerp(Vector3(b[k], b[k + 1], b[k + 2]), u) * X)
-		var hips: Basis = q.call(0); var chest: Basis = q.call(4); var go: Vector3 = v.call(12); var pt := (smoothstep(0, h * .7, t) * (1 - smoothstep(d, L, t))) if "point" in parts else 0.0; var ho: Vector3 = P.hip + Vector3(go.x * .5, go.y - low, go.z * .5) * leg; var co: Vector3 = ho + hips * o.call("chest")
-		A.rotation_track_insert_key(tr.hips, t, hips.get_rotation_quaternion()); A.position_track_insert_key(tr["hips+"], t, ho); A.rotation_track_insert_key(tr.chest, t, (hips.transposed() * chest).get_rotation_quaternion()); A.rotation_track_insert_key(tr.head, t, (chest.transposed() * (q.call(8) as Basis)).get_rotation_quaternion())
+		var hips: Basis = q.call(0); var chest: Basis = q.call(4); var head: Basis = q.call(8); if P.has("proud"): hips = proud(hips, .5); chest = proud(chest, .3); head = proud(head, .1) * Basis(Vector3.RIGHT, -.32)
+		var go: Vector3 = v.call(12); var pt := (smoothstep(0, h * .7, t) * (1 - smoothstep(d, L, t))) if "point" in parts else 0.0; var ho: Vector3 = P.hip + Vector3(go.x * .5, go.y - low, go.z * .5) * leg; var co: Vector3 = ho + hips * o.call("chest")
+		A.rotation_track_insert_key(tr.hips, t, hips.get_rotation_quaternion()); A.position_track_insert_key(tr["hips+"], t, ho); A.rotation_track_insert_key(tr.chest, t, (hips.transposed() * chest).get_rotation_quaternion()); A.rotation_track_insert_key(tr.head, t, (chest.transposed() * head).get_rotation_quaternion())
 		var grip := {}
 		for sd in ["r", "l"]: # the armed hand first, the other one may hold the shaft
 			if m: sd = "l" if sd == "r" else "r"
@@ -168,6 +172,16 @@ static func swing(own: Skeleton3D, root: Node, parts: Array, P: Dictionary, h: f
 			var k := 39 if (sd == "l") != m else 51; var th: Basis = q.call(k); var ca: Basis = q.call(k + 4)
 			A.rotation_track_insert_key(tr["leg_" + sd], t, (hips.transposed() * th).get_rotation_quaternion()); A.rotation_track_insert_key(tr["shin_" + sd], t, (th.transposed() * ca).get_rotation_quaternion()); A.rotation_track_insert_key(tr["foot_" + sd], t, (ca.transposed() * (q.call(k + 8) as Basis)).get_rotation_quaternion())
 	return A
+# a monster with bare claws: it walks, reels and strikes like the dead do
+const CLAWS := {idle = ["Zombie_Idle_Loop"], walk = ["Zombie_Walk_Fwd_Loop"], run = ["Zombie_Run_Fwd_Loop"], hit = ["Hit_Chest"], atk0 = ["Zombie_Scratch"], atk1 = ["Zombie_Scratch", "m"], grab = ["Zombie_Bite"], jab = ["Punch_Cross"], slam = ["Sword_GroundPound"]}
+static func proud(b: Basis, k: float) -> Basis: return Basis(Vector3.UP, atan2(b.z.x, b.z.z)).slerp(b, k) # the dead bend so low that from above you see only a back
+static func claws(k: String, own: Skeleton3D, root: Node) -> AnimationLibrary:
+	if made.has(k): return made[k]
+	if film.is_empty(): film = (load("res://hero/swings.json") as JSON).data
+	var o := func(b: String) -> Vector3: return own.get_bone_rest(own.find_bone(b)).origin
+	var L := AnimationLibrary.new(); var P := {proud = 1, hip = o.call("hips") + Vector3(0, .5 + film.Sword_Idle[0][13] * ((o.call("shin_l") as Vector3).length() + (o.call("foot_l") as Vector3).length()), 0)}
+	for n in CLAWS: L.add_animation(n, swing(own, root, CLAWS[n], P, .35 if n != "hit" else .1, .7 if n != "hit" else .3))
+	made[k] = L; return L
 static func at_time(K: Array, t: float) -> Array:
 	var i := 0
 	while i < K.size() - 2 and t > K[i + 1][0]: i += 1

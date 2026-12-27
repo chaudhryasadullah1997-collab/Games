@@ -1,9 +1,10 @@
-# two.sh "args for s.sh" "args" : two stills under each other -> Q.jpg
-cd /tmp/f; rm -f tw?-*.jpg; (RES=${RES:-960x540} TMO=${TMO:-75} bash s.sh tw1 $1) & (RES=${RES:-960x540} TMO=${TMO:-75} bash s.sh tw2 $2) & wait; grep -h "SCRIPT\|SHADER" -A2 tw?.log | head -8
-python3 -c "
-from PIL import Image; import glob
-s=Image.new('RGB',(960,1080))
-for i in (1,2):
-  L=sorted(glob.glob(f'tw{i}-*.jpg'))
-  if L: s.paste(Image.open(L[-1]).resize((960,540)),(0,540*(i-1)))
-s.save('Q.jpg')"
+# one call per film: name level foes words
+cd /tmp/f; for x in "$@"; do set -- $x; (n=$1; l=$2; k=$3; shift 3; RES=960x540 FPS=12 TMO=110 bash film.sh $n lamplighter ${S:-6} level=$l hall=1 q=1 god zoo2 zk=$k zc=1 "$@"; rm -rf fr_$n; mkdir fr_$n; ffmpeg -v error -i $n.avi -q:v 2 fr_$n/%03d.jpg; echo $n $(ls fr_$n | wc -l) $(grep -m2 "SCRIPT ERROR" $n.log)) & done; wait
+python3 - "$@" <<'P'
+import sys,glob
+from PIL import Image
+for a in sys.argv[1:]:
+    n=a.split()[0];L=sorted(glob.glob(f'/tmp/f/fr_{n}/*.jpg'));P=L[24:];P=[P[i*len(P)//12] for i in range(12)] if len(P)>12 else L;w=Image.new('RGB',(1920,1440))
+    for k,i in enumerate(P[:12]):w.paste(Image.open(i).resize((640,360)),(k%3*640,k//3*360))
+    w.save(f'/tmp/f/c_{n}.jpg',quality=88)
+P

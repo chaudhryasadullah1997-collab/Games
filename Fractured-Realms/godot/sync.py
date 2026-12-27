@@ -1,6 +1,6 @@
 # sync.py : copies the game into the two export folders; each keeps its own project.godot, presets and (phone) picture settings
 import os,shutil,filecmp,re
-G='/root/gd/game'; DEV=('bot.','wits_test.','stage_test.','trap_test.','weigh_test.','fire_look.','bake.','look.','ttest.','sheet.','near.','keys_test.','web_test.','boons_test.','lesson_test.','coop_test.','toss_test.','film_test.','arms_test.','zoom_test.','way_test.','kitchen_test.','clock_test.','magic_test.','boss_test.','street_test.','library_test.','arena_test.','theatre_test.','lite_test.','bench_test.','run_test.','cpu_test.','gpu_test.','cost_test.','pace_test.','pick_test.','grit_test.','rows_test.','hub_test.')
+G='/root/gd/game'; DEV=('bot.','claws_test.','wits_test.','stage_test.','trap_test.','weigh_test.','fire_look.','bake.','look.','ttest.','sheet.','near.','keys_test.','web_test.','boons_test.','lesson_test.','coop_test.','toss_test.','film_test.','arms_test.','zoom_test.','way_test.','kitchen_test.','clock_test.','magic_test.','boss_test.','street_test.','library_test.','arena_test.','theatre_test.','lite_test.','bench_test.','run_test.','cpu_test.','gpu_test.','cost_test.','pace_test.','pick_test.','grit_test.','rows_test.','hub_test.')
 HERO=('burst','jet','flame','comet')+tuple('m-'+h for h in 'glassblower inkwright kindler watcher cutter seamstress leadsmith bellringer lensgrinder lamplighter'.split()) # these stay sharp on the phone, the rest is 1024: the file was 338 MB
 def files(r):
     for d,ds,fs in os.walk(r):

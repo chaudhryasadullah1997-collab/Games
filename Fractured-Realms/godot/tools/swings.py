@@ -3,9 +3,9 @@
 import json,struct,sys
 import numpy as np
 SRC='/root/gd/ual/%s.glb'; OUT='/root/gd/game/hero/swings.json'
-CLIPS={'UAL1':['A_TPose','Sword_Attack','Punch_Jab','Punch_Cross','Spell_Simple_Shoot','Spell_Double_Shoot_Loop','Kick','Sword_Idle'],
+CLIPS={'UAL1':['A_TPose','Sword_Attack','Punch_Jab','Punch_Cross','Spell_Simple_Shoot','Spell_Double_Shoot_Loop','Kick','Sword_Idle','Hit_Chest'],
  'UAL2':['Melee_Hook','Melee_Hook_Rec','Melee_Uppercut','Melee_Combo','OverhandThrow','Shield_Dash','Shield_OneShot','Sword_Dash','Sword_GroundPound','Sword_Heavy_A','Sword_Heavy_A_Rec','Sword_Heavy_B','Sword_Heavy_B_Rec','Sword_Heavy_C','Sword_Heavy_C_Rec','Sword_Heavy_D',
- 'Sword_Light_A','Sword_Light_A_Rec','Sword_Light_B','Sword_Light_B_Rec','Sword_Light_C','Sword_Light_C_Rec','Sword_Light_D','Sword_Regular_A','Sword_Regular_A_Rec','Sword_Regular_B','Sword_Regular_B_Rec','Sword_Regular_C','Sword_UpperCut','Sword_Aerial_A','Sword_Aerial_B','TreeChopping_Loop','Zombie_Scratch']}
+ 'Sword_Light_A','Sword_Light_A_Rec','Sword_Light_B','Sword_Light_B_Rec','Sword_Light_C','Sword_Light_C_Rec','Sword_Light_D','Sword_Regular_A','Sword_Regular_A_Rec','Sword_Regular_B','Sword_Regular_B_Rec','Sword_Regular_C','Sword_UpperCut','Sword_Aerial_A','Sword_Aerial_B','TreeChopping_Loop','Zombie_Scratch','Zombie_Bite','Zombie_Idle_Loop','Zombie_Walk_Fwd_Loop','Zombie_Run_Fwd_Loop']}
 def mat(q):
     x,y,z,w=q/np.linalg.norm(q); return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
 def quat(m):

@@ -1,8 +1,6 @@
 # rigfoe.py name : a stiff monster (foe0/) -> the same monster with the 19 bones of the heroes, so that it can hold a weapon and use their movements
 import sys,json,struct,numpy as np
-n=sys.argv[1];J={'snuffer':dict(sh=(.13,.14),el=(.215,-.01),ha=(.265,-.17),head=.21,hip=-.145,leg=(.10,.115,.14),knee=-.29,foot=-.43),
- 'walker':dict(sh=(.115,.285),el=(.19,.115),ha=(.27,-.05),head=.345,hip=-.04,leg=(.05,.06,.075),knee=-.24,foot=-.44,robe=1),
- 'wickless':dict(sh=(.13,.29),el=(.215,.08),ha=(.265,-.12),head=.335,hip=-.05,leg=(.07,.1,.14),knee=-.25,foot=-.43,robe=1)}[n]
+n=sys.argv[1];J={'snuffer':dict(sh=(.13,.14),el=(.215,-.01),ha=(.265,-.17),head=.21,hip=-.145,leg=(.10,.115,.14),knee=-.29,foot=-.43),}.get(n) or json.load(open(f'/root/gd/foe0/{n}.json')) # the painted ones bring theirs (relief.py)
 def load(p):
     d=open(p,'rb').read();m=struct.unpack('<I',d[12:16])[0];return json.loads(d[20:20+m]),d[28+m:]
 j,b=load(f'/root/gd/foe0/{n}.glb');t,_=load('/root/gd/game/hero/regulator.glb');p=j['meshes'][0]['primitives'][0]
@@ -14,13 +12,15 @@ M=np.zeros((len(P),19));hip=J['hip'];up=sm(hip+.0,hip+.11,y);hd=sm(J['head']-.03
 dn=1-sm(hip-.07,hip+.03,y);lx=np.interp(-y,[-hip,-J['knee'],-J['foot']],J['leg']);kn=1-sm(J['knee']-.03,J['knee']+.03,y);ft=1-sm(J['foot']-.02,J['foot']+.02,y)
 for sg,k in((1,9),(-1,12)):
     s=dn*sm(-.045,.045,x*sg)
-    if J.get('robe'):s=s*(.5+.5*np.maximum(1-sm(.03,.07,np.hypot(x*sg-lx,P[:,2])),ft))
+    if J.get('robe'):s=s*(.34+.66*np.maximum(1-sm(.03,.07,np.hypot(x*sg-lx,P[:,2])),ft))
     M[:,k]=s*(1-kn);M[:,k+1]=s*kn*(1-ft);M[:,k+2]=s*kn*ft
 M[:,0]=np.clip(M[:,0]-M[:,9:15].sum(1),0,1)
 for sg,k in((1,3),(-1,6)):
     a,e,h=[np.array([sg*J[q][0],J[q][1]]) for q in('sh','el','ha')];X=P[:,:2];L,L2=np.linalg.norm(e-a),np.linalg.norm(h-e);u,u2=(e-a)/L,(h-e)/L2;q,q2=(X-a)@u,(X-e)@u2
     near=np.minimum(np.linalg.norm(X-a-np.clip(q,0,L)[:,None]*u,axis=1),np.linalg.norm(X-e-np.clip(q2,0,L2+.13)[:,None]*u2,axis=1));out=np.interp(-y,[-J['sh'][1],-hip,.5],[J['sh'][0]-.03,.13 if n!='snuffer' else .165,9]) if n!='snuffer' else np.interp(-y,[-.14,.02,.12,.29,.3],[.10,.125,.155,.185,9])
-    s=sm(-.03,.045,q)*(1-sm(.07,.11,near))*sm(-.012,.012,x*sg-out)*(1-hd*(M[:,2]>.5));f=sm(-.03,.03,q2);w=sm(L2-.02,L2+.02,q2);M*=(1-s)[:,None];M[:,k]+=s*(1-f);M[:,k+1]+=s*f*(1-w);M[:,k+2]+=s*f*w
+    if 'out' in J:o_=J['out'];side=sm(np.interp(-y,o_[0],o_[1]),np.interp(-y,o_[0],o_[2]),x*sg);near=near*0
+    else:side=sm(-.012,.012,x*sg-out)
+    s=sm(-.03,.045,q)*(1-sm(.07,.11,near))*side*(1-hd*(M[:,2]>.5));f=sm(-.03,.03,q2);w=sm(L2-.02,L2+.02,q2);M*=(1-s)[:,None];M[:,k]+=s*(1-f);M[:,k+1]+=s*f*(1-w);M[:,k+2]+=s*f*w
 # neighbours share: no torn seams
 W=np.unique(np.round(P,5),axis=0,return_inverse=True)[1].ravel();m=W.max()+1;E=W[F.reshape(-1,3)];E=np.vstack([E[:,[0,1]],E[:,[1,2]],E[:,[2,0]]]);E=np.vstack([E,E[:,::-1]]);V0=np.zeros((m,19));c=np.bincount(W,minlength=m);np.add.at(V0,W,M);V0/=c[:,None];dg=np.bincount(E[:,0],minlength=m).clip(1)
 for _ in range(4):

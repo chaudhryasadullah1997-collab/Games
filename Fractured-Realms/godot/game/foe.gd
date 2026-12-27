@@ -3,7 +3,7 @@ class_name Foe extends Node3D
 const U := 1.0 / 62
 const K := {
 	knight = {n = "Rusted Knight", h = 134, hp = 90, sp = 92, r = 21, d = 14, kind = -1, fly = 0, po = 8, c = Color(.55, .3, .16), arm = "blade"}, halberd = {n = "Halberdier", h = 142, hp = 120, sp = 84, r = 22, d = 18, kind = -1, fly = 0, po = 10, c = Color(.5, .3, .18), arm = "spear"},
-	jelly = {n = "Drowned Light", h = 100, hp = 30, sp = 74, r = 17, d = 9, kind = 4, fly = 1.0, po = 4, c = Color(.45, 1, .92)}, lampeater = {n = "Lamp-eater", h = 82, hp = 50, sp = 135, r = 22, d = 13, kind = 1, fly = 0, po = 6.5, c = Color(.3, .38, .4)}, wickless = {n = "Wickless", h = 126, hp = 70, sp = 100, r = 20, d = 15, kind = 0, fly = 0, po = 9, c = Color(.35, .42, .45)}, snuffer = {n = "The Snuffer", h = 262, hp = 4200, sp = 84, r = 50, d = 17, kind = -1, fly = 0, po = 60, c = Color(.4, .5, .55), boss = 1},
+	jelly = {n = "Drowned Light", h = 100, hp = 30, sp = 74, r = 17, d = 9, kind = 4, fly = 1.0, po = 4, c = Color(.45, 1, .92)}, lampeater = {n = "Lamp-eater", h = 82, hp = 50, sp = 135, r = 22, d = 13, kind = 1, fly = 0, po = 6.5, c = Color(.3, .38, .4)}, wickless = {n = "Wickless", h = 146, hp = 70, sp = 100, r = 20, d = 15, kind = -1, fly = 0, po = 9, c = Color(.35, .42, .45)}, snuffer = {n = "The Snuffer", h = 262, hp = 4200, sp = 84, r = 50, d = 17, kind = -1, fly = 0, po = 60, c = Color(.4, .5, .55), boss = 1},
 	listener = {n = "Listener", h = 128, hp = 85, sp = 120, r = 20, d = 14, kind = 0, fly = 0, po = 8, c = Color(.45, .45, .48)}, gazer = {n = "Gazer", h = 78, hp = 60, sp = 80, r = 21, d = 10, kind = 4, fly = 1.0, po = 6, c = Color(.5, .5, .55), air = 1}, goat = {n = "Bell Goat", h = 118, hp = 150, sp = 96, r = 27, d = 20, kind = 1, fly = 0, po = 12, c = Color(.35, .35, .38)}, metronome = {n = "Metronome", h = 150, hp = 130, sp = 0, r = 22, d = 13, kind = 7, fly = 0, po = 10, c = Color(.4, .4, .42)},
 	imp = {n = "Ink Imp", h = 82, hp = 46, sp = 130, r = 17, d = 10, kind = 0, fly = 0, po = 5, c = Color(.15, .13, .16)}, bat = {n = "Ink Bat", h = 62, hp = 28, sp = 170, r = 18, d = 9, kind = 3, fly = 0, po = 3.5, c = Color(.15, .13, .16), air = 1}, moth = {n = "Wick Moth", h = 80, hp = 44, sp = 120, r = 20, d = 9, kind = 3, fly = 0, po = 5, c = Color(.6, .5, .4), air = 1}, wasp = {n = "Lantern Wasp", h = 70, hp = 52, sp = 150, r = 19, d = 12, kind = 3, fly = 0, po = 5.5, c = Color(.8, .55, .25), air = 1}, spider = {n = "Chain Spider", h = 84, hp = 90, sp = 90, r = 25, d = 13, kind = 1, fly = 0, po = 8, c = Color(.3, .3, .33)},
 	draft = {n = "The First Draft", h = 250, hp = 4200, sp = 105, r = 44, d = 14, kind = 0, fly = 0, po = 50, c = Color(.2, .18, .2), boss = 1}, choir = {n = "The Choir", h = 265, hp = 4300, sp = 70, r = 52, d = 15, kind = 6, fly = .35, po = 60, c = Color(.6, .6, .62), boss = 1}, chandelier = {n = "The Chandelier", h = 250, hp = 3000, sp = 150, r = 62, d = 15, kind = 4, fly = 0, po = 55, c = Color(.8, .6, .3), boss = 1, air = 1}, isaude = {n = "Isaude", h = 158, hp = 8680, sp = 150, r = 24, d = 17, kind = -1, fly = 0, po = 60, c = Color(.9, .75, .6), boss = 1, dir = "hero"},
@@ -16,7 +16,7 @@ const K := {
 	pull = {n = "Gravity Eye", h = 112, hp = 150, sp = 62, r = 27, d = 12, kind = 4, fly = 1.0, po = 11, c = Color(.6, .35, 1), lamp = 1},
 	sentry = {n = "Star Clock", ai = "metronome", h = 172, hp = 150, sp = 0, r = 23, d = 14, kind = 7, fly = 0, po = 11, c = Color(1, .8, .45)},
 	stray = {n = "Stray", h = 58, hp = 26, sp = 190, r = 15, d = 8, kind = 1, fly = 0, po = 3, c = Color(.2, .2, .24), weak = 1},
-	walker = {n = "Night Walker", ai = "wickless", h = 150, hp = 80, sp = 105, r = 20, d = 15, kind = 0, fly = 0, po = 9, c = Color(.3, .32, .4)},
+	walker = {n = "Night Walker", ai = "wickless", h = 168, hp = 80, sp = 105, r = 20, d = 15, kind = -1, fly = 0, po = 9, c = Color(.3, .32, .4)},
 	runner = {n = "Hood", ai = "listener", h = 128, hp = 88, sp = 150, r = 20, d = 14, kind = 0, fly = 0, po = 8, c = Color(.5, .4, .3)},
 	buzz = {n = "Streetlight Wasp", ai = "starmoth", h = 52, hp = 58, sp = 160, r = 19, d = 11, kind = 3, fly = .8, po = 5, c = Color(1, .7, .3), lamp = 1},
 	ant = {n = "Furnace Ant", h = 74, hp = 66, sp = 125, r = 22, d = 11, kind = 1, fly = 0, po = 6, c = Color(1, .4, .12), tint = Color(1.5, .7, .45), glow = .45},
@@ -43,6 +43,7 @@ const K := {
 	orrery = {n = "The Orrery", h = 290, hp = 4600, sp = 88, r = 54, d = 16, kind = 1, fly = .4, po = 62, c = Color(1, .8, .45), boss = 1, lamp = 1}, cat = {n = "The Landlord", h = 205, hp = 4400, sp = 190, r = 50, d = 16, kind = 1, fly = 0, po = 58, c = Color(.15, .15, .2), boss = 1}, bob = {n = "The Iron Mouth", h = 330, hp = 4600, sp = 66, r = 72, d = 16, kind = 7, fly = .25, po = 70, c = Color(.6, .35, .2), boss = 1, lamp = 1}}
 const ELITE := {Swift = Color(.4, .8, 1), Shielded = Color(.8, .85, .95), Volatile = Color(1, .45, .2), Many = Color(.75, .4, 1), Stormbound = Color(.55, .65, 1), Warding = Color(1, .85, .45), Grasping = Color(.3, .85, .7)}
 const EYES := { # where they burn, in the measures of the body: the place, and how wide
+	wickless = [Vector4(-.020, .368, .052, .011), Vector4(.021, .369, .049, .011)],
 	snuffer = [Vector4(0.014, 0.151, 0.046, 0.015), Vector4(0.085, 0.151, 0.037, 0.015)],
 	draft = [Vector4(0.035, 0.407, 0.032, 0.010), Vector4(0.088, 0.410, 0.034, 0.010)],
 	choir = [Vector4(-0.010, 0.441, 0.217, 0.036), Vector4(0.128, 0.403, 0.245, 0.033), Vector4(-0.140, 0.337, 0.237, 0.036), Vector4(0.041, 0.263, 0.324, 0.048), Vector4(0.207, 0.268, 0.197, 0.026)],
@@ -66,6 +67,7 @@ func setup(kind: String, game: Node3D, p: Vector3, h: int, hard := 1.0) -> Foe:
 	m.set_shader_parameter("burn", D.c.lightened(.2)); if D.has("glow"): m.set_shader_parameter("glow", float(D.glow))
 	if D.has("lamp") and (big or not G.touch): var l := OmniLight3D.new(); l.light_color = D.c; l.light_energy = 3.0 if big else 1.0; l.omni_range = 9.0 if big else 3.2; l.position.y = tall * .6; add_child(l)
 	if not jel: m.next_pass = ink
+	if k in ["wickless", "walker"]: m.set_shader_parameter("grim", .8); m.set_shader_parameter("eye_c", Color(.75, .95, 1))
 	if big and k != "isaude": m.set_shader_parameter("grim", 1.0 if k not in ["step", "scrawl", "snuffer"] else (.35 if k == "snuffer" else 0.0))
 	if EYES.has(k): skin_ = m; var L := PackedVector4Array(EYES[k]); m.set_shader_parameter("eyed", L.size()); L.resize(5); m.set_shader_parameter("eyes", L)
 	if D.has("skin"): m.shader = load("res://sh/%s.gdshader" % D.skin); m.next_pass = null
@@ -76,10 +78,11 @@ func setup(kind: String, game: Node3D, p: Vector3, h: int, hard := 1.0) -> Foe:
 func arm_(o: Node3D, w: String) -> Skeleton3D: # a boss with bones: movements and weapon of the heroes, and its rows
 	var s := Moves.skel_of(o); ap.add_animation_library("", Moves.library(k, w, s, ap.get_node(ap.root_node))); Rows.arm(ap, k, s); Hero.hold(s, "weapon", w if w != "cutters" else "blade"); if w == "cutters": Hero.hold(s, "weapon2", "blade")
 	ap.play("idle"); return s
-var rows: Rows; var sway := Vector3.ZERO
+var hit_at := .1; var rows: Rows; var sway := Vector3.ZERO
 func rows_turn(v: Vector3, f: float) -> void: sway = v; if mesh.get_parent() != self and not ap: (mesh.get_parent() as Node3D).position.z = f
 func rig(o: Node3D) -> void: # a rusty blade or halberd in the hand
 	if k == "snuffer": arm_(o, "anchor"); return
+	if k in ["wickless", "walker"]: hit_at = .35; var own := Moves.skel_of(o); ap.add_animation_library("", Moves.claws(k, own, ap.get_node(ap.root_node))); ap.play("idle"); return
 	for a in ["idle", "walk", "run"]: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	ap.play("idle"); var s: Skeleton3D = o.find_children("*", "Skeleton3D", true, false)[0]; var h := BoneAttachment3D.new(); h.bone_name = "weapon"; s.add_child(h); var p: Node3D = load("res://prop/%s.glb" % D.arm).instantiate(); h.add_child(p); var m := StandardMaterial3D.new(); m.albedo_color = Color(.3, .19, .12) if not D.has("tx") else Color(.85, .62, .28); m.metallic = .55; m.roughness = .5; for i in Hero.all_meshes(p): i.material_override = m
 var lead := false; var pw := 2.0; var soak := 0.0; var age := 0.0
@@ -176,7 +179,7 @@ func riposte() -> void: # what comes back out of a guard
 	Fx.glint(position + face * r + Vector3(0, tall * .6, 0), 2.6, Color(1, .8, .4)); Fx.sound("parry", position, 0, 1.5); var q: Vector3 = G.hero.flat(G.hero.position - position); if not G.side: face = q
 	if big: var p := position + (Vector3(0, .8, 0) if G.side else Vector3.ZERO); circle(p, r / U + 175, .5, func(): G.boom(p, r / U + 175, D.d * 1.1, Color(1, .75, .35), 0); G.shake(.4)); wind(.5, func(): pass, .3); return
 	strip(q, 190, 44, .38); var f := func(): Fx.slash(position, q, 3.0, 2.6, Color(1, .8, .4), false, .3); Fx.sound("swing", position); kick += q * 4; G.cut(position, q, 190 * U, 44 * U + .25, D.d * 1.1, position)
-	if ap: blow("atk1", .1, .38, f, .5)
+	if ap: blow("atk1", hit_at, .38, f, .5)
 	else: wind(.38, f, .5)
 func spring(t: float) -> void: # a jump to where you are about to be
 	if D.has("air") and not big: cd = 0; return
@@ -300,7 +303,7 @@ func touch(d: float) -> void:
 	if lunge and not lunge.hit: G.all_(func(): if lunge and G.hero.position.distance_to(position) < r + .42: lunge.hit = true; G.hero.hurt(lunge.dm, position))
 	if (big or G.side) and not (lunge and lunge.hit) and d < r + (.15 if big else .0) and hop.is_empty() and born <= 0 and not calm() and G.hero.atk.is_empty() and vel.length() > 1.5: G.hero.hurt(8 if big else 5, position) # it has to run into you; standing close to strike it is fair
 func pose(dt: float) -> void:
-	if skin_ and rows and ap: # its eyes go where its head goes
+	if skin_ and ap: # its eyes go where its head goes
 		var s := Moves.skel_of(ap.get_parent()); var i := s.find_bone("head"); var M := s.get_bone_global_pose(i) * s.get_bone_global_rest(i).affine_inverse(); var V := PackedVector4Array(); V.resize(5); for j in EYES[k].size(): var q: Vector4 = EYES[k][j]; var p := M * Vector3(q.x, q.y, q.z); V[j] = Vector4(p.x, p.y, p.z, q.w)
 		skin_.set_shader_parameter("eyes", V)
 	if skin_: stare = lerpf(stare, 2.6 if state == "wind" or fury else 1.0 + .3 * sin(T * 3), 1 - exp(-dt * 9)); skin_.set_shader_parameter("stare", stare) # its eyes flare before it strikes
@@ -345,8 +348,9 @@ func knight(to: Vector3, d: float, _dt: float) -> void:
 	elif d > 3.6 and d < 7 and cd <= 0 and randf() < .5: cd = randf_range(2.4, 3.4); var p: Vector3 = G.realm.fit(to + G.hero.vel * .4, r, hall); Fx.sound("growl", position, -4); circle(p, 95, .85, func(): pass); blow("atk2" if ap.has_animation("atk2") else "atk0", .16, .85, func(): Fx.sound("heavy", position), .8); G.later(.45, func(): if is_instance_valid(self) and not dead and not calm(): hop = {a = position, b = p, t = 0.0, m = .4, h = 130, f = func(): G.boom(p, 95, D.d * 1.1, Color(1, .6, .35), 0); G.realm.wave(p, Color(.5, .9, .85), .8)})
 	else: go(to, D.sp * (1.35 if d > 5 else 1.0), .9 if d < 2.6 else 0.0)
 func cut_(a: String, t: float, n: int) -> void:
-	t = hold_back(t); var q := face; strip(q, 150, 46, t); blow(a, .1, t, func():
-		Fx.slash(position, q, 2.5, 2.3, Color(1, .72, .45), a == "atk1", .3); Fx.sound("swing", position); kick += q * 1.6; G.cut(position, q, 150 * U, 46 * U + .25, D.d, position)
+	t = hold_back(t); var q := face; var claw_ := hit_at > .1; var len := 150.0 if not claw_ else (190.0 if k == "wickless" else 225.0); strip(q, len, 46, t); blow(a, hit_at, t, func():
+		for i in 3 if claw_ else 1: Fx.slash(position, q, (2.5 if not claw_ else len * U * .8) - i * .42, 2.3, Color(1, .72, .45) if not claw_ else Color(.6, .95, .9), a == "atk1", .3 + i * .22)
+		Fx.sound("swing", position); kick += q * 1.6; G.cut(position, q, len * U, 46 * U + .25, D.d, position)
 		if n > 1: again("atk1" if a == "atk0" else "atk0", .4, n - 1), .8)
 func again(a: String, t: float, n := 1) -> void: face = G.hero.flat(G.hero.position - position); cut_(a, t, n)
 func halberd(to: Vector3, d: float, _dt: float) -> void:
@@ -375,8 +379,8 @@ func lampeater(to: Vector3, d: float, _dt: float) -> void:
 func wickless(to: Vector3, d: float, _dt: float) -> void:
 	# it only walks in the dark: your light and the lamps hold it still, but not its arms
 	frozen = G.lit(position) and d > 1.6
-	if d < 2.7 and cd <= 0: frozen = false; var a := face; strip(a, 215, 32, .62, func(): G.cut(position, a, 215 * U, 32 * U + .3, D.d, position)); cd = 2.7; Fx.sound("growl", position); wind(.62, func(): Fx.thrust(position, a, 3.4, .4, Color(.45, .85, .85)), 1.1)
-	elif d < 8 and cd <= 0 and randf() < .5: cd = 3.4; frozen = false; wind(.5, func(): for i in 3: G.later(i * .28, func(): if is_instance_valid(self) and not dead: var q: Vector3 = G.realm.fit(G.hero.position + G.hero.vel * .3, .1, hall); circle(q, 60, .6, func(): G.boom(q, 60, D.d * .8, Color(.4, .85, .8), i); Fx.shards(q, 8, Color(.2, .4, .4), 6))), .8)
+	if d < (2.6 if k == "wickless" else 3.1) and cd <= 0: frozen = false; cd = randf_range(2.0, 2.9); Fx.sound("growl", position); cut_("atk0", .6, 2 if k == "wickless" or d < 2 else 1) # one long arm after the other
+	elif d < 8 and cd <= 0 and randf() < .5: cd = 3.4; frozen = false; blow("slam", hit_at, .55, func(): Fx.sound("heavy", position, -5); for i in 3: G.later(i * .28, func(): if is_instance_valid(self) and not dead: var q: Vector3 = G.realm.fit(G.hero.position + G.hero.vel * .3, .1, hall); circle(q, 60, .6, func(): G.boom(q, 60, D.d * .8, Color(.4, .85, .8), i); Fx.shards(q, 8, Color(.2, .4, .4), 6))), .8)
 	elif frozen: vel *= .8
 	else: go(to, D.sp * 1.3)
 

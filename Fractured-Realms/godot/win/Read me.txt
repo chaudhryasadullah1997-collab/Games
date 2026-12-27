@@ -1,12 +1,13 @@
-FRACTURED REALMS 2.4
+FRACTURED REALMS 2.5
 
-NEW in 2.4: better swings and better boss fights. Every close-combat weapon now has its own
-recorded blows: the hero steps, turns and leans into them, and the weapon leaves a brighter
-trail. Bosses strike in rows of two to five blows, and some blows come late: wait for the
-glint, then dash. After the last blow the boss stands open inside a gold ring, and until that
-ring closes everything hurts it more. The Snuffer has real arms now and swings a ship's anchor.
-The camera hangs closer. The recorded movements are by Quaternius (Universal Animation
-Library, CC0); the licence is in the folder "licences".
+NEW in 2.5: the Wickless (Drowned Cathedral) and the Night Walker (The Real World) are made
+anew after Asad's own paintings: a candle that lost its flame and a coat with a street lamp for
+a head. Both have real arms and legs now. They stagger towards you, swing one long claw after
+the other, and beat the ground to throw their blows far. Your light still holds them where they
+stand, but not their arms.
+Since 2.4: recorded blows for every close-combat weapon, and bosses that strike in rows: wait
+for the glint, dash, and hit back while the gold ring is open. The recorded movements are by
+Quaternius (Universal Animation Library, CC0); the licence is in the folder "licences".
 
 Start: double-click "Fractured Realms.exe". Windows may say it does not know the
 maker, because the file is not signed: choose "More info", then "Run anyway".

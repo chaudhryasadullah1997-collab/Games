@@ -1,0 +1,1 @@
+cd /root/gd/game; for x in "$@"; do set -- $x; (timeout 100 xvfb-run -a -s "-screen 0 3200x1000x24" /tmp/dl/godot/Godot_v4.8-stable_linux.x86_64 --path . --audio-driver Dummy --resolution 3200x1000 sheet.tscn -- /tmp/f/big_$1_$2.jpg $1 claws $2 >/tmp/f/big.log 2>&1)& done; wait
