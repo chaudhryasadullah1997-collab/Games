@@ -1,0 +1,25 @@
+// node tests/coop.js players seconds steps(comma: id:n) dif
+const {botsrc}=require('./bot.js');const {chromium}=require('playwright');
+const [,,NP='3',SEC='40',steps='',dif='hard',lat='70',out='N']=process.argv;
+const mock=`(()=>{const L=${lat},mk=name=>{const me='p'+Math.random().toString(36).slice(2,9),ch=new BroadcastChannel('r-'+name),peers=new Map,subs=new Set;let st={},alive=true,timer=0;const self={peer:me,by:me,isMe:true,sameTab:true,kind:'human',guest:false,presence:st};peers.set(me,self);const fire=()=>subs.forEach(f=>f([...peers.values()]));
+ const send=()=>{timer=0;const s=JSON.stringify(st);const n=new TextEncoder().encode(s).length;window.maxB=Math.max(window.maxB||0,n);if(n>4096){window.over=(window.over||0)+1;return}window.sent=(window.sent||0)+1;if(Math.random()<.05)return;setTimeout(()=>alive&&ch.postMessage({t:'p',id:me,s}),L*(.6+Math.random()*.8))};
+ const seq={};ch.onmessage=e=>{const d=e.data;if(!alive)return;if(d.t==='hi'){send();return}if(d.t==='bye'){peers.delete(d.id);fire();return}const presence=Object.freeze(JSON.parse(d.s));peers.set(d.id,Object.freeze({peer:d.id,by:d.id,isMe:false,sameTab:false,kind:'human',guest:false,presence}));fire()};ch.postMessage({t:'hi'});
+ return{presence(p){st={...st,...p};peers.set(me,{...self,presence:st});if(!timer)timer=setTimeout(send,33)},peers:()=>[...peers.values()],onPeers(f){subs.add(f);f([...peers.values()]);return()=>subs.delete(f)},join:n=>mk(n),leave(){alive=false;ch.postMessage({t:'bye',id:me});ch.close()},die(){alive=false}}};
+ const root=mk('root');window.claude={use:async n=>n==='room'?root:null}})()`;
+(async()=>{const b=await chromium.launch({args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']}),c=await b.newContext({viewport:{width:960,height:540}});const errs=[],P=[];
+ const cl=['lamplighter','kindler','leadsmith','bellringer'];
+ for(let i=0;i<+NP;i++){const p=await c.newPage();p.on('pageerror',e=>errs.push(i+': '+e.stack.slice(0,500)));await p.addInitScript(mock);await p.goto('http://localhost:8123/index.html',{waitUntil:'load'});await p.waitForFunction(()=>!document.querySelector('#load'),null,{timeout:30000});P.push(p);
+  await p.evaluate(([k,n,d])=>{V3.render=()=>{};selC=k;meta.name='';meta.dif=d;window._n=n},[cl[i],['Asa','Ibo','<b>Kim','Zed'][i],dif]);await p.click('button:has-text("Play online")');await p.waitForSelector('#nm_');await p.fill('#nm_',['Asa','Ibo','<b>Kim','Zed'][i]);
+  if(i===0)await p.click('button:has-text("Open a game")');else{await p.waitForSelector('.gm',{timeout:5000});if(i===1)await p.screenshot({path:__dirname+'/shots/lob1.jpg',type:'jpeg'});await p.click('.gm')}await p.waitForTimeout(500)}
+ await P[0].waitForTimeout(700);await P[0].screenshot({path:__dirname+'/shots/lob0.jpg',type:'jpeg'});await P[1].screenshot({path:__dirname+'/shots/lob2.jpg',type:'jpeg'});
+ for(const p of P){await p.evaluate(botsrc);await p.evaluate(()=>{window.skill=.8;setup();const e=UI.enter;UI.enter=id=>{window.at=id;setTimeout(()=>e(id),200+Math.random()*400)};const bo=UI.boon;UI.boon=(f,o)=>setTimeout(()=>bo(f,o),200+Math.random()*300)})}
+ await P[0].click('.foot .go');
+ for(const p of P)await p.evaluate(()=>{let last=performance.now(),ac=0;setInterval(()=>{const t=performance.now();ac+=Math.min(.1,(t-last)/1000);last=t;let n=0;while(ac>1/60&&n++<8){ac-=1/60;if(running()){window.mortal||(+'${process.env.X||0}')||(ME.hp<20&&(ME.hp=60));bot();tick()}}if(running()&&!((window.fc=(window.fc||0)+1)%30)){draw();UI.hud(1);UI.hud()}},16)});
+ const rep=()=>Promise.all(P.map(p=>p.evaluate(()=>({st:G.state,q:Flow.step.q+Flow.step.k,room:G.room&&G.room.id+G.room.n,w:G.room&&G.room.wave,done:G.room&&G.room.done,en:G.en.filter(e=>!e.dead).length,hp:Math.round(G.en.filter(e=>!e.dead).reduce((s,e)=>s+e.hp+(e.arm||0),0)),me:ME&&[ME.x|0,ME.y|0,ME.hp|0,ME.down],m:Net.list().map(m=>[m.name,m.P.x|0,m.P.y|0,m.P.down]),out:Net.out.length,k:run&&run.kills,wax:run&&Math.round(run.wax),res,max:window.maxB,over:window.over||0,sent:window.sent}))));
+ const S=steps?steps.split(','):[];const total=+SEC*1000;let t0=Date.now(),i=0;
+ while(Date.now()-t0<total){await P[0].waitForTimeout(Math.min(12000,total/4));if(S.length>i&&Date.now()-t0>total*i/S.length){const[id,n]=S[i++].split(':');await P[0].evaluate(([id,n])=>Flow.go('room',{id,n:+n,seed:7}),[id,n])}
+  const r=await rep();console.log(((Date.now()-t0)/1000|0)+'s');r.forEach(x=>console.log('  ',x.st,x.q,x.room,'en',x.en,x.hp,'me',x.me.join(),'mates',x.m.map(m=>m.slice(1).join()).join(' '),'out',x.out,'k',x.k,x.res||'','max',x.max,x.over))
+  if(r.every(x=>x.st==='menu'&&x.res))break}
+ for(let j=0;j<P.length;j++)await P[j].screenshot({path:`${__dirname}/shots/${out}${j}.jpg`,type:'jpeg',quality:80});
+ if(process.env.KILL){await P[0].close();await P[1].waitForTimeout(11000);console.log('after host left:',await P[1].evaluate(()=>[G.state,ui.textContent.slice(0,90),Net.on]))}
+ console.log([...new Set(errs)].join('\n')||'no page errors');await b.close();process.exit(errs.length?1:0)})().catch(e=>{console.log(String(e.stack).slice(0,600));process.exit(1)});
