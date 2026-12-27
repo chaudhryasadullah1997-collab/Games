@@ -10,11 +10,11 @@ These are the files the game is made from. The finished game for Windows and And
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
-| **2.5** | 27 December | Two monsters from Asad's pictures | [Look](../../../tree/fractured-realms-2.5/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-2.5.zip) |
-| **2.4** | 27 December | Better swings, bosses strike in rows | [Look](../../../tree/fractured-realms-2.4/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-2.4.zip) |
-| **2.3** | 27 December | Clearer fights, bosses in three stages | [Look](../../../tree/fractured-realms-2.3/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-2.3.zip) |
-| **1.5** | 25 December | Every hero gets three weapons of their own. The game only, without our tools | [Look](../../../tree/fractured-realms-1.5/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-1.5.zip) |
-| **0.4** | 24 December | Hands that hold the weapon, a map | [Look](../../../tree/fractured-realms-0.4/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-0.4.zip) |
+| **2.5** | 27 December | Two monsters from Asad's pictures | [Look](../../../tree/81937c33d0be19f48628207c456bbd14a14fc870/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/81937c33d0be19f48628207c456bbd14a14fc870.zip) |
+| **2.4** | 27 December | Better swings, bosses strike in rows | [Look](../../../tree/02ce10855814e66872218e42362c0ea4280b3704/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/02ce10855814e66872218e42362c0ea4280b3704.zip) |
+| **2.3** | 27 December | Clearer fights, bosses in three stages | [Look](../../../tree/fb84fd55146d7d94532dcd63683c1cef7edb8e2c/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/fb84fd55146d7d94532dcd63683c1cef7edb8e2c.zip) |
+| **1.5** | 25 December | Every hero gets three weapons of their own. The game only, without our tools | [Look](../../../tree/d2bbe3281c724d6eb4184b25794ab3b529e3647b/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/d2bbe3281c724d6eb4184b25794ab3b529e3647b.zip) |
+| **0.4** | 24 December | Hands that hold the weapon, a map | [Look](../../../tree/4638cbdcd5d3908437312735f2f812caa137649f/Fractured-Realms/godot) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/4638cbdcd5d3908437312735f2f812caa137649f.zip) |
 
 **To play one of these again:** run `bash build.sh 2.5` in the folder `Fractured-Realms`, on Linux or in WSL on Windows. It makes the Windows game from the files on GitHub. This works for 2.3 and newer. You can also open the version's `godot/game/project.godot` in [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable).
 
@@ -22,7 +22,7 @@ These are the files the game is made from. The finished game for Windows and And
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
-| **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/fractured-realms-2.7/Fractured-Realms/babylon-version) · [Play](babylon-version/play/Fractured-Realms-2.7.html) |
+| **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/8e3fe55c8d99c5765338d451ba3a207f66dc4cd4/Fractured-Realms/babylon-version) · [Play](babylon-version/play/Fractured-Realms-2.7.html) |
 
 **To play it now:** press *Play*, then the download button, and double-click the file you get.
 
@@ -30,10 +30,10 @@ These are the files the game is made from. The finished game for Windows and And
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
-| **6.2** | 24 December | Heroes and realms of stained glass | [Look](../../../tree/fractured-realms-browser-6.2/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-6.2.zip) |
+| **6.2** | 24 December | Heroes and realms of stained glass | [Look](../../../tree/d24f0f907c7508cf1e42b8badc52dca19b3fe6c1/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/d24f0f907c7508cf1e42b8badc52dca19b3fe6c1.zip) |
 | **6** | 24 December | The first stained-glass look | [Look](../../../tree/fractured-realms-browser-6/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-6.zip) |
-| **5.1** | 23 December | Recorded movement and real light | [Look](../../../tree/fractured-realms-browser-5.1/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-5.1.zip) |
-| **4.1** | 23 December | The first in 3D | [Look](../../../tree/fractured-realms-browser-4.1/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-4.1.zip) |
+| **5.1** | 23 December | Recorded movement and real light | [Look](../../../tree/1df84d0db4e51cf53a1265e5dafcf607a9cc6af2/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/1df84d0db4e51cf53a1265e5dafcf607a9cc6af2.zip) |
+| **4.1** | 23 December | The first in 3D | [Look](../../../tree/c66895fbadb9f0756f3ed029052abe5ce8483c2f/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/c66895fbadb9f0756f3ed029052abe5ce8483c2f.zip) |
 | **3** | 23 December | Better mechanics | [Look](../../../tree/fractured-realms-browser-3/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-3.zip) |
 | **2** | 23 December | Combat like Hades, four players | [Look](../../../tree/fractured-realms-browser-2/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-2.zip) |
 | **1** | 23 December | The very first game | [Look](../../../tree/fractured-realms-browser-1/Fractured-Realms/browser-version) · [Download](https://github.com/chaudhryasadullah1997-collab/Games/archive/refs/tags/fractured-realms-browser-1.zip) |

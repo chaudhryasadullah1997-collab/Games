@@ -5,7 +5,9 @@
 # Needs git, curl, unzip, python3, about 6 GB of space and 10 to 30 minutes.
 set -euo pipefail
 cd "$(dirname "$0")"
-V=${1:-newest}; REF=HEAD; [ "$V" = newest ] || REF=fractured-realms-$V
+V=${1:-newest}; REF=HEAD
+[ "$V" = newest ] || REF=$(git log -1 --format=%H --fixed-strings --grep "Godot version $V (")   # every version is one commit with this title
+[ -n "$REF" ] || { echo "Version $V is not here. See VERSIONS.md."; exit 1; }
 W=${BUILD_DIR:-$PWD/build}/$V; GD=${GODOT_DIR:-$PWD/build/godot-engine}
 T=$HOME/.local/share/godot/export_templates/4.8.stable
 U=https://github.com/godotengine/godot/releases/download/4.8-stable; G=$GD/Godot_v4.8-stable_linux.x86_64
