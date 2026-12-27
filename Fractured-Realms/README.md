@@ -20,9 +20,9 @@ A 3D action roguelike for Windows and Android, for one to four players on one sc
 
 The finished game will be on the **[downloads page](../../../releases)**, starting with version 2.6. It is empty until then.
 
-**Want to play now?** Version 2.7 is one realm that runs in your browser. Open [this file](babylon-version/play/Fractured-Realms-2.7.html), press the download button, and double-click the file you get.
+**Want to play now?** Version 2.7 is one realm that runs in your browser. Open [this file](../Fractured-Realms-2.7/play/Fractured-Realms-2.7.html), press the download button, and double-click the file you get.
 
-[![Version 2.7 in the browser](pictures/progress/2.7-fight.jpg)](babylon-version/play/Fractured-Realms-2.7.html)
+[![Version 2.7 in the browser](pictures/progress/2.7-fight.jpg)](../Fractured-Realms-2.7/play/Fractured-Realms-2.7.html)
 
 | Your device | Take the file that ends in | Then |
 |---|---|---|
@@ -125,7 +125,7 @@ Each boss strikes in rows, and changes the hall twice before it falls.
 | **[All versions](VERSIONS.md)** | How to get an older version back |
 | **[Pictures](pictures)** | Every version in pictures, and the paintings behind the game |
 | **[The game's files](godot)** | The project of the full game, for the Godot engine |
-| **[The browser realm](babylon-version)** | Version 2.7, made with Babylon.js |
+| **[The browser realm](../Fractured-Realms-2.7)** | Version 2.7, made with Babylon.js |
 
 | 23 December: version 3, in the browser | 27 December: version 2.4, in Godot |
 |---|---|

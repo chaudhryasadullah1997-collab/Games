@@ -6,7 +6,7 @@ import { MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, copyFileSync, writeFileSync, readFileSync, statSync } from 'node:fs'
-const SRC = process.env.GODOT || '../godot/game', OUT = 'public/a'
+const SRC = process.env.GODOT || '../Fractured-Realms/godot/game', OUT = 'public/a'
 mkdirSync(OUT, { recursive: true }); await MeshoptSimplifier.ready
 const io = new NodeIO().registerExtensions([KHRMeshQuantization])
 const kb = f => Math.round(statSync(f).size / 1024) + ' KB'

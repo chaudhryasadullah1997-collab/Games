@@ -1,5 +1,9 @@
 # Fractured Realms 2.7, the Babylon.js version
 
+**[Play it](play/Fractured-Realms-2.7.html)**: open this file, press the download button, and double-click the file you get. · **[The full game](../Fractured-Realms)**
+
+[![The browser version](../Fractured-Realms/pictures/progress/2.7-fight.jpg)](play/Fractured-Realms-2.7.html)
+
 One realm of the game, the Drowned Cathedral, rebuilt to run in the browser: three courts, five kinds of monsters and the Snuffer. You play the Lamplighter with the Wick Blade. The other heroes, realms and playing together are still only in the Godot version.
 
 You run where you push, in every direction, also in the middle of a blow.
@@ -28,4 +32,4 @@ On a phone: the left thumb runs, the buttons are on the right.
 
 ## Credits
 
-Engine: [Babylon.js](https://github.com/BabylonJS/Babylon.js) (Apache 2.0). Movements: KayKit and Quaternius (CC0). Lettering: Grenze Gotisch and Alegreya Sans (SIL Open Font License). Sounds, music, voices, models and pictures are the same as in the Godot version, see the README one folder up.
+Engine: [Babylon.js](https://github.com/BabylonJS/Babylon.js) (Apache 2.0). Movements: KayKit and Quaternius (CC0). Lettering: Grenze Gotisch and Alegreya Sans (SIL Open Font License). Sounds, music, voices, models and pictures are the same as in the Godot version, see [how we built it](../Fractured-Realms/HOW-WE-BUILT-IT.md).

@@ -23,7 +23,7 @@ These are the files the game is made from. The finished game for Windows and And
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
-| **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/8e3fe55c8d99c5765338d451ba3a207f66dc4cd4/Fractured-Realms/babylon-version) · [Play](babylon-version/play/Fractured-Realms-2.7.html) |
+| **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/8e3fe55c8d99c5765338d451ba3a207f66dc4cd4/Fractured-Realms/babylon-version) · [Play](../Fractured-Realms-2.7/play/Fractured-Realms-2.7.html) |
 
 **To play it now:** press *Play*, then the download button, and double-click the file you get.
 
