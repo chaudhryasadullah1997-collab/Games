@@ -6,18 +6,17 @@ const pick=a=>a[floor(Math.random()*a.length)];
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const angd=(a,b)=>{let d=(a-b)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
-const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=floor(rnd(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const hash=n=>{const s=sin(n*127.1+311.7)*43758.5453;return s-floor(s)};
 const seeded=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
-const hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
 function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((px-x1)*dx+(py-y1)*dy)/l);return hypot(px-x1-dx*t,py-y1-dy*t)}
 
 // ---------- saved progress (this browser only) ----------
 const SAVE='fractured-realms-play';
-const meta=Object.assign({wax:0,up:{},mem:[],runs:0,wins:0,seen:{},cls:'lamplighter',sound:true,shake:true,dif:'hard',name:''},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
+const meta=Object.assign({wax:0,up:{},mem:[],runs:0,wins:0,seen:{},cls:'lamplighter',sound:true,shake:true,fx:true,dif:'hard',name:''},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
 const saveMeta=()=>{try{localStorage.setItem(SAVE,JSON.stringify(meta))}catch(e){}};
 
+addEventListener('pagehide',()=>{if(run&&run.wax>0)UI.bank()});
 // ---------- input ----------
 const keys={},pressed={};
 const mouse={x:0,y:0,l:false,r:false,lp:false,rp:false};
@@ -28,7 +27,7 @@ addEventListener('keydown',e=>{
   if(['Space','Tab','KeyW','KeyA','KeyS','KeyD'].includes(k)&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&!(k==='Tab'&&!inPlay())&&!(k==='Space'&&e.target.tagName==='BUTTON'&&!inPlay()))e.preventDefault();
   if(!e.repeat){keys[k]=true;pressed[k]=true}
   Snd.wake();
-  if(!e.repeat)onKey(k);
+  if(!e.repeat&&e.target.tagName!=='INPUT')onKey(k);
 });
 addEventListener('keyup',e=>{keys[KEYMAP[e.code]||e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false;if(inPlay()&&!Net.on)showPause()});

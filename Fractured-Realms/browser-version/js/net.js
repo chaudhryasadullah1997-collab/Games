@@ -28,7 +28,7 @@ const Net={on:false,host:false,client:false,cast:false,me:'me',root:null,room:nu
     for(const[id,m]of this.mates)if(!seen.has(id)&&now-(m.at||0)>3500){this.mates.delete(id);if(m.host&&this.client)Flow.lost();else Flow.check()}
     if(this.host&&this.started)Flow.check();UI.lobbyTick&&UI.lobbyTick()},
   apply(m,d){const i=Array.isArray(d.i)?d.i:[];m.cls=CL[i[0]]?i[0]:'lamplighter';
-    if(!m.run)m.run={cls:m.cls,w:'blade',E:null,R:null,b:{},words:[],steal:null,wax:0,kills:0};Object.assign(m.run,{cls:m.cls,w:WP[i[1]]?i[1]:'blade',E:SK[i[2]]?i[2]:null,R:SK[i[3]]?i[3]:null,words:Array.isArray(i[4])?i[4].filter(w=>WORDS[w]).slice(0,6):[]});
+    if(!m.run)m.run={cls:m.cls,w:'blade',E:null,R:null,b:{},words:[],steal:null,wax:0,kills:0};Object.assign(m.run,{cls:m.cls,w:WP[i[1]]?i[1]:'blade',E:SK[i[2]]?i[2]:null,R:SK[i[3]]?i[3]:null,words:Array.isArray(i[4])?i[4].filter(w=>WORDS[w]).slice(0,6):[],rfs:{[i[1]]:clamp(num(i[5]),0,2)}});
     const a=Array.isArray(d.p)?d.p:null;if(a){if(!m.P)m.P=Object.assign(newP(m.cls),{x:num(a[0]),y:num(a[1])});const p=m.P;m.tx=num(a[0]);m.ty=num(a[1]);if(hypot(p.x-m.tx,p.y-m.ty)>260){p.x=m.tx;p.y=m.ty}p.vx=num(a[2]);p.vy=num(a[3]);p.a=num(a[4]);p.hp=num(a[5],1);p.mh=max(1,num(a[6],100));const f=num(a[7]);p.down=f&1;if(f&2&&p.dt<=0){p.dt=.17;const l=hypot(p.vx,p.vy)||1;p.dx=p.vx/l;p.dy=p.vy/l}p.snuff=f&4?.3:0;p.hush=f&8?.3:0;p.fb=f&16?.3:0;p.rv=num(a[8]);p.ch=num(a[9]);p.view=num(a[10],300)}
     if(d.ak&&num(d.ak[this.me])>=0){m.ack=num(d.ak[this.me]);const lo=min(...[...this.mates.values()].map(q=>q.ack||0));this.out=this.out.filter(e=>e[0]>lo)}
     if(m.host&&this.client){if(d.s&&typeof d.s==='object')Flow.follow(d.s);if(d.z&&num(d.z.q)===Flow.step.q&&G.room)this.snap(d.z,num(d.ak&&d.ak[this.me]))}
@@ -49,18 +49,20 @@ const Net={on:false,host:false,client:false,cast:false,me:'me',root:null,room:nu
   replay(m,e,at){if(!m.P||!Array.isArray(e)||!Array.isArray(at))return;const p=m.P,ax=aim.x,ay=aim.y,s=[p.x,p.y,p.a];p.x=num(at[0]);p.y=num(at[1]);p.a=num(at[2]);aim.x=num(at[3]);aim.y=num(at[4]);
     as(m,()=>{switch(e[0]){
       case'a':{const w=e[1];if(!WF[w])break;m.run.w=w;const st=num(e[2]),ch=clamp(num(e[3]));p.perf=e[4];const c=CB[w]&&(st===99?{d:.36,h:.05}:CB[w][st%CB[w].length]);if(c||w==='maul')p.atk={i:st,t:c?c.h:.06,d:c?c.d:.42,h:9,done:1,a:p.a,w,big:st===99};p.trail=[];p.rec=1;WF[w]({x:p.x,y:p.y,a:p.a,m:1,flip:st%2},st,ch);p.sw=1;break}
+      case'u':UL[m.cls].f();G.fx.push({k:'sigil',x:p.x,y:p.y,r:150,t:1,m:1,c:'#ffe2a0'});UI.cut(m.cls,UL[m.cls].n,m.name);break;
+      case'b':shatter(G.room.obs.find(o=>o.br&&o.id===e[1]));break;
       case'c':if(SF[e[1]]){p.cast=.35;G.fx.push({k:'sigil',x:p.x,y:p.y,r:74,t:.45,m:.45,c:SKC[e[1]]||'#ffb05e'});if(e[1]!=='leash')SF[e[1]]()}break;
       case'x':if(WS[e[1]]){m.run.w=e[1];p.atk={sp:1,t:0,d:.32,h:9,a:p.a,i:0,w:e[1]};WS[e[1]]()}break;
       case'q':if(SM[e[1]])SM[e[1]](1);break;
       case'i':if(Array.isArray(e[1])){p.ink={pts:e[1].slice(0,90).map(q=>[num(q[0]),num(q[1])]),len:0};endInk()}break}});
     if(!(e[0]==='x'&&e[1]==='cutters')){p.x=s[0];p.y=s[1]}aim.x=ax;aim.y=ay},
   // ----- what the host says about the monsters -----
-  shotOf(){const R=G.room;return{q:Flow.step.q,e:G.en.filter(e=>!e.dead).map(e=>[e.id,KIND.indexOf(e.k),round(e.x),round(e.y),R1(e.face),round(e.hp),round(e.mh),e.born>0?(e.hidn?4:3):e.s==='wind'?1:e.lg?2:0,R1(e.crk),round(e.arm||0),R1(e.stun),R1(e.float),R1(e.burn),e.cold|0,e.lg&&!e.lg.hit?round(e.lg.d)+(e.lg.pin?.5:0):0,round(e.z||0),R1(e.born),(e.elite?1:0)|(e.fake?2:0)|(e.dodge>G.t?4:0)]),g:G.grav?R1(atan2(G.grav.y,G.grav.x)):null,w:R.weights.filter(w=>!w.anvil).map(w=>[round(w.x),round(w.y),round(w.vx),round(w.vy)]),l:R.lamps.reduce((s,l,i)=>s|(l.on?1<<i:0),0),b:R.boxes.map(b=>b.on?R1(b.p*10):-1),d:R.done?1:0,tl:R.tilty?1:0}},
+  shotOf(){const R=G.room;return{q:Flow.step.q,e:G.en.filter(e=>!e.dead).map(e=>[e.id,KIND.indexOf(e.k),round(e.x),round(e.y),R1(e.face),round(e.hp),round(e.mh),e.born>0?(e.hidn?4:3):e.s==='wind'?1:e.lg?2:0,R1(e.crk),round(e.arm||0),R1(e.stun),R1(e.float),R1(e.burn),e.cold|0,e.lg&&!e.lg.hit?round(e.lg.d)+(e.lg.pin?.5:0):0,round(e.z||0),R1(e.born),(e.elite?1:0)|(e.fake?2:0)|(e.dodge>G.t?4:0)|(e.ax||0)<<3]),g:G.grav?R1(atan2(G.grav.y,G.grav.x)):null,w:R.weights.filter(w=>!w.anvil).map(w=>[round(w.x),round(w.y),round(w.vx),round(w.vy)]),l:R.lamps.reduce((s,l,i)=>s|(l.on?1<<i:0),0),b:R.boxes.map(b=>b.on?R1(b.p*10):-1),d:R.done?1:0,tl:R.tilty?1:0}},
   snap(z,acked){const R=G.room,ids=new Set;this.pend=this.pend.filter(p=>p[0]>acked);
     for(const a of Array.isArray(z.e)?z.e:[]){if(!Array.isArray(a))continue;const id=a[0],k=KIND[a[1]];if(!k)continue;ids.add(id);if(this.gone.has(id))continue;let e=G.en.find(q=>q.id===id);
-      if(!e){const g=G.eid;e=spawn(k,num(a[2]),num(a[3]),{elite:num(a[17])&1?1:0,fake:num(a[17])&2?1:0,now:1});G.eid=g;e.id=id;if(e.big&&!e.fake)UI.bossBar(e)}
+      if(!e){const g=G.eid;e=spawn(k,num(a[2]),num(a[3]),{elite:num(a[17])&1?1:0,ax:num(a[17])>>3,fake:num(a[17])&2?1:0,now:1});G.eid=g;e.id=id;if(e.big&&!e.fake)UI.bossBar(e)}
       const pd=this.pend.filter(p=>p[1]===id).reduce((s,p)=>s+p[2],0);e.tx=num(a[2]);e.ty=num(a[3]);if(hypot(e.tx-e.x,e.ty-e.y)>240){e.x=e.tx;e.y=e.ty}e.face=num(a[4]);e.mh=max(1,num(a[6]));let hp=num(a[5]),ar=num(a[9]),q=pd;const s=min(q,ar);ar-=s;q-=s;e.hp=max(1,hp-q);e.arm=ar;
-      const st=num(a[7]);if(st===1&&e.s!=='wind'){e.s='wind';e.st=e.wt=.6;if(has('sound'))G.pulses.push({x:e.x,y:e.y,r:0,m:180})}else if(st!==1)e.s='go';e.hidn=st===4?1:0;e.born=st>=3?max(.05,num(a[16])):0;
+      const st=num(a[7]);if(st===1&&e.s!=='wind'){e.s='wind';e.st=e.wt=.6;if(has('sound'))G.pulses.push({x:e.x,y:e.y,r:0,m:180})}else if(st!==1){if(e.s==='wind')e.pz=G.t+.3;e.s='go'}e.hidn=st===4?1:0;e.born=st>=3?max(.05,num(a[16])):0;
       const ck=num(a[8]);if(ck>0&&!(e.crk>0)&&!this.pend.some(p=>p[1]===id&&p[3])){G.zn=G.zn.filter(o=>o.own!==e);Snd.play('crit',pan(e.x));e.crk=ck}else if(ck<=0)e.crk=0;else if(e.crk>0)e.crk=ck;
       e.stun=num(a[10]);e.float=num(a[11]);e.burn=num(a[12]);e.cold=num(a[13]);const L=num(a[14]);if(st===2&&L>0){if(!e.lg)e.lg={vx:0,vy:0,t:1,d:floor(L),pin:L%1>0,hit:0}}else e.lg=null;e.z=num(a[15]);e.hop=e.z>0;e.dodge=num(a[17])&4?G.t+.1:0;this.base(e)}
     for(const e of G.en)if(!e.dead&&!ids.has(e.id)&&!this.gone.has(e.id))kill(e);
@@ -75,7 +77,7 @@ const Net={on:false,host:false,client:false,cast:false,me:'me',root:null,room:nu
   // ----- every step -----
   tick(dt){if(!this.on)return;for(const m of this.list()){const p=m.P;if(m.tx!==undefined){const k=1-Math.exp(-12*dt);m.tx+=p.vx*dt;m.ty+=p.vy*dt;p.x+=(m.tx-p.x)*k;p.y+=(m.ty-p.y)*k}p.t+=dt;if(p.dt>0){p.dt-=dt;if((p.gh=(p.gh||0)+dt)>.03){p.gh=0;G.fx.push({k:'ghost',x:p.x,y:p.y,cls:m.cls,t:.26,m:.26})}}['parry','cast','rec','twin','pyreT'].forEach(q=>{if(p[q]>0)p[q]-=dt});if(p.atk&&(p.atk.t+=dt)>=p.atk.d)p.atk=null}this.publish()},
   publish(force){if(!this.room)return;const now=performance.now();if(!force&&now-this.last<48)return;this.last=now;if(this.client&&G.room&&running())this.flush();
-    const p=ME,o={...this.pub,n:meta.name||'Someone',i:run?[run.cls,run.w,run.E,run.R,run.words]:[selC],r:Flow.rdy,rn:this.started?1:0,h:this.host?1:0,ak:this.ack,p:p&&run?[round(p.x),round(p.y),round(p.vx+(p.dt>0?p.dx*900:0)),round(p.vy+(p.dt>0?p.dy*900:0)),round(p.a*100)/100,R1(p.hp),round(p.mh),(p.down?1:0)|(p.dt>0?2:0)|(p.snuff>0?4:0)|(p.hush>0?8:0)|(p.fb>0?16:0),R1(p.rv||0),R1(p.ch||0),round(p.view||300)]:null,s:this.host?Flow.step:null,z:this.host&&G.room&&running()&&this.started?this.shotOf():null,ev:[]};
+    const p=ME,o={...this.pub,n:meta.name||'Someone',i:run?[run.cls,run.w,run.E,run.R,run.words,run.rfs[run.w]||0]:[selC],r:Flow.rdy,rn:this.started?1:0,h:this.host?1:0,ak:this.ack,p:p&&run?[round(p.x),round(p.y),round(p.vx+(p.dt>0?p.dx*900:0)),round(p.vy+(p.dt>0?p.dy*900:0)),round(p.a*100)/100,R1(p.hp),round(p.mh),(p.down?1:0)|(p.dt>0?2:0)|(p.snuff>0?4:0)|(p.hush>0?8:0)|(p.fb>0?16:0),R1(p.rv||0),R1(p.ch||0),round(p.view||300)]:null,s:this.host?Flow.step:null,z:this.host&&G.room&&running()&&this.started?this.shotOf():null,ev:[]};
     if(!this.mates.size)this.out=[];let left=3850-bytes(o);for(const e of this.out){const n=bytes(e)+1;if(n>left)break;left-=n;o.ev.push(e)}
     try{this.room.presence(o)}catch(e){}
     if(this.host&&this.root&&!this.started&&now-(this.ad||0)>900){this.ad=now;try{this.root.presence({g:{c:this.code,n:meta.name||'Someone',k:this.count2(),o:this.mates.size<3?1:0,d:meta.dif}})}catch(e){}}},
@@ -98,8 +100,8 @@ const Flow={step:{q:0},rdy:0,
   play(s){const id=RL[s.id]?s.id:'shadow',n=clamp(num(s.n),0,2);
     if(s.k==='begin'){if(Net.client){meta.dif=DIFF[s.dif]?s.dif:'hard'}begin(Net.on?null:s.only,s.dif);return}
     if(s.k==='enter'){run.idx=clamp(num(s.idx),0,20);run.realmN=run.only?run.realmN:run.idx*.8;if(!run.done.includes(id))run.done.push(id);UI.enter(id)}
-    if(s.k==='room'){makeRoom(id,n,num(s.seed,1));play()}
-    if(s.k==='boon')UI.boon(()=>this.ready());
+    if(s.k==='room'){makeRoom(id,n,num(s.seed,1),s.hd);play()}
+    if(s.k==='boon')reward(DOOR[s.rw]||FAM[String(s.rw).slice(4)]?s.rw:'heal',s.hd,()=>this.ready());
     if(s.k==='rest')UI.memory(id);
     if(s.k==='story')UI.bossDown(id);
     if(s.k==='choose')UI.choose();
@@ -108,11 +110,11 @@ const Flow={step:{q:0},rdy:0,
   advance(){const s=this.step,seed=()=>floor(rnd(1e9))+1;
     if(s.k==='begin')return this.go('enter',{id:run.only||'shadow',idx:0});
     if(s.k==='enter')return this.go('room',{id:s.id,n:0,seed:seed()});
-    if(s.k==='boon')return this.go('room',{id:s.id,n:s.n+1,seed:seed()});
+    if(s.k==='boon')return this.go('room',{id:s.id,n:s.n+1,hd:s.hd,seed:seed()});
     if(s.k==='rest'||s.k==='story'){if(run.only)return UI.done();const i=run.idx+1;if(i===2)return this.go('enter',{id:'draft',idx:i});if(i===5)return this.go('enter',{id:'boss',idx:i});if(i===7)return this.go('enter',{id:'self',idx:i});const L=this.left();if(L.length<2)return this.go('enter',{id:L[0],idx:i});return this.go('choose',{idx:i})}},
   left(){return['tilted','tiny','sound','space'].filter(r=>!run.done.includes(r))},
   pick(id){this.go('enter',{id,idx:run.idx+1})},
-  cleared(){const R=G.room;if(Net.client)return;if(R.kind==='boss')return this.go(R.id==='self'&&!run.only?'win':'story',{id:R.id});if(R.n<2)return this.go('boon',{id:R.id,n:R.n});this.go('rest',{id:R.id})},
+  cleared(d){const R=G.room;if(Net.client)return;if(R.kind==='boss')return this.go(R.id==='self'&&!run.only?'win':'story',{id:R.id});if(R.n<2)return this.go('boon',{id:R.id,n:R.n,rw:d.r,hd:d.hd?1:0});this.go('rest',{id:R.id})},
   fallen(){if(Net.on&&Net.host&&G.room&&running()&&ME.down&&!all().length){this.go('over')}},
   lost(){if(!Net.on)return;Net.leave();if(this.step.k==='over'||this.step.k==='win')return;if(run&&this.step.k!=='lobby'){const w=UI.bank();G.state='menu';UI.note('The host left','Your wax is safe: '+w+' kept.')}else UI.note('The host left','The game they opened is closed.')}
 };

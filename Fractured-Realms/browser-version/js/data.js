@@ -101,14 +101,16 @@ const WORDS={
  THIRSTY:{c:'#ff4d6d',d:'Every tenth hit gives back a little light.'},ECHOING:{c:'#4fe3c8',d:'A ghost repeats each attack a moment later.'}
 };
 // ---------- upgrades found during a run ----------
-const FAM={flow:['Dance','#e8c04a','Hits at Bright Flow or higher refill your dash.'],fall:['Fall','#9a82d8','Every dash lands as a shockwave that hurls enemies away.'],echo:['Echo','#49bfa8','A second you repeats every attack half a second later.'],ember:['Ember','#e8733a','Your lantern burns twice as wide, and burning enemies explode when they die.'],thief:['Thief','#d8527f','Your stolen move refills itself.'],hour:['Hour','#5b95d6','Slipping past an attack stops time, and your next three hits are critical.'],curse:['Cracked','#c22a35'],plain:['Lamp oil','#b8ac90']};
+const FAM={flow:['Dance','#e8c04a','Hits at Bright Flow or higher refill your dash.'],fall:['Fall','#9a82d8','Every dash lands as a shockwave that hurls enemies away.'],echo:['Echo','#49bfa8','A second you repeats every attack half a second later.'],ember:['Ember','#e8733a','Your lantern burns twice as wide, and burning enemies explode when they die.'],thief:['Thief','#d8527f','Your stolen move refills itself.'],hour:['Hour','#5b95d6','Slipping past an attack stops time, and your next three hits are critical.'],storm:['Storm','#7fd4ff','Every fifth hit calls lightning down on whoever you struck.'],hunger:['Hunger','#c23a4e','Your weapon kills outright anyone below a fifth of their health.'],curse:['Cracked','#c22a35'],plain:['Lamp oil','#b8ac90']};
 const BO={
  f1:['flow','Quick hands','Flow builds 60% faster.'],f2:['flow','Steady flame','Flow fades half as fast and hits cost less of it.'],f3:['flow','Hot glass','Each rank of Flow adds another 9% damage.'],f4:['flow','Second step','One more dash in reserve.'],
  s1:['fall','Heavy air','Enemies fly further, and slams hurt 60% more.'],s2:['fall','Broken landing','A slammed enemy sprays six shards.'],s3:['fall','Shoulder','Dashing through enemies throws them aside.'],s4:['fall','Low ceiling','Slams crack enemies almost at once.'],
  e1:['echo','Afterimage','Each dash leaves a ghost that attacks.'],e2:['echo','Say it again','Every fourth attack repeats itself.'],e3:['echo','Wake','Shattering a cracked enemy calls a ghost for five seconds.'],e4:['echo','Choir','Ghosts and echoes hit 60% harder.'],
- l1:['ember','Burning glass','Your lantern scorches enemies near you.'],l2:['ember','Tall flame','Maximum light +25, and refill that much.'],l3:['ember','Backdraft','When you are hurt, you burst into flame.'],l4:['ember','Dry tinder','Fire burns 80% hotter.'],
+ l1:['ember','Burning glass','Your lantern scorches enemies near you.'],l2:['ember','Tall flame','Maximum light +25, and refill that much.'],l3:['ember','Backdraft','When you are hurt, you burst into flame.'],l4:['ember','Dry tinder','Fire burns 80% hotter.'],l5:['ember','Comet tail','Every dash leaves a trail of fire.'],
  t1:['thief','Light fingers','Stolen moves carry two more uses.'],t2:['thief','Practised','Stolen moves hit 60% harder.'],t3:['thief','Savour','Shattering a cracked enemy returns 5 light.'],t4:['thief','Weak seams','Enemies crack sooner and stay cracked longer.'],
  h1:['hour','Held breath','Dashing through an attack slows time.'],h2:['hour','Early bell','Abilities return 35% sooner.'],h3:['hour','Slow glass','Enemy shots fly 30% slower.'],h4:['hour','Patience','Hold off attacking for a second and the next hit does 2.4 times as much.'],
+ z1:['storm','Static','Critical hits leap to two more enemies for 14.'],z2:['storm','Spark step','Lightning strikes the place you dash away from, for 28.'],z3:['storm','Thunderhead','Your special also calls three bolts, 24 each.'],z4:['storm','Storm cloak','A perfect dodge brings lightning down on everyone near you.'],
+ v1:['hunger','Red edge','+30% damage to anyone below half health.'],v2:['hunger','Open wounds','Your hits leave wounds that bleed for 12.'],v3:['hunger','Feast','Every kill gives back 1 light.'],v4:['hunger','Executioner','After you shatter a cracked enemy, your next four hits are critical.'],
  c1:['curse','Open flame','+70% damage, but your light drains while enemies live.'],c2:['curse','Thin glass','+2 dashes and +18% speed, but half your maximum light.'],c3:['curse','Blood price','Your special never waits. It costs 4 light instead.'],c4:['curse','Borrowed night','+40% damage and kills return 1 light, but every realm goes dark.'],
  p1:['plain','Trim the wick','Refill 35 light.'],p2:['plain','Another word','One more word can cling to your weapon.'],p3:['plain','Wider wick','All area damage +25% and a little wider.']
 };
@@ -123,38 +125,38 @@ const upCost=k=>Math.round(META[k][3]*META[k][4]**(meta.up[k]||0));
 const up=k=>meta.up[k]||0;
 // ---------- realms ----------
 const RL={
- shadow:{n:'The Dark Pane',like:'Horror survival',goal:'Clear three rooms while staying lit.',amb:'#262b45',acc:'#ffab5e',
+ shadow:{n:'The Dark Pane',like:'Horror survival',goal:'Clear three rooms while staying lit.',amb:'#3a4268',acc:'#ffab5e',
   how:['Your light is your health, and also how far you can see.','Walk into the braziers to light them. Each gives a little back.','Enemies in the dark take half damage. Bring them to the light.'],
   hint:['The braziers flicker. Light more of them.','Your lantern leans toward the last enemy.'],
   st:'Isaude cut out her fear of the dark first. Nobody frightened can sit up all night at a cutting table.',
   mem:'After that she walked home without a lamp. She said the night had nothing to say to her. That was the week she hired me, so that somebody would be frightened for her.'},
- tilted:{n:'The Tilted Pane',like:'Physics brawler',goal:'Smash everyone, mostly without touching them.',amb:'#6d6190',acc:'#c79bff',
+ tilted:{n:'The Tilted Pane',like:'Physics brawler',goal:'Smash everyone, mostly without touching them.',amb:'#84779f',acc:'#c79bff',
   how:['The floor leans and everything loose slides. Watch the arrow on the compass.','Knock enemies downhill into walls and weights for slam damage.','Hit a lead weight to send it rolling. It crushes you too.'],
   hint:['Loose weights glint when an enemy is below them.','Hit a weight toward the crowd.'],
   st:'Up was never a thing she doubted. She cut that out too, because the window needed one pane that could lean and not fall.',
   mem:'She asked me which way was up, once, holding a cup. She laughed so that I would take it for a joke. The tea was already on the ceiling.'},
- tiny:{n:'The Small Pane',like:'Run the gauntlet',goal:'Cross her mother’s kitchen. The way out is far to the right.',amb:'#8a7552',acc:'#ffd27a',
+ tiny:{n:'The Small Pane',like:'Run the gauntlet',goal:'Cross her mother’s kitchen. The way out is far to the right.',amb:'#a08a66',acc:'#ffd27a',
   how:['You are the size of a beetle. Cups and crumbs are your cover.','When a round shadow grows, move. The boot is coming.','You do not have to fight everyone, but the boot comes faster if you linger. Lure them under it.'],
   hint:['The way out is to the right.','The boot starts landing on the enemies instead.'],
   st:'This is the kitchen where she was small enough to hide behind the stove. Every grown person was a pair of boots.',
   mem:'She gave the window that whole house, the blue cups and her mother humming. She never said the word home again. She said "the building".'},
- sound:{n:'The Quiet Pane',like:'Stealth',goal:'Find the music boxes in the dark and stand by each until it stops.',amb:'#030608',acc:'#8ff0ff',
+ sound:{n:'The Quiet Pane',like:'Stealth',goal:'Find the music boxes in the dark and stand by each until it stops.',amb:'#16262d',acc:'#8ff0ff',
   how:['Sound shows you the room, and shows you to them. They hunt the last noise, not you.','Hold Shift to walk without a sound. Attacks and dashes are loud.','You do not have to kill them all. Make a noise, then be somewhere else.'],
   hint:['The nearest music box plays louder.','A thin ring keeps pulsing from it.'],
   st:'She used to sing while she cut. You could tell what colour she was working on. All of it is in here, with nobody to hear.',
   mem:'The day this pane was finished the shop was silent. I hummed her own song at her. She asked me who had written it.'},
- space:{n:'The Far Pane',like:'Zero gravity',goal:'Clear three rooms while drifting among the stars.',amb:'#4a5078',acc:'#9db4ff',
+ space:{n:'The Far Pane',like:'Zero gravity',goal:'Clear three rooms while drifting among the stars.',amb:'#646b98',acc:'#9db4ff',
   how:['There is no weight here. You drift, and stopping takes a moment.','Knock enemies over the edge and the dark keeps them. Your lantern chain holds you.','Small planets pull at everyone, and bend shots that pass close.'],
   hint:['Hit them toward the edge.','Enemies circling a planet are easy to push off.'],
   st:'She cut out her wonder last, and it did not fit the frame. It went on a long way past the edge.',
   mem:'She used to climb up on the roof with me to look at the stars. After this pane she only asked if the roof was sound.'},
- draft:{n:'The Drawing Room',like:'Boss',amb:'#8c8577',acc:'#e6d7a8',boss:'draft',art:'draft',goal:'Put the First Draft back in the drawer.',
+ draft:{n:'The Drawing Room',like:'Boss',amb:'#a09a8c',acc:'#e6d7a8',boss:'draft',art:'draft',goal:'Put the First Draft back in the drawer.',
   st:[['The First Draft','She drew me first. Then she drew me better, and left me here.'],['Tallow','It has her hands. It holds the pen the way she does.']],
   how:['Her pen strokes stay on the floor and burn. Keep a clean patch to stand on.','When she rubs out part of the page, do not be on it.','She draws copies of herself. Only the real one has a shadow.'],
   win:[['The First Draft','Did the window come out well?'],['Tallow','I said yes. I had not looked at it in a long time.']]},
- boss:{n:'The Bell Tower',like:'Boss',amb:'#59617a',acc:'#ffab5e',boss:'snuffer',art:'boss',goal:'Put out the Snuffer before it puts you out.',
+ boss:{n:'The Bell Tower',like:'Boss',amb:'#737c98',acc:'#ffab5e',boss:'snuffer',art:'boss',goal:'Put out the Snuffer before it puts you out.',
   how:['When it draws in all the light, stand beside a burning brazier. Everywhere else goes dark.','Walls of wax have one gap. Run for it, or dash through.','At half health it turns the tower over. Everything slides the way the arrow points.']},
- self:{n:'The Night It Broke',like:'Final boss',amb:'#4a4358',acc:'#ff8a7a',boss:'broke',art:'boss',goal:'Stop the one who broke the window.',
+ self:{n:'The Night It Broke',like:'Final boss',amb:'#645c78',acc:'#ff8a7a',boss:'broke',art:'boss',goal:'Stop the one who broke the window.',
   st:[['Tallow','The hammer. The ladder. The coat is mine. I know that walk.'],['The One Who Broke It','She was in there, piece by piece, and nobody would let her out. So I got a hammer.']],
   how:['It has your class and it dodges like you do. Wait for it to swing, then hit back.','It cracks the floor like glass. The lines show where it will split.','At half health, the moment behind it catches up: everything it does happens twice.'],
   win:[['Tallow','I broke it. I broke it to get her out, and then the night came in, and I went down to mend it. And I forgot. And I went down again.'],['Tallow','Somewhere under this there are more panes. She is still in them. I am going back for the rest.']]}
@@ -179,12 +181,12 @@ const MO={
  orrery:{n:'The Orrery',h:215,hp:2100,sp:55,r:50,d:15,big:1,sure:1,steal:'star'},
  draft:{n:'The First Draft',h:205,hp:3000,sp:92,r:36,d:16,big:1,steal:'shots'},
  copy:{n:'A sketch of her',h:195,hp:90,sp:105,r:32,d:12,c:1,steal:'shots'},
- broke:{n:'The One Who Broke It',h:128,hp:5400,sp:190,r:24,d:18,big:2,sure:1,steal:'lunge'},
+ broke:{n:'The One Who Broke It',h:128,hp:7400,sp:190,r:24,d:18,big:2,sure:1,steal:'lunge'},
  soot:{n:'Mother Soot',h:200,hp:1900,sp:62,r:52,d:14,big:1,steal:'swarm'},
  bob:{n:'The Plumb Bob',h:190,hp:1900,sp:75,r:44,d:16,big:1,sure:1,steal:'slam'},
  cat:{n:'The Cat',h:190,hp:2100,sp:105,r:50,d:16,big:1,steal:'slam'},
  metronome:{n:'The Metronome',h:200,hp:2100,sp:80,r:36,d:15,big:1,steal:'ring'},
- snuffer:{n:'The Snuffer',h:250,hp:5600,sp:78,r:46,d:17,big:2,sure:1,steal:'rain'}
+ snuffer:{n:'The Snuffer',h:250,hp:8200,sp:78,r:46,d:17,big:2,sure:1,steal:'rain'}
 };
 const STEAL={star:'Star fall',swarm:'Moth swarm',lunge:'Lunge',slam:'Ground slam',rain:'Wax rain',shots:'Pincer shots',ring:'Scream'};
 const ROST={shadow:['moth','moth','lampeater','wickless'],tilted:['goat','imp','goat','chandelier'],tiny:['ant','ant','spider','wasp'],sound:['bat','listener','choir','bat'],space:['jelly','hound','gazer','hound']};
