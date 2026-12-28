@@ -14,8 +14,8 @@ export function draw (G) {
 export function ways (G) {
   const L = draw(G), H = G.hall(), a = G.realm.dir(G.k, G.k + 1), all = []; L.forEach((q, i) => {
     const K = TASKS[q.k], r = H.r * .78, p = G.realm.fit(G.realm.flat ? { x: H.c[0] + H.r * (.05 + i * .4), z: H.c[2] } : { x: H.c[0] + Math.cos(a + (i - (L.length - 1) / 2) * 4.6 / r) * r, z: H.c[2] + Math.sin(a + (i - (L.length - 1) / 2) * 4.6 / r) * r }, .9, G.k), c = SOFT.includes(q.pay) ? [.5, .95, .9] : [1, .6, .3]
-    const s = { ...p, r: 2.1, n: K.n, t: K.t, i: K.i, c, big: 1, way: q, act: 'Choose this way', more: [`Reward: ${PAY[q.pay][0]}`], warn: TWIST[q.tw] ?? '', payI: PAY[q.pay][1] }; s.o = G.hang(i, p); G.fx.ring(p, 1.8, c, .5); all.push(s)
-    s.f = () => { G.way = q; for (const o of all) { if (o !== s) G.fx.sparksAt(o.x, o.y + 1.2, o.z, 22, [.7, .85, .9], 5, .13, { shard: true }); G.spots = G.spots.filter(x => x !== o); o.o.setEnabled(false) } G.sound.play('power'); G.sound.play('shatter'); G.fx.ring(p, 3, c, .5); G.openWay(K.n, TWIST[q.tw] ?? 'The gate is open.') }; G.spots.push(s)
+    const s = put(G, { ...p, r: 2.1, n: K.n, t: K.t, i: K.i, c, big: 1, way: q, act: 'Choose this way', more: [`Reward: ${PAY[q.pay][0]}`], warn: TWIST[q.tw] ?? '', payI: PAY[q.pay][1] }); s.o = G.hang(i, s); G.fx.ring(s, 1.8, c, .5); all.push(s)
+    s.f = () => { G.way = q; for (const o of all) { if (o !== s) G.fx.sparksAt(o.x, o.y + 1.2, o.z, 22, [.7, .85, .9], 5, .13, { shard: true }); G.spots = G.spots.filter(x => x !== o); o.o.setEnabled(false) } G.sound.play('power'); G.sound.play('shatter'); G.fx.ring(s, 3, c, .5); G.openWay(K.n, TWIST[q.tw] ?? 'The gate is open.') }
   }); G.hud.teach('ways', 'Choose your way', 'Two pictures hang before the gate. Each one says what the next hall asks of you, and what it pays.')
 }
 export class Task {

@@ -24,7 +24,7 @@ export function toss (G, I) {
 }
 
 // ---- things that lie about: { x, y, z, r: how near, n: name, t: words, act: what the button does, i or img: picture, c: colour, f: what happens } ----
-export function put (G, s) { for (let i = 0; i < 9 && G.spots.some(q => dist(q, s) < 1.7); i++) { const a = i * 2.4, q = G.realm.fit({ x: s.x + Math.cos(a) * 1.8, z: s.z + Math.sin(a) * 1.8 }, .5, G.k); s.x = q.x; s.z = q.z; s.y = q.y } s.r ??= 1.9; s.t0 = G.t; G.spots.push(s); return s }
+export function put (G, s) { for (let i = 0; i < 9 && G.spots.some(q => dist(q, s) < 1.7); i++) { const a = i * 2.4, q = G.realm.fit(G.realm.flat ? { x: s.x + (i + 1) * 1.8 * (i % 2 ? -1 : 1), z: s.z } : { x: s.x + Math.cos(a) * 1.8, z: s.z + Math.sin(a) * 1.8 }, .5, G.k); s.x = q.x; s.z = q.z; s.y = q.y } s.r ??= 1.9; s.t0 = G.t; G.spots.push(s); return s }
 export function gone (G, s) { G.spots = G.spots.filter(q => q !== s); s.o?.dispose() }
 export function drop (G, p, g, mine) {
   const c = QUAL[g.r][1], now = G.gear, s = put(G, { ...p, n: nameOf(g), t: WEAPONS[g.w].t, more: wordsOf(g), img: 'w-' + g.w, c, gear: g, act: mine ? 'Take it back' : 'Take it' })
@@ -52,10 +52,10 @@ export const rare = (G, n = 3) => shuffle(RARE.filter(k => !G.taken[k])).slice(0
 export const spells = G => shuffle(Object.keys(SPELLS).filter(k => k !== G.hero.spell)).slice(0, 3).map(k => ({ i: SPELLS[k].i, n: SPELLS[k].n, t: SPELLS[k].t, f: () => { G.hero.spell = k; if (k === 'reflect') G.reflect(); G.sound.play('power'); G.state = 'play'; G.hud.play() } }))
 // what stands in a hall that is won
 export function furnish (G) {
-  const H = G.hall(), k = G.k, a = k ? G.realm.dir(k, k - 1) : Math.PI / 2, at = (da, u) => G.realm.fit({ x: H.c[0] + Math.cos(a + da) * H.r * u, z: H.c[2] + Math.sin(a + da) * H.r * u }, 1, k), x = Math.random()
+  const H = G.hall(), k = G.k, a = k ? G.realm.dir(k, k - 1) : Math.PI / 2, at = (da, u) => G.realm.fit(G.realm.flat ? { x: H.c[0] - H.r * (da > 0 ? .2 : .55), z: H.c[2] } : { x: H.c[0] + Math.cos(a + da) * H.r * u, z: H.c[2] + Math.sin(a + da) * H.r * u }, 1, k), x = Math.random()
   if (k === 2) fountain(G, at(1.2, .5)); if (k === 0 || k === 3 || x < .3) chest(G, at(-1.1, .55)); else if (x < .65) dare(G, at(-1.1, .55))
 }
-export function spill (G, e) { if (e.K.boss) { weapon(G, e, 1); gain(G, 25 + 20 * G.run.n, e) } else { Math.random() < .55 ? weapon(G, e, .3) : facet(G, e); gain(G, 6, e) } }
+export function spill (G, e) { const p = { x: e.x, y: e.y, z: e.z }; if (e.K.boss) { weapon(G, p, 1); gain(G, 25 + 20 * G.run.n, e) } else { Math.random() < .55 ? weapon(G, p, .3) : facet(G, p); gain(G, 6, e) } }
 
 // ---- what a blow of yours does besides. src: strike, special or spell ----
 export function harder (G, src) { const f = G.facets[src]; return f === 'heavy' ? (src === 'hit' ? 1.35 : 1.7) : f === 'quick' ? (src === 'hit' ? .94 : .85) : 1 }

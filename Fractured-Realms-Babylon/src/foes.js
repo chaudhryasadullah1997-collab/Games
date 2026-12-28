@@ -53,12 +53,12 @@ export const KINDS = {
   walker: { n: 'Night Walker', from: 'r-city', size: 2.6, hp: 120, sp: 2.5, r: .45, po: 7, c: [.9, .9, 1], dm: 15, reach: 2.6, glow: .12 },
   runner: { n: 'Courier', from: 'r-city', size: 2.3, hp: 100, sp: 3.9, r: .42, po: 6, c: [.4, .95, .85], dm: 13, reach: 6, glow: .15 },
   buzz: { n: 'Sign Moth', from: 'r-city', size: 1.4, hp: 58, sp: 3, r: .4, po: 3, c: [.4, .9, 1], dm: 10, fly: 1, far: 6, bend: 2, glow: .35 },
-  imp: { n: 'Ink Imp', from: 'r-page', size: 1.6, hp: 66, sp: 4, r: .4, po: 4, c: [.5, .4, .8], dm: 10, reach: 5 },
-  bat: { n: 'Ink Bat', from: 'r-page', size: 1.4, hp: 36, sp: 3.6, r: .42, po: 3, c: [.5, .4, .8], dm: 9, fly: 1, reach: 6, bend: 2, small: 1 },
-  crane: { n: 'Folded Crane', from: 'r-page', size: 1.9, hp: 72, sp: 2.8, r: .46, po: 5, c: [1, .92, .72], dm: 10, fly: 1, far: 6.4, bend: 2, paper: 1 },
-  moth: { n: 'Wick Moth', from: 'r-fall', size: 1.7, hp: 48, sp: 3.2, r: .46, po: 4, c: [1, .66, .34], dm: 9, fly: 1, reach: 6, bend: 2, glow: .2 },
-  wasp: { n: 'Lantern Wasp', from: 'r-fall', size: 1.6, hp: 62, sp: 3.6, r: .42, po: 5, c: [1, .7, .3], dm: 12, fly: 1, reach: 7.5, bend: 2, glow: .3 },
-  crow: { n: 'Candle Cage', from: 'r-fall', size: 2, hp: 88, sp: 2.4, r: .46, po: 6, c: [1, .72, .35], dm: 11, fly: 1, far: 6.4, glow: .4 }
+  imp: { n: 'Ink Imp', from: 'r-page', size: 1.6, hp: 100, sp: 4, r: .4, po: 4, c: [.5, .4, .8], dm: 12, reach: 5 },
+  bat: { n: 'Ink Bat', from: 'r-page', size: 1.4, hp: 56, sp: 3.6, r: .42, po: 3, c: [.5, .4, .8], dm: 11, fly: 1, reach: 6, bend: 2, small: 1 },
+  crane: { n: 'Folded Crane', from: 'r-page', size: 1.9, hp: 106, sp: 2.8, r: .46, po: 5, c: [1, .92, .72], dm: 12, fly: 1, far: 6.4, bend: 2, paper: 1 },
+  moth: { n: 'Wick Moth', from: 'r-fall', size: 1.7, hp: 72, sp: 3.2, r: .46, po: 4, c: [1, .66, .34], dm: 11, fly: 1, reach: 6, bend: 2, glow: .2 },
+  wasp: { n: 'Lantern Wasp', from: 'r-fall', size: 1.6, hp: 96, sp: 3.6, r: .42, po: 5, c: [1, .7, .3], dm: 13, fly: 1, reach: 7.5, bend: 2, glow: .3 },
+  crow: { n: 'Candle Cage', from: 'r-fall', size: 2, hp: 126, sp: 2.4, r: .46, po: 6, c: [1, .72, .35], dm: 12, fly: 1, far: 6.4, glow: .4 }
 }
 export const ELITE = { Swift: [.5, 1, .8], Shielded: [.6, .75, 1], Volatile: [1, .4, .15], Many: [.8, .6, 1], Stormbound: [.55, .75, 1], Warding: [1, .9, .55], Grasping: [1, .3, .4] }
 

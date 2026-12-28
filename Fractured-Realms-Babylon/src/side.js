@@ -6,7 +6,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { shader, tex, noise, paint } from './art.js'
 import { MAPS } from './maps.js'
 import { Realm } from './realm.js'
-import { gain } from './loot.js'
+import { chest, gain } from './loot.js'
 import { Stones, at, box, cyl, lay, torus } from './shapes.js'
 import { SIDE, clamp, dist, ease, lerp, pick, qaxis, rand, seeded, turn, TAU } from './math.js'
 
@@ -157,7 +157,7 @@ export class Side extends Realm {
     for (const s of this.springs) { s.t = Math.max(0, s.t - dt); s.m.scaling.y = clamp(1 + Math.sin(s.t * 34) * s.t * 1.6, .4, 1.9); if (near(s, .75) && Math.abs(H.z - s.z) < .6 && H.vz >= -2 && s.t < .25) { s.t = .45; H.vz = -19; H.flung = .7; H.foot = 0; H.jumps = 1; H.diving = false; H.rig.act('dash', { speed: 1.2 }); G.sound.play('bow', { rate: .7 }); G.fx.ring({ x: s.x, z: s.z + .3 }, 1.4, [1, .6, .4], .35) } }
     for (const b of this.blades) { b.t += dt; if (b.press) { const u = b.t % 2.6, up = u < 1.5 ? 4 : u < 1.62 ? 4 * (1 - (u - 1.5) / .12) : u < 2 ? 0 : 4 * (u - 2) / .6; b.m.position.set(b.x + (u > 1.1 && u < 1.5 ? Math.sin(b.t * 70) * .04 : 0), b.h + up + .2, -.1); if (u > 1.62 && b.last <= 1.62 && near(b, 14)) { G.sound.play('slam', { p: b, v: .5 }); G.fx.puff(b.x, .2, b.z, 4, this.dust, .8, 2, .4); if (near(b, 6)) G.shake(.15) } b.last = u; if (u > 1.5 && u < 2 && near(b, 1.05) && -H.z - FEET < b.h + up + .4) H.hurt(18, { x: b.x, z: H.z }, 'the press') } else { const a = Math.sin(b.t * 2.1) * 1.15; b.m.rotation.z = a; if (Math.hypot(b.x + Math.sin(a) * 4.4 - H.x, -b.h - 5.4 + Math.cos(a) * 4.4 - H.z) < 1.15 && !H.dead && H.hurt(16, { x: b.x + Math.sin(a) * 4.4, z: H.z }, 'the great axe')) G.sound.play('heavy', { p: b }) } }
     this.panes = this.panes.filter(g => { if (dist(g, H) > 1.25) return true; gain(G, 1); G.sound.play('pickup', { v: .4, rate: 1.4 }); return false }); for (const c of this.candles) if (c !== this.lit && dist(c, H) < 1.4 && this.lock < 0) { this.lit = c; H.safe = c; H.heal(6); G.sound.play('fire', { v: .4, rate: 1.4 }); G.fx.ring(c, 1.6, GOLD, .4) }
-    if (this.chest && this.chest !== 1 && near(this.chest, 12)) { G.chestAt?.(this.chest); this.chest = 1 } for (const h of this.lights) h.off -= dt; if (H.rope) this.line(H, H.rope); for (const f of this.floods) this.pour(f, dt)
+    if (this.chest && this.chest !== 1 && near(this.chest, 12)) { chest(G, this.chest); this.chest = 1 } for (const h of this.lights) h.off -= dt; if (H.rope) this.line(H, H.rope); for (const f of this.floods) this.pour(f, dt)
   }
   // she spilled the ink: run
   pour (f, dt) {
