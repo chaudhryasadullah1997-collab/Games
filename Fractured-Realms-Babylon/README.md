@@ -1,6 +1,6 @@
 # Fractured Realms 2.9, the Babylon.js version
 
-Four realms, one after another, in the browser on a computer or a phone. From now on the game is made here. New in 2.9: a workshop between runs, a story, choices behind every hall, and settings for everything.
+Twelve realms in the browser, on a computer or a phone. Every run leads through a few of them, and through a mirror you choose which. From now on the game is made here. New in 2.9: eight more realms, a workshop between runs, a story, choices behind every hall, and settings for everything.
 
 **[Play it](play/Fractured-Realms-2.9.html)**: open this file, press the download button, and double-click the file you get. · **[The full game](../Fractured-Realms)**
 
@@ -12,6 +12,14 @@ Four realms, one after another, in the browser on a computer or a phone. From no
 | The Furnace Below | The floor breathes fire. Throw monsters against a brazier | The Iron Mouth |
 | The Quiet | No colour until you fight for it. Bells stun | The Choir |
 | The Glass Between Stars | No walls. Throw monsters over the edge | The Orrery |
+| The Stopped Hall | Strike a shot back and time slows down | The Regulator |
+| The Kitchen Floor | You are as small as a beetle. A shoe comes down, buttons roll | The Step |
+| The Unread Library | Fire eats the floor, ink puts it out | The Unfinished Tale |
+| The White Arena | Run a circle of ink around them | The Scrawl |
+| The Real World | A flooded street at night. Mind the cars, they do not stop | The Landlord |
+| The Flat Page | Seen from the side: jump, climb, dash over thorns, outrun the ink | The First Draft |
+| The Long Fall | Seen from the side: swing from chandelier to chandelier on a hook | The Chandelier |
+| The Broken Window | She uses all of it | Isaude |
 
 - Ten heroes with three weapons each that only they can use, a big move of their own and thirteen spells to choose from. Ten of the weapons are locked at first.
 - After every hall you choose the way: hunt, duel, thief, ambush, nests, vigil, dark, lamps, keeper or hunter, each with its own reward.
@@ -19,16 +27,19 @@ Four realms, one after another, in the browser on a computer or a phone. From no
 - Traps that also hurt monsters, and barrels to blow up beside them.
 - The workshop: upgrades, forging, eleven coats, a pattern of thirty panes, six vows for more glass, and a book of all your runs.
 - A story: an opening film, the glazier, ghosts, landmarks, a memory after every keeper and two endings.
-- Nineteen kinds of monsters, leaders with two powers, and four keepers in three stages.
+- Fifty kinds of monsters. They block, call each other, close in when you keep away and punish drinking. Leaders have two powers, and twelve keepers fight in three stages.
 - Settings: three pictures and Auto, three cameras and zoom, every key and controller button, dead zone, button size, left-handed, aim help, shaking, small map and more.
 - The game remembers the run: close it, and go on where you were.
 
-Not in it yet: the other realms and playing together. They are in the [Godot version](../Fractured-Realms).
+Not in it yet: playing together. That is in the [Godot version](../Fractured-Realms).
 
 | | | |
 |---|---|---|
 | ![](pictures/drowned.jpg) | ![](pictures/furnace.jpg) | ![](pictures/quiet.jpg) |
-| ![](pictures/space.jpg) | ![](pictures/workshop.jpg) | ![](pictures/ways.jpg) |
+| ![](pictures/space.jpg) | ![](pictures/clock.jpg) | ![](pictures/kitchen.jpg) |
+| ![](pictures/library.jpg) | ![](pictures/arena.jpg) | ![](pictures/city.jpg) |
+| ![](pictures/flat-page.jpg) | ![](pictures/long-fall.jpg) | ![](pictures/chandelier.jpg) |
+| ![](pictures/window.jpg) | ![](pictures/workshop.jpg) | ![](pictures/ways.jpg) |
 
 You run where you push, in every direction, also in the middle of a blow.
 
@@ -47,9 +58,18 @@ You run where you push, in every direction, also in the middle of a blow.
 | Nearer, further | Mouse wheel | |
 | Menu | Esc | Start |
 
-Every one of them can be changed in the settings.
+In the two realms seen from the side Space or A jumps, Shift or the left trigger dashes, and in The Long Fall the special button is the hook. Every one of them can be changed in the settings.
 
 On a phone: the left thumb runs, the buttons are on the right.
+
+## Made with
+
+| | What it does here | Licence |
+|---|---|---|
+| [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Draws everything | Apache 2.0 |
+| [Recast Navigation](https://github.com/recastnavigation/recastnavigation), through [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | Monsters find their way around things | Zlib and MIT |
+| [Jolt Physics](https://github.com/jrouwe/JoltPhysics), through [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | Broken pieces fall, roll and lie | MIT |
+| [Effekseer](https://github.com/effekseer/Effekseer), as [built for Akashic Engine](https://github.com/akashic-games/effekseer-for-akashic-engine) | Bursts, lightning, frost and fire | MIT |
 
 ## Build
 

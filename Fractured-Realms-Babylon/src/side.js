@@ -37,10 +37,10 @@ export class Side extends Realm {
       } this.upright(S, 'tiles', this.stone); this.upright(T, 'tops', this.trim); this.upright(P, 'planks', this.trim); this.upright(I, 'ropes', this.iron, false); x0 += w
     }
     // fires in the places where they wait for you, and lanterns on the way
-    const F = new Stones(.4), stand = (x, y) => { lay(F, cyl(.34, .2, .2, 10), at(x, y + .1, -1)); lay(F, cyl(.06, .06, 1.5, 7), at(x, y + .9, -1)); lay(F, cyl(.2, .42, .3, 12), at(x, y + 1.7, -1)) }, post = (x, y) => { lay(F, cyl(.16, .1, .2, 8), at(x, y + .1, -1.4)); lay(F, cyl(.05, .05, 2.6, 6), at(x, y + 1.4, -1.4)); lay(F, box(.5, .06, .06), at(x + .2, y + 2.6, -1.4)); lay(F, cyl(.05, .16, .12, 6), at(x + .4, y + 2.05, -1.4)); lay(F, cyl(.16, .05, .12, 6), at(x + .4, y + 2.45, -1.4)) }
+    const F = new Stones(.4), stand = (x, y) => { lay(F, cyl(.34, .2, .2, 10), at(x, y + .1, .45)); lay(F, cyl(.06, .06, 1.5, 7), at(x, y + .9, .45)); lay(F, cyl(.2, .42, .3, 12), at(x, y + 1.7, .45)) }, post = (x, y) => { lay(F, cyl(.16, .1, .2, 8), at(x, y + .1, .45)); lay(F, cyl(.05, .05, 2.6, 6), at(x, y + 1.4, .45)); lay(F, box(.5, .06, .06), at(x + .2, y + 2.6, .45)); lay(F, cyl(.05, .16, .12, 6), at(x + .4, y + 2.05, .45)); lay(F, cyl(.16, .05, .12, 6), at(x + .4, y + 2.45, .45)) }
     for (const H of this.halls) for (const s of [-1, 1]) { const x = H.c[0] + s * H.r * .62, p = this.fit({ x, z: H.c[2] }, .2, H.k), y = -p.z - FEET; stand(p.x, y); H.lamps.push(this.thing([p.x, 0, p.z], H, 2.05)) }
     this.posts = []; for (let x = 9; x < this.wide - 3; x += 13) { const y = this.top(x); if (y > 0 && y < 9 && this.top(x + 1) === y && ' '.includes(this.cell(x, y)) && !this.halls.some(H => x > H.x0 - 1 && x < H.x1 + 1)) { post(x + .3, y); this.posts.push({ f: [x + .7, 2.25, -y - FEET], k: .7, seed: x, c: GOLD }) } } this.upright(F, 'fires', this.iron)
-    const C = new Stones(1); for (const p of this.candles) { const y = -p.z - FEET; lay(C, cyl(.2, .16, .9, 9), at(p.x, y + .45, 0)); lay(C, cyl(.34, .26, .14, 9), at(p.x, y + .07, 0)) } this.upright(C, 'candles', this.wax = paint('wax', 'stone', { color: [104, 88, 66] }), false)
+    const C = new Stones(1); for (const p of this.candles) { const y = -p.z - FEET; lay(C, cyl(.2, .16, .9, 9), at(p.x, y + .45, .5)); lay(C, cyl(.34, .26, .14, 9), at(p.x, y + .07, .5)) } this.upright(C, 'candles', this.wax = paint('wax', 'stone', { color: [104, 88, 66] }), false)
   }
   // everything here that moves
   moves () {
@@ -137,7 +137,7 @@ export class Side extends Realm {
     if (l > e.r + .9 + dt * 27 && !stuck) return; H.prey = null; H.vx = 0; H.vz = -6; if (l > e.r + 1.6) return
     H.vz = -11.5; H.vx = -Math.sign(x) * 2; H.foot = 0; H.jumps = 1; H.dashes = Math.max(H.dashes, 1); H.inv = Math.max(H.inv, .35); G.fx.src = 'hit'; G.fx.slash(H, H.face, { r: 2.4, wide: 4, col: H.w.c }); G.hit(e, 38 * H.power(), { heavy: true, po: 3, kn: 4, dir: H.face }); G.fx.src = null; G.felt({ heavy: true })
   }
-  line (H, q) { this.G.fx.beam({ x: H.x, y: 1.75, z: H.z }, { x: q.x, y: 1, z: q.z }, .045, GOLD, .03) }
+  line (H, q) { this.G.fx.beam({ x: H.x, y: 1.75, z: H.z }, { x: q.x, y: 1, z: q.z }, .08, GOLD, .03) }
 
   // ---- them ----
   walk (e, x0, z0, dt) {
