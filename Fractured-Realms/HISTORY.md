@@ -10,11 +10,20 @@ The newest version is at the top. For each one you can read what Asad asked for,
 
 ---
 
-## In the browser again, with Babylon.js (27 December)
+## In the browser again, with Babylon.js (27 December to now)
+
+### 2.9, first step · 28 December
+**Asked:** 2.8 was too simple. Put everything of 2.6 in the browser version, also the settings.  
+**Built:** a workshop between runs, where you buy upgrades, forge weapons and change your coat. After every hall you choose your way, and there are special halls with their own reward. Weapons come in four qualities, and there are chests, traps and barrels to blow up. The story is back, with its film and voices. You can set the picture, the camera, the sound and every button. The other realms and playing together come next, also as 2.9.
+
+![The workshop in version 2.9](pictures/progress/2.9-workshop.jpg)
+
+![Choosing your way in version 2.9](pictures/progress/2.9-ways.jpg)
 
 ### 2.8 · 27 December
 **Asked:** everything the earlier versions had, but better.  
-**Built:** four realms one after another: the Drowned Cathedral, the Furnace Below, the Quiet and the Glass Between Stars. Each has its own rule and its own keeper. There are ten heroes with three weapons each, thirteen spells and nineteen kinds of monsters, and the game remembers your run when you close it. It draws less for each picture than 2.7. The other realms, the hub and playing together are not in it yet. A program played whole runs, but no person has yet.
+**Built:** four realms one after another: the Drowned Cathedral, the Furnace Below, the Quiet and the Glass Between Stars. Each has its own rule and its own keeper. There are ten heroes with three weapons each, thirteen spells and nineteen kinds of monsters, and the game remembers your run when you close it. It draws less for each picture than 2.7. The other realms, the hub and playing together are not in it yet.  
+**Players said:** too simple. It should have everything that 2.6 has.
 
 ![The Snuffer in version 2.8](pictures/progress/2.8-snuffer.jpg)
 

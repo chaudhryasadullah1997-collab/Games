@@ -58,7 +58,7 @@ The first version ran in a web browser on 23 December 2026. A day later the game
 
 The licence texts are in [licences](licences).
 
-### In versions 2.7 and 2.8, in the browser
+### In versions 2.7 to 2.9, in the browser
 
 | What | What it does | Licence |
 |---|---|---|

@@ -10,10 +10,10 @@ A window broke, and every piece of it became a world. A 3D action roguelike for 
 
 ---
 
-### [Fractured Realms 2.8, in the browser](Fractured-Realms-Babylon)
+### [Fractured Realms 2.9, in the browser](Fractured-Realms-Babylon)
 
-<a href="Fractured-Realms-Babylon"><img src="Fractured-Realms-Babylon/pictures/snuffer.jpg" alt="The Snuffer in version 2.8"></a>
+<a href="Fractured-Realms-Babylon"><img src="Fractured-Realms-Babylon/pictures/snuffer.jpg" alt="The Snuffer in version 2.9"></a>
 
-The same game, being made again with Babylon.js so it runs in a browser. It has four realms and ten heroes now, and grows step by step.
+The same game, being made again with Babylon.js so it runs in a browser. It has four realms, ten heroes and a workshop between runs now. New work on the game happens here, step by step.
 
-**[Look at 2.8](Fractured-Realms-Babylon)** · **[Play it](Fractured-Realms-Babylon/play/Fractured-Realms-2.8.html)**
+**[Look at 2.9](Fractured-Realms-Babylon)** · **[Play it](Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html)**
