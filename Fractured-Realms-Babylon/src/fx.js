@@ -87,10 +87,10 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
   glint (x, y, z, s = 1.2, col = [1, .95, .85], t = .22) { this.glows.push({ x, y, z, s, c: col, t: 0, m: t }) }
   beam (a, b, wide, col, t = .15) { if (this.rays.length < 60) this.rays.push({ a: { ...a }, b: { ...b }, w: wide, c: col, t: 0, m: t }) } // a straight ray of light from a to b
   blaze (x, y, z, s, col, t = .3) { if (this.blazes.length < 30) this.blazes.push({ x, y, z, s, c: col, t: 0, m: t, k: rand(0, 36) }) }
-  run (t, f, end) { f(0, 0); this.later.push({ t: 0, m: t, f, end }) }
-  wait (t, f) { this.later.push({ t: 0, m: t, end: f }) }
+  run (t, f, end) { f(0, 0); this.later.push({ t: 0, m: t, f, end, src: this.src }) }
+  wait (t, f) { this.later.push({ t: 0, m: t, end: f, src: this.src }) }
   tick (dt) {
-    this.t += dt; const L = this.later; for (let i = 0; i < L.length; i++) { const o = L[i]; o.t += dt; if (o.f) o.f(Math.min(1, o.t / o.m), dt); if (o.t >= o.m) { L.splice(i--, 1); o.end?.() } }
+    this.t += dt; const L = this.later; for (let i = 0; i < L.length; i++) { const o = L[i]; o.t += dt; this.src = o.src; if (o.f) o.f(Math.min(1, o.t / o.m), dt); if (o.t >= o.m) { L.splice(i--, 1); o.end?.() } } this.src = null // src: which of your blows it came from: strike, special or spell
     const old = q => q.t < q.m; for (const b of this.bits) { b.t += dt; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt } this.bits = this.bits.filter(old)
     for (const c of this.clouds) { c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt } this.clouds = this.clouds.filter(old); for (const b of this.booms) b.t += dt; this.booms = this.booms.filter(old); for (const b of this.glows) b.t += dt; this.glows = this.glows.filter(old); for (const b of this.lights) b.t += dt; this.lights = this.lights.filter(old); for (const b of this.rays) b.t += dt; this.rays = this.rays.filter(old); for (const b of this.blazes) b.t += dt; this.blazes = this.blazes.filter(old)
   }

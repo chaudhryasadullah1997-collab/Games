@@ -14,7 +14,7 @@ export const nameOf = g => g.r === 3 ? NAMED[g.w].n : `${QUAL[g.r][0]} ${WEAPONS
 export const wordsOf = g => [...Object.entries(g.m).map(([k, v]) => MODS[k][0].replace('%d', Math.round(v * (MODS[k][1] < 1 ? 100 : 1))).replace('%%', '%')), ...(g.r === 3 ? [NAMED[g.w].t] : [])]
 // what it adds to you while you hold it. s: 1 on, -1 off
 export function weigh (G, g, s) { const U = G.hero.up, m = g.m; U.dmg *= (1 + (m.dmg ?? 0) + .08 * (G.save.forge?.[g.w] ?? 0)) ** s; U.crit += s * (m.crit ?? 0); U.area *= (1 + (m.reach ?? 0)) ** s; U.cd *= (1 - (m.cd ?? 0)) ** s; U.leech += s * (m.leech ?? 0) }
-export function wield (G, g) { weigh(G, G.gear, -1); G.gear = g; G.hero.lift(g.w); weigh(G, g, 1); G.save.arms[G.hero.cls] = g.w; G.hud.dressed() }
+export function wield (G, g) { weigh(G, G.gear, -1); G.gear = g; G.hero.grasp(g.w); weigh(G, g, 1); G.save.arms[G.hero.cls] = g.w; G.hud.dressed() }
 // two spares go along. Changing over in a fight makes the next blow count double, once in five seconds
 export function swap (G) { if (!G.bag.length || G.hero.atk?.big || G.hero.dead) return; const g = G.bag.shift(); G.bag.push(G.gear); wield(G, g); G.sound.play('swing', { v: .7, rate: 1.3 }); if (G.fight && G.t > (G.overT ?? 0)) { G.overT = G.t + 5; G.hero.edge++; G.hud.number(G.hero, 'Handover', 'perfect') } }
 // throw a spare: it hits like a big blow, and lies where it lands until you fetch it

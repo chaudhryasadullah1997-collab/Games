@@ -17,7 +17,7 @@ export const BOSSES = {
 }
 export class Boss extends Foe {
   constructor (G, kind) { super(G, kind, BOSSES[kind].K); this.D = BOSSES[kind]; this.quick = 6 }
-  born (p) { super.born(p); this.stage = 1; this.order = []; this.cd = 1.2; this.n = -1; this.passT = 2; return this }
+  born (p, tough) { super.born(p, tough); this.stage = 1; this.order = []; this.cd = 1.2; this.n = -1; this.passT = 2; return this }
   roar (v = 1) { const G = this.G; G.sound.play(G.own('roar'), { v }) }
   think (dt, d, slow) {
     const G = this.G, H = G.hero, a = dirTo(this, H); this.face = a; this.passing(dt)

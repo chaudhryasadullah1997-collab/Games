@@ -9,11 +9,13 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
 import { HEROES, REALMS } from '../src/data.js'
 const SRC = process.env.GODOT || '../Fractured-Realms/godot/game', OUT = 'public/a'
-rmSync(OUT, { recursive: true, force: true }); await MeshoptSimplifier.ready
+// name folders to make only those again: node tools/assets.mjs guest
+const only = process.argv.slice(2), want = p => !only.length || only.includes(p.split('/')[0]); if (!only.length) rmSync(OUT, { recursive: true, force: true }); await MeshoptSimplifier.ready
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), quiet = { debug () {}, info () {}, warn: console.warn, error: console.error }
 const to = p => { mkdirSync(`${OUT}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); return `${OUT}/${p}` }
 const LOOPS = ['idle', 'walk', 'run', 'hit', 'death', 'dash', 'cast', 'cheer'] // the blows come from swings.json
 async function model (out, from, tris, clips = false, bones = false) {
+  if (!want(out)) return
   const d = await io.read(`${SRC}/${from}.glb`), R = d.getRoot(); d.setLogger(quiet)
   for (const a of R.listAnimations()) if (!clips || !LOOPS.includes(a.getName())) a.dispose()
   for (const m of R.listMaterials()) m.dispose(); for (const t of R.listTextures()) t.dispose()
@@ -22,8 +24,8 @@ async function model (out, from, tris, clips = false, bones = false) {
   await d.transform(weld(), ...(had > tris ? [simplify({ simplifier: MeshoptSimplifier, ratio: tris / had, error: .02 })] : []), dedup(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeWeight: 8, pattern: /^(NORMAL|TEXCOORD_0|WEIGHTS_0)$/ }))
   await io.write(to(out + '.glb'), d); console.log(out, had, '->', count())
 }
-const pic = (out, from, width, quality = 82, height) => sharp(`${SRC}/${from}.webp`).resize({ width, height, withoutEnlargement: true }).webp({ quality, alphaQuality: 90 }).toFile(to(out + '.webp'))
-const mp3 = (out, from, rate, mono) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${SRC}/${from}`, ...(mono ? ['-ac', '1'] : []), '-b:a', rate, to(out + '.mp3')])
+const pic = (out, from, width, quality = 82, height) => want(out) && sharp(`${SRC}/${from}.webp`).resize({ width, height, withoutEnlargement: true }).webp({ quality, alphaQuality: 90 }).toFile(to(out + '.webp'))
+const mp3 = (out, from, rate, mono) => want(out) && execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${SRC}/${from}`, ...(mono ? ['-ac', '1'] : []), '-b:a', rate, to(out + '.mp3')])
 const weapon = async (g, w) => { await model(`${g}/${w}`, `prop/${w}`, 2400); await pic(`${g}/${w}`, `prop/t-${w}`, 512, 82) }
 
 // ---- heroes ----
@@ -36,6 +38,7 @@ for (const [h, H] of Object.entries(HEROES)) {
 const FOES = { knight: { knight: [7000, 1024, true], halberd: [7000, 1024] }, 'r-drowned': { wickless: [7000, 1024], lampeater: [4000, 1024], jelly: [3000, 512], spider: [2400, 512], snuffer: [8000, 1024] },
   'r-forge': { ant: [4500, 768], spark: [2600, 512], ram: [6000, 768], bob: [9000, 1024] }, 'r-quiet': { listener: [5000, 768], gazer: [6500, 768], goat: [5000, 768], metronome: [4000, 768], choir: [11000, 1024] }, 'r-space': { comet: [2600, 512], voidjelly: [4000, 768], starmoth: [4000, 768], pull: [4000, 768], sentry: [5000, 768], orrery: [9000, 1024] } }
 for (const [g, L] of Object.entries(FOES)) for (const [k, [t, w, clips]] of Object.entries(L)) { await model(`${g}/${k}`, `foe/${k}`, t, !!clips); await pic(`${g}/${k}`, `foe/m-${k}`, w, 84) }
+for (const [k, t] of [['nest', 3000], ['thief', 5000], ['scarecrow', 5000], ['keeper', 6000]]) { await model(`guest/${k}`, `foe/${k}`, t); await pic(`guest/${k}`, `foe/m-${k}`, 768, 82) } for (const [k, t] of [['chest', 1800], ['fountain', 2600]]) { await model(`guest/${k}`, `prop/${k}`, t); await pic(`guest/${k}`, `prop/t-${k}`, 512, 82) }
 await weapon('knight', 'blade'); await weapon('knight', 'spear'); await weapon('r-drowned', 'anchor')
 // ---- what stands about ----
 await model('core/statue', 'hero/watcher', 2600); for (const [g, n, f, t] of [['r-forge', 'crucible', 'prop/crucible', 3000], ['r-quiet', 'bigbell', 'prop/bigbell', 2600], ['r-quiet', 'tree', 'kit/tree_dead_large', 900], ['r-quiet', 'grave', 'kit/grave_A', 700], ['r-space', 'arch', 'kit/arch', 900], ['r-space', 'scope', 'prop/scope', 2600]]) await model(`${g}/${n}`, f, t)

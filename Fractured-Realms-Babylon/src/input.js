@@ -2,7 +2,7 @@
 export class Input {
   constructor (canvas, pad) {
     this.k = {}; this.press = {}; this.mode = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys'; this.mouse = { x: innerWidth / 2, y: innerHeight / 2 }; this.stick = { x: 0, y: 0 }; this.was = []; this.pad = pad; this.held = {}
-    const K = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'dash', KeyE: 'spell', KeyR: 'big', KeyQ: 'flask', KeyJ: 'hit', KeyK: 'special', KeyF: 'use', Enter: 'ok', Escape: 'menu', Digit1: 'one', Digit2: 'two', Digit3: 'three', Digit4: 'four', Digit5: 'five' }
+    const K = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'dash', KeyE: 'spell', KeyR: 'big', KeyQ: 'flask', KeyJ: 'hit', KeyK: 'special', KeyF: 'use', KeyG: 'swap', KeyT: 'toss', Enter: 'ok', Escape: 'menu', Digit1: 'one', Digit2: 'two', Digit3: 'three', Digit4: 'four', Digit5: 'five' }
     addEventListener('keydown', e => { const a = K[e.code]; if (!a || /INPUT|SELECT/.test(e.target.tagName)) return; if (a !== 'ok' && !(a === 'dash' && e.target.tagName === 'BUTTON')) e.preventDefault(); if (!e.repeat) { this.k[a] = true; this.hit(a) } this.set('keys') })
     addEventListener('keyup', e => { const a = K[e.code]; if (a) this.k[a] = false }); addEventListener('blur', () => { this.k = {}; this.held = {}; this.stick = { x: 0, y: 0 } })
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) this.set('keys'); this.mouse = { x: e.clientX, y: e.clientY } } })
@@ -23,8 +23,8 @@ export class Input {
     if (this.k.left) x--; if (this.k.right) x++; if (this.k.up) y--; if (this.k.down) y++
     let g = null; try { for (const q of navigator.getGamepads?.() ?? []) if (q?.connected && q.buttons.length > 9) { g = q; break } } catch { }
     if (g) {
-      const M = { 0: 'dash', 1: 'spell', 2: 'hit', 3: 'special', 5: 'big', 7: 'hit', 6: 'dash', 12: 'flask', 9: 'menu', 14: 'left1', 15: 'right1' }, now = g.buttons.map(b => b.pressed), dead = v => Math.abs(v) < .18 ? 0 : v, sx = dead(g.axes[0]), sy = dead(g.axes[1]); let any = sx || sy
-      now.forEach((d, i) => { if (d && !this.was[i]) { any = true; if (M[i]) p[M[i]] = true; if (i === 0) p.ok = true; if (i === 12) p.up = true; if (i === 13) p.down = true } if (d && M[i]) h[M[i]] = true }); if (Math.abs(sx) > .6 && Math.abs(this.sx ?? 0) <= .6) p[sx < 0 ? 'left1' : 'right1'] = true; this.sx = sx; if (Math.abs(sy) > .6 && Math.abs(this.sy ?? 0) <= .6) p[sy < 0 ? 'up' : 'down'] = true; this.sy = sy; this.was = now; if (any) this.set('pad')
+      const M = { 0: 'dash', 1: 'spell', 2: 'hit', 3: 'special', 5: 'big', 7: 'hit', 6: 'dash', 12: 'flask', 9: 'menu', 14: 'left1', 15: 'right1', 4: 'use' }, now = g.buttons.map(b => b.pressed), dead = v => Math.abs(v) < .18 ? 0 : v, sx = dead(g.axes[0]), sy = dead(g.axes[1]); let any = sx || sy
+      now.forEach((d, i) => { if (d && !this.was[i]) { any = true; if (M[i]) p[M[i]] = true; if (i === 0) p.ok = true; if (i === 14) p.toss = true; if (i === 15) p.swap = true; if (i === 12) p.up = true; if (i === 13) p.down = true } if (d && M[i]) h[M[i]] = true }); if (Math.abs(sx) > .6 && Math.abs(this.sx ?? 0) <= .6) p[sx < 0 ? 'left1' : 'right1'] = true; this.sx = sx; if (Math.abs(sy) > .6 && Math.abs(this.sy ?? 0) <= .6) p[sy < 0 ? 'up' : 'down'] = true; this.sy = sy; this.was = now; if (any) this.set('pad')
       if (this.mode === 'pad') { x = sx; y = sy; ax = dead(g.axes[2]); ay = dead(g.axes[3]) } this.live = g
     }
     if (this.mode === 'touch') { x = this.stick.x; y = this.stick.y }

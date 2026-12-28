@@ -24,19 +24,25 @@ export const KINDS = {
   voidjelly: { n: 'Void Lantern', from: 'r-space', size: 1.9, hp: 62, sp: 1.9, r: .45, po: 3, c: [.72, .5, 1], dm: 9, fly: .9, far: 6.4, bend: 1, glow: .45 },
   starmoth: { n: 'Star Moth', from: 'r-space', size: 1.9, hp: 80, sp: 3.4, r: .45, po: 4, c: [1, .75, .4], dm: 11, fly: .9, far: 5, bend: 2, glow: .35 },
   pull: { n: 'Pulling Eye', from: 'r-space', size: 1.95, hp: 160, sp: 1.7, r: .65, po: 8, c: [1, .5, .2], dm: 18, reach: 6, fly: .7, glow: .3 },
+  nest: { n: 'Black Nest', from: 'guest', size: 2.6, hp: 520, sp: 0, r: .8, po: 22, c: [1, .6, .2], still: 1, kn: 0, guest: 1, bend: 1, glow: .1 },
+  thief: { n: 'The Glass Thief', from: 'guest', size: 2, hp: 380, sp: 4.6, r: .4, po: 14, c: [.6, .95, .9], glow: .2, guest: 1, kn: .3 },
+  scarecrow: { n: 'The Scarecrow', from: 'guest', size: 3, hp: 1e7, sp: 3, r: .5, po: 1e6, c: [1, .78, .4], dm: 12, guest: 1, stone: 1, kn: 0, reach: 3 },
+  keeper: { n: 'The Lighthouse Keeper', from: 'guest', size: 5, hp: 1e7, sp: 0, r: .9, po: 1e6, c: [.65, .9, 1], dm: 11, guest: 1, stone: 1, still: 1, kn: 0 },
   sentry: { n: 'Dial Sentry', from: 'r-space', size: 2.6, hp: 175, sp: 0, r: .6, po: 8, c: [1, .75, .3], dm: 11, still: 1, kn: .3, glow: .2, far: 99 }
 }
-const ELITE = { Swift: [.5, 1, .8], Shielded: [.6, .75, 1], Volatile: [1, .4, .15] }
+export const ELITE = { Swift: [.5, 1, .8], Shielded: [.6, .75, 1], Volatile: [1, .4, .15], Many: [.8, .6, 1], Stormbound: [.55, .75, 1], Warding: [1, .9, .55], Grasping: [1, .3, .4] }
 
 export class Foe extends Body {
   constructor (G, kind, K = KINDS[kind]) {
-    const s = G.stock[K.file ?? kind]; super(G, kind, K.mat ? { ...s, mat: K.mat } : s, K.size); this.K = K; this.r = K.r; this.warns = []; if (K.tint) this.look.tint = K.tint; if (K.arm) { this.arm(G.stock[K.arm], K.arm); this.trail = new Trail(G.fx, K.boss ? [.5, .95, 1] : [1, .4, .22], .12, K.arm === 'spear' ? .9 : .78) } this.quick = 9; this.gait = [0, 0, 0, K.bend ?? 3]; this.look.gait = this.gait; this.lean = this.leanTo = this.twist = 0
+    const s = G.stock[K.file ?? kind]; super(G, kind, K.mat ? { ...s, mat: K.mat } : s, K.size); this.K = this.K0 = K; this.r = K.r; this.warns = []; if (K.tint) this.look.tint = K.tint; if (K.arm) { this.arm(G.stock[K.arm], K.arm); this.trail = new Trail(G.fx, K.boss ? [.5, .95, 1] : [1, .4, .22], .12, K.arm === 'spear' ? .9 : .78) } this.quick = 9; this.gait = [0, 0, 0, K.bend ?? 3]; this.look.gait = this.gait; this.lean = this.leanTo = this.twist = 0
   }
   live () { return this.on && !this.dead && this.state !== 'born' }
-  born (p, tough = 1, elite) {
-    const G = this.G, K = this.K; this.at(p); this.dead = this.over = false; this.show(true); this.mhp = this.hp = K.hp * tough * G.mode.hp; this.po = 0; this.state = 'born'; this.st = K.boss ? .1 : .75; this.cd = rand(.5, 1.5); for (const k of ['vx', 'vz', 'kx', 'kz', 'vy', 'burnT', 'cold', 'stunT', 'floatT', 'iceT', 'chillN', 'stuck', 'dazed', 'bleedT', 'venomT', 'dotT', 'thrown', 'hand', 'sideT', 'seared', 'lean', 'leanTo', 'twist']) this[k] = 0
+  born (p, tough = 1, elite, { lead = false, small = false } = {}) {
+    // lead: one who leads the others. Bigger, harder, with two powers, and it always leaves something behind
+    const G = this.G, k0 = this.K0, big = lead ? 1.3 : small ? .75 : 1; this.lead = lead; this.odd = Math.random() < .5; this.powers = new Set(lead ? Object.keys(ELITE).sort(() => Math.random() - .5).slice(0, 2) : elite ? [elite] : []); if (lead) tough *= 2.6; if (small) tough *= .4; if (this.powers.size && !lead) tough *= 1.3; this.K = lead ? { ...k0, po: k0.po * 2, dm: k0.dm * 1.15, kn: (k0.kn ?? 1) * .5, iron: 1 } : k0; this.size = k0.size * big; this.r = k0.r * big; this.root.scaling.setAll(this.size); this.stormT = 2.5; this.graspT = 3
+    const K = this.K; this.at(p); this.dead = this.over = false; this.show(true); this.mhp = this.hp = K.hp * tough * G.mode.hp; this.po = 0; this.state = 'born'; this.st = K.boss ? .1 : .75; this.cd = rand(.5, 1.5); for (const k of ['vx', 'vz', 'kx', 'kz', 'vy', 'burnT', 'cold', 'stunT', 'floatT', 'iceT', 'chillN', 'stuck', 'dazed', 'bleedT', 'venomT', 'dotT', 'thrown', 'hand', 'sideT', 'seared', 'lean', 'leanTo', 'twist']) this[k] = 0
     this.lift = K.fly ?? 0; this.look.gone = .95; this.look.flash[3] = 0; this.look.glow = K.glow ?? 0; this.warns = []; this.token = false; this.side = pick([-1, 1]); this.T = rand(0, 9); this.face = this.yaw = dirTo(this, G.hero); if (this.rig) this.rig.acts = []; this.root.rotation.x = this.root.rotation.z = 0
-    this.elite = elite; this.fast = elite === 'Swift' ? 1.35 : 1; this.shield = elite === 'Shielded' ? this.mhp * .45 : 0; this.hue = elite && ELITE[elite]; if (elite) G.hud.number(this, elite, 'open')
+    const w = [...this.powers]; this.fast = (w.includes('Swift') ? 1.35 : 1) * (G.task?.tw === 'swift' ? 1.25 : 1) * G.mode.fast; this.shield = w.includes('Shielded') ? this.mhp * .45 : 0; this.hue = w.length ? ELITE[w[0]] : null; if (w.length) G.hud.number(this, (lead ? 'Leader: ' : '') + w.join(', '), 'open')
     if (!K.boss) { G.fx.ring(this, 1.5, K.c, .6); G.fx.puff(this.x, this.y + .3, this.z, 5, G.realm.dust, .9, 1.2, .6); G.realm.ripple(this, 1.5) } return this
   }
   drop () { for (const w of this.warns) w.done(); this.warns = []; this.token = false; this.hop = null; this.leanTo = 0; this.clean?.(); this.clean = null }
@@ -51,7 +57,8 @@ export class Foe extends Body {
     const G = this.G, H = G.hero, K = this.K; this.T += dt
     if (this.dead) { this.look.gone = Math.min(1, this.look.gone + dt * (this.over ? .7 : 1.5)); this.x += this.kx * dt; this.z += this.kz * dt; const f = Math.exp(-(this.over ? 1 : 5) * dt); this.kx *= f; this.kz *= f; if (this.over) { this.vy -= 16 * dt; this.lift += this.vy * dt; this.root.rotation.x -= dt * 3 } else this.root.rotation.x = -Math.min(1.2, this.look.gone * 1.9) * (K.fly ? 0 : 1); this.rig?.update(dt * .5, 0, 0); this.place(dt); this.trail?.tick(dt, this.nodes.weapon, { x: this.x, y: this.y + 1.3, z: this.z }); if (this.look.gone >= 1) this.show(false); return }
     if (this.state === 'born') { this.st -= dt; this.look.gone = Math.max(0, this.st / .75); if (this.st <= 0) { this.state = 'go'; this.look.gone = 0 } }
-    if (this.aches(dt)) return; for (const k of ['cold', 'dazed', 'thrown', 'seared', 'floatT']) if (this[k] > 0) this[k] -= dt; if (this.iceT > 0) { this.iceT -= dt; this.blink(.45, .8, 1, .4) }
+    if (this.aches(dt)) return; if (this.powers.size && this.stunT <= 0 && this.state !== 'born' && G.state === 'play' && !H.dead) this.power(dt)
+    for (const k of ['cold', 'dazed', 'thrown', 'seared', 'floatT']) if (this[k] > 0) this[k] -= dt; if (this.iceT > 0) { this.iceT -= dt; this.blink(.45, .8, 1, .4) }
     const slow = (this.cold > 0 ? .62 : 1) * (H.cls === 'seamstress' ? Math.max(.5, 1 - this.stuck * .06) : 1) * this.fast
     if (this.stunT > 0) { this.stunT -= dt; this.vx = this.vz = 0; if (this.stunT <= 0) { this.state = 'go'; this.cd = Math.max(this.cd, .4); this.ring?.done(); this.ring = null } } else if (this.state === 'go' && G.state === 'play') { this.cd -= dt * slow; H.dead || this.dazed > 0 || H.hidden > 0 ? this.idle() : this.think(dt, dist(this, H), slow) } else if (this.state === 'wind') {
       this.st -= dt * Math.min(1, slow); const u = 1 - this.st / this.wt; for (const w of this.warns) w.set(u); this.vx = this.vz = 0; this.winding?.(dt); if (!this.glinted && this.st < .24) { this.glinted = true; G.fx.glint(this.x + Math.sin(this.face) * .4, this.y + this.size * .72 * (this.rig ? 1 : .8) + this.lift, this.z + Math.cos(this.face) * .4, K.boss ? 1.5 : .8, [1, .75, .6]); if (this.trail) this.trail.on = .42 }
@@ -71,10 +78,16 @@ export class Foe extends Body {
     const sp = Math.hypot(this.vx, this.vz); if (this.rig) this.rig.update(dt * Math.min(1.2, slow) * (this.iceT > 0 ? 0 : 1), this.state === 'go' ? sp : 0, turn(this.yaw, Math.atan2(this.vx, this.vz)) * (sp > .2 ? 1 : 0), this.size); else { const g = this.gait; g[0] += dt * (4 + sp * 3.4); g[1] += (clamp(sp / 2, 0, 1) - g[1]) * ease(dt, 9); const w = this.state === 'wind' ? -1 : this.state === 'dash' ? 1.2 : 0; g[2] += (w - g[2]) * ease(dt, 12) }
     this.place(dt); if (!this.rig) { this.lean += (this.leanTo - this.lean) * ease(dt, this.leanTo ? 5 : 7); this.twist *= Math.exp(-5 * dt); const k = K.bend === 0 ? .35 : 1; this.root.rotation.set(this.lean * k, this.yaw + this.twist, K.still ? Math.sin(this.T * 3) * .06 : Math.sin(this.gait[0]) * .05 * this.gait[1]) } this.trail?.tick(dt, this.nodes.weapon, { x: this.x, y: this.y + this.size * .6, z: this.z })
   }
+  // the two powers that act by themselves: lightning out of the sky, and a thread that drags you near
+  power (dt) {
+    const G = this.G, H = G.hero, d = dist(this, H); if (this.powers.has('Stormbound') && (this.stormT -= dt) < 0) { this.stormT = 3.6; if (d < 14) for (let i = 0; i < 3; i++) G.lob(null, { x: H.x + (i ? rand(-2.6, 2.6) : 0), z: H.z + (i ? rand(-2.6, 2.6) : 0) }, 1.2, 10, { t: 1 + i * .16, by: 'lightning', c: ELITE.Stormbound, sky: 1, quiet: 1 }) }
+    if (this.powers.has('Grasping') && (this.graspT -= dt) < 0) { this.graspT = 5; if (d < 9 && d > 2.5) { const a = dirTo(H, this), p = { x: this.x, y: this.y + 1.2, z: this.z }; G.sound.play('growl', { p: this, rate: 1.5 }); G.fx.run(.5, u => { G.fx.beam(p, { x: H.x, y: H.y + 1.1, z: H.z }, .05 + .08 * u, ELITE.Grasping, .05) }, () => { if (this.live() && H.dashT <= 0 && H.inv <= 0) { H.kx += Math.sin(a) * 15; H.kz += Math.cos(a) * 15 } }) } }
+  }
   idle () { this.vx = this.vz = 0 }
   go (dt, a, sp, slow) { const k = ease(dt, 8); this.vx += (Math.sin(a) * sp * slow - this.vx) * k; this.vz += (Math.cos(a) * sp * slow - this.vz) * k }
   // near you it goes round you, and waits for its turn
   think (dt, d, slow) {
+    if (this.G.task?.leads(this, dt, slow) || this.K.guest) return
     const G = this.G, H = G.hero, a = dirTo(this, H), K = this.K, act = ACTS[this.kind]; this.face = a; if ((this.sideT -= dt) < 0) { this.sideT = rand(1.2, 3); this.side = pick([-1, 1, 1, 0]) * this.side || 1 }
     if (K.still) { if (this.cd <= 0 && d < 14 && G.turnFor(this)) act(this, d, G); return }
     if (K.far) { const want = K.far; this.go(dt, a + (d < want - 1 ? Math.PI : d < want + 1.4 ? this.side * 1.5 : 0), K.sp, slow); if (this.cd <= 0 && d < want + 5 && G.turnFor(this)) act(this, d, G); return }
