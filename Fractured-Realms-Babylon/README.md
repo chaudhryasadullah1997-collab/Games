@@ -33,6 +33,8 @@ Twelve realms in the browser, on a computer or a phone. Every run leads through 
 
 Playing together: two to four people in front of one screen, each with a hero, weapon and upgrades of their own. Press "Play together" on the title page. Everyone who presses a button joins: on a controller, or two on one keyboard. Who falls is helped up by standing beside them; when all have fallen, you begin the hall again.
 
+![Four players in the cathedral](pictures/together.jpg)
+
 | | | |
 |---|---|---|
 | ![](pictures/drowned.jpg) | ![](pictures/furnace.jpg) | ![](pictures/quiet.jpg) |

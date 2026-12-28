@@ -92,7 +92,7 @@ class Game extends Fight {
   drop (s) { s.box.dispose(); s.mat.dispose() }
   // puts a hero on, with a weapon of theirs. Two heroes at most stay in the memory
   // one after the other: whoever goes back to the title and begins again at once must not get two realms through each other
-  turn (f) { return this.queue = (this.queue ?? Promise.resolve()).catch(() => {}).then(f) }
+  turn (f) { this.busy = (this.busy ?? 0) + 1; return this.queue = (this.queue ?? Promise.resolve()).catch(() => {}).then(f).finally(() => this.busy--) }
   wear (...a) { return this.turn(() => this.dress(...a)) }
   enter (...a) { return this.turn(() => this.go(...a)) }
   async dress (cls, weapon = this.save.arms[cls], seat = 0) {
@@ -223,6 +223,7 @@ class Game extends Fight {
     const near = this.spots.filter(s => !s.off && dist(s, H) < s.r && (!s.gear || HEROES[H.cls].arms.includes(s.gear.w))).sort((a, b) => dist(a, H) - dist(b, H))[0] ?? null; this.near_ = near; if (I.press.use && near && !H.dead) near.f(); if (I.press.hit && this.R.thing === 'lamp') for (const l of this.hall().lamps) if (!l.on && dist(l.p, H) < 2.2) this.touch(l, H.face) /* whoever stands near must not steal the blow from the lamp */; if (I.press.swap) Loot.swap(this); if (I.press.toss) Loot.toss(this, I)
   }
   look (now) { // the eye follows, and looks a little ahead
+    if (+SIDE.on !== +!!this.realm.gaze) return // the next realm is still being built
     if (SIDE.on) { this.lookFlat(now); return } const L = this.many ? Crew.up(this) : [], H = L.length ? Crew.middle(L) : this.hero, wide = Math.max(0, ...L.map(h => dist(h, H))), B = this.boss?.on ? this.boss : null; let x = H.x + H.vx * .22, z = H.z + H.vz * .22, y = H.y; if (B && !B.dead) { x += clamp(B.x - H.x, -11, 11) * .4; z += clamp(B.z - H.z, -13, 11) * .36 } const k = now ? 1 : ease(this.rdt, 5.5), e = this.eye; e.x += (x - e.x) * k; e.y += (y - e.y) * (now ? 1 : ease(this.rdt, 4)); e.z += (z - e.z) * k
     const far = (this.k === this.end && (this.fight || this.won === this.end) && this.state !== 'title' ? 15.5 + (B ? clamp(Math.hypot(B.x - H.x, B.z - H.z) - 3, 0, 9) * .72 : 0) : 13.6) * (1 + .055 * Math.max(0, wide - 2.5)) * (innerWidth < innerHeight ? 1.45 : 1) * this.save.zoom; const zoom = this.input.zoom; if (zoom) { this.input.zoom = 0; if (this.state === 'play') { const s = this.save; s.zoom = clamp(Math.round((s.zoom + zoom * .05) * 100) / 100, .7, 1.4) } } this.far = now ? far : this.k === this.end && this.won === this.end ? Math.max(far, this.far) : lerp(this.far ?? far, far, ease(this.rdt, 1.6)); const title = ['title', 'load', 'pick'].includes(this.state), q = this.quake * this.quake * .45, s = this.t * 38
     if (title) { const a = Math.sin(this.t * .11) * .12, tall = innerWidth < innerHeight, near = this.state === 'pick' ? (tall ? 9.5 : 5.4) : 6.4, side = this.state === 'pick' ? (tall ? 0 : -1.15) : tall ? 0 : -1.7, y = this.state === 'pick' ? (tall ? -1.1 : 1.05) : tall ? -.2 : 1.75; this.cam.position.set(H.x + Math.sin(a) * near - .4, H.y + (this.state === 'pick' ? 1.6 : 2), H.z + Math.cos(a) * near); this.cam.setTarget(new Vector3(H.x + side, H.y + y, H.z)) } else { const pitch = [.66, .86, 1.1][this.save.cam]; this.cam.position.set(e.x + Math.sin(s) * q, e.y + 1 + Math.sin(pitch) * this.far + Math.sin(s * 1.3) * q, e.z + Math.cos(pitch) * this.far); this.cam.setTarget(new Vector3(e.x + Math.sin(s * .9) * q, e.y + .8, e.z - .8)) }
@@ -262,7 +263,7 @@ class Game extends Fight {
   }
   frame () {
     const now = performance.now(), ms = Math.min(250, now - this.last); this.last = now; this.rdt = Math.min(.05, ms / 1000); this.speed(ms); const I = this.hud.sheet === 'crew' ? this.table.tick(this.rdt) : this.many ? this.input.crew(this.team, this.hud.sheet === 'choose' && this.hud.who) : this.input.read(), P = I.press; if (I.from) this.me = I.from; this.hud.tick(this.rdt, I); if (I.all && (this.hud.sheet || I.press !== P)) for (const q of I.all) q.press = {}; this.point()
-    let dt = this.rdt; if (this.hud.stopped) dt = 0; if (this.pause > 0 && dt) { this.pause -= dt; dt *= .06 } else if (this.slow > 0 && dt) { this.slow -= dt; dt *= this.slowK } this.quake = Math.max(0, this.quake - this.rdt * 2.4)
+    let dt = this.rdt; if (this.hud.stopped || this.busy) dt = 0; if (this.pause > 0 && dt) { this.pause -= dt; dt *= .06 } else if (this.slow > 0 && dt) { this.slow -= dt; dt *= this.slowK } this.quake = Math.max(0, this.quake - this.rdt * 2.4)
     if (dt) this.step(dt, I); else this.fx.tick(0); this.look(false); this.view(this.rdt); this.scene.render(); this.hud.after(this.rdt)
   }
   point () { if (this.many || this.input.mode !== 'keys' || this.state !== 'play') return; const m = this.input.mouse, r = this.scene.createPickingRay(m.x, m.y, null, this.cam); const y = SIDE.on ? 0 : this.hero.y + .9, k = (y - r.origin.y) / r.direction.y; if (k > 0) this.pointer = { x: r.origin.x + r.direction.x * k, z: r.origin.z + r.direction.z * k } }

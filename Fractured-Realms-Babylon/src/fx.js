@@ -82,7 +82,8 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
   get dots () { return this.G?.realm?.id === 'page' }
   // before the first blow: the pictures and the places for them
   async dotted () {
-    if (!this.dots) return []; const L = Object.keys(PX).map(n => tex('r-page/px-' + n, { mips: false })); await Promise.all(L.map(t => t.isReady() || new Promise(ok => t.onLoadObservable.addOnce(ok))))
+    if (!this.dots) { for (const o of this.pixels ?? []) { o.m.material.dispose(); o.m.dispose() } this.pixels = null; return [] } // their pictures are gone, and the next realm would wait for them for ever
+    const L = Object.keys(PX).map(n => tex('r-page/px-' + n, { mips: false })); await Promise.all(L.map(t => t.isReady() || new Promise(ok => t.onLoadObservable.addOnce(ok))))
     if (!this.pixels) { const px = shader('px', `uniform sampler2D pic; uniform vec2 grid; uniform float f; uniform float flip; uniform vec4 col; void main() { vec4 c = texture2D(pic, (vec2(abs(flip - vUV.x), vUV.y) + vec2(mod(f, grid.x), floor(f / grid.x))) / grid); if (c.a < .01) discard; gl_FragColor = vec4(c.rgb * col.rgb, c.a); }`, { blend: 'mix', uniforms: ['grid', 'f', 'flip', 'col'], samplers: ['pic'] }); this.pixels = this.pool(24, () => this.mesh(flat(), px(), { order: 6 })) }
     for (const o of this.pixels) o.m.material.setTexture('pic', L[0]); return this.pixels
   }
