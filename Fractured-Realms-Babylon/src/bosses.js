@@ -3,7 +3,7 @@ import { dirTo } from './body.js'
 import { Foe } from './foes.js'
 import { TAU, clamp, dist, pick, rand, turn } from './math.js'
 
-const B = { boss: 1, hp: 8200, po: 64, dm: 18 }
+export const B = { boss: 1, hp: 8200, po: 64, dm: 18 }
 // rows: blows one after another, per stage. [what, how long it warns, how far, how wide]. order: what it does, one after another, per stage
 export const BOSSES = {
   snuffer: { K: { ...B, n: 'The Snuffer', from: 'r-drowned', size: 4.3, sp: 2.3, r: 1, c: [.5, .85, .88], arm: 'anchor' }, col: [.55, .95, 1], helps: ['lampeater', 'jelly'],
@@ -16,7 +16,7 @@ export const BOSSES = {
     rows: [[['spin', .8, 3.9], ['stab', .55, 6.5, .95], ['spin', 1.1, 4.6]], [['sweep', .7, 4.8, 1.2], ['sweep', .48, 4.8, 1.2], ['stab', 1, 7, 1.05]], [['stab', .7, 7, 1], ['spin', .5, 4.2], ['sweep', .6, 4.8, 1.2]]], order: [['planets', 'row', 'falling', 'row'], ['hands', 'row', 'well', 'planets', 'row'], ['falling', 'row', 'hands', 'well', 'row', 'planets']] }
 }
 export class Boss extends Foe {
-  constructor (G, kind) { super(G, kind, BOSSES[kind].K); this.D = BOSSES[kind]; this.quick = 6 }
+  constructor (G, kind, D = BOSSES[kind]) { super(G, kind, D.K); this.D = D; this.quick = 6 }
   born (p, tough) { super.born(p, tough); this.stage = 1; this.order = []; this.cd = 1.2; this.n = -1; this.passT = 2; return this }
   roar (v = 1) { const G = this.G; G.sound.play(G.own('roar'), { v }) }
   think (dt, d, slow) {
@@ -30,7 +30,7 @@ export class Boss extends Foe {
   passing () { }
   rage () {
     const G = this.G, h = G.hero, c = this.D.col, S = G.R.stages[this.stage - 2]; this.drop(); this.roar(); G.shake(.8); G.fx.ring(this, 9, c, .7); G.realm.wave(this, c, 2.4); G.hud.toast(...S); const d = dist(this, h); if (d < 7) { const a = dirTo(this, h); h.kx += Math.sin(a) * 14; h.kz += Math.cos(a) * 14 }
-    for (let i = 0; i < this.stage; i++) G.fx.wait(.5 + i * .3, () => { if (!this.dead) G.spawn(pick(this.D.helps)) }); this.wind('breath', .9, () => {}, { rest: .3 }); this.cd = .8; this.changed?.()
+    for (let i = 0; i < this.stage; i++) G.fx.wait(.5 + i * .3, () => { if (!this.dead && this.D.helps.length) G.spawn(pick(this.D.helps)) }); this.wind('breath', .9, () => {}, { rest: .3 }); this.cd = .8; this.changed?.()
   }
   // blows in a row. After the last it stands open
   row () { const S = this.D.rows, L = [...S[(this.n += 1) % (this.stage > 2 ? 3 : 2)]]; if (this.stage > 1) L.unshift(['sweep', .7, 4.8, 1.2]); this.next(L) }
@@ -110,4 +110,3 @@ export class Orrery extends Boss {
   well () { const G = this.G, H = G.hero, w = G.fx.warn('circle', this, { r: 5.3 }); this.cd = 1.5; G.sound.play('power', { rate: .5 }); this.wind(null, 2.1, () => { G.sound.play('boom'); G.sound.play('slam', { rate: .7 }); G.shake(.8); G.fx.boom(this.x, this.y + 1.5, this.z, 5, [1, .7, .4], .8); if (dist(this, H) < 5.6) H.hurt(this.K.dm * 1.7, this, this.K.n); G.ring(this, 15, 8, this.K.dm * .8, { by: this.K.n, c: [1, .8, .45] }); this.open() }, { warn: w }); this.winding = dt => { const q = dist(this, H); if (q > 1.6 && H.dashT <= 0) { const a = dirTo(H, this), k = Math.min(3.9, 2 + q * .2) * dt; H.x += Math.sin(a) * k; H.z += Math.cos(a) * k } this.twist += dt * 2; if (Math.random() < .7) { const b = rand(0, TAU), r = rand(4, 8); G.fx.beam({ x: this.x + Math.sin(b) * r, y: this.y + .5, z: this.z + Math.cos(b) * r }, { x: this.x + Math.sin(b) * r * .55, y: this.y + 1.4, z: this.z + Math.cos(b) * r * .55 }, .08, [1, .75, .45], .2) } } }
   changed () { this.G.shrink(this.stage > 2 ? .52 : .7, this.stage > 2) }
 }
-export const makeBoss = (G, kind) => new ({ bob: Bob, choir: Choir, orrery: Orrery }[kind] ?? Boss)(G, kind)

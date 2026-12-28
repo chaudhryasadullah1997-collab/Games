@@ -11,9 +11,11 @@ import { file } from './files.js'
 export const LAMPS = 9 // the lamps that count for one picture: the hero's own, a flash, and the seven nearest
 export const RIPS = 12
 // what every material reads. Changed once a frame, in main.js
-export const sky = { lamps: new Float32Array(LAMPS * 4), hues: new Float32Array(LAMPS * 4), rips: new Float32Array(RIPS * 4), time: 0, eye: [0, 10, 10], hero: [0, 0, 0], mid: [0, 0], wave: [0, 0, 0, 9], waveHue: [1, .6, .3], lit: 0, dark: 0, mirror: null, mirrorOn: 0, moon: [.42, .95, -.62],
+export const sky = globalThis.SKY = { lamps: new Float32Array(LAMPS * 4), hues: new Float32Array(LAMPS * 4), rips: new Float32Array(RIPS * 4), time: 0, eye: [0, 10, 10], hero: [0, 0, 0], mid: [0, 0], wave: [0, 0, 0, 9], waveHue: [1, .6, .3], lit: 0, dark: 0, mirror: null, mirrorOn: 0, moon: [.42, .95, -.62],
   // the air of the realm: colour of moon, shade, mist and edges; how thick, how much colour, which floor. rim: what is left of the floor
-  air: { moon: [.5, .8, .84], amb: [.17, .235, .29], mist: [.03, .078, .086], rim: [.35, .85, .95], thick: 1, sat: 1, ground: 0 }, rim: [0, 0, 1e5] }
+  air: { moon: [.5, .8, .84], amb: [.17, .235, .29], mist: [.03, .078, .086], rim: [.35, .85, .95], thick: 1, sat: 1, ground: 0 }, rim: [0, 0, 1e5],
+  // dry floors: what they are made of, [blank, lit, carpet, pen], the shadow of a foot, six panes to colour, and a small picture of what burnt, what is ink and what burns [its corner, 1 / its size]
+  dry: [.1, .1, .1], how: [0, 0, 0, 0], carpet: [.17, .02, .02], foot: [0, 0, 1, 0], panes: new Float32Array(24), state: null, stateAt: [0, 0, 1] }
 
 export const LIGHT = `
 vec3 deep3(vec3 c) { return pow(max(c, 0.), vec3(2.2)); }
@@ -21,19 +23,20 @@ vec3 film(vec3 c) { c *= 1.12; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59
 float mistAt(vec3 p, vec3 eye) { float d = distance(p, eye), h = exp(-max(p.y + 1.2 - floorY, 0.) * .32); return 1. - exp(-max(d - 9., 0.) * (.006 + .016 * h) * airF.x); }
 `
 class Paint extends MaterialPluginBase {
-  constructor (m, kind, o = {}) { super(m, 'Paint', 200, { PAINT_CHAR: false, PAINT_STONE: false, PAINT_FLOOR: false, PAINT_GHOST: false, PAINT_BENDS: false }); this.kind = kind; this.o = o; this.registerForExtraEvents = true; this._enable(true) }
+  constructor (m, kind, o = {}) { super(m, 'Paint', 200, { PAINT_CHAR: false, PAINT_STONE: false, PAINT_FLOOR: false, PAINT_GHOST: false, PAINT_BENDS: false, PAINT_GRAIN: false }); this.kind = kind; this.o = o; this.registerForExtraEvents = true; this._enable(true) }
   getClassName () { return 'Paint' }
   isCompatible () { return true }
-  prepareDefines (d) { d.PAINT_CHAR = this.kind === 'char' || this.kind === 'ghost'; d.PAINT_GHOST = this.kind === 'ghost'; d.PAINT_STONE = this.kind === 'stone'; d.PAINT_FLOOR = this.kind === 'floor'; d.PAINT_BENDS = !!this.o.bends }
-  getSamplers (s) { s.push('wav'); if (this.kind === 'floor') s.push('upTex', 'mirTex') }
-  getUniforms () { return { externalUniforms: ['lamps', 'hues', 'pTime', 'pEye', 'pHero', 'floorY', 'moonDir', 'flash', 'gone', 'look', 'tintC', 'gait', 'rips', 'wave', 'waveHue', 'midF', 'litF', 'darkF', 'mirOn', 'screenF', 'moonC', 'ambC', 'mistC', 'rimC', 'airF', 'rimF', 'midW'] } }
+  prepareDefines (d) { d.PAINT_CHAR = this.kind === 'char' || this.kind === 'ghost'; d.PAINT_GHOST = this.kind === 'ghost'; d.PAINT_STONE = this.kind === 'stone'; d.PAINT_FLOOR = this.kind === 'floor'; d.PAINT_BENDS = !!this.o.bends; d.PAINT_GRAIN = !!this.o.grain }
+  getSamplers (s) { s.push('wav'); if (this.kind === 'floor') s.push('upTex', 'mirTex', 'stTex') }
+  getUniforms () { return { externalUniforms: ['lamps', 'hues', 'pTime', 'pEye', 'pHero', 'floorY', 'moonDir', 'flash', 'gone', 'look', 'tintC', 'gait', 'rips', 'wave', 'waveHue', 'midF', 'litF', 'darkF', 'mirOn', 'screenF', 'moonC', 'ambC', 'mistC', 'rimC', 'airF', 'rimF', 'midW', 'dryC', 'howF', 'carpC', 'footF', 'panes', 'stF', 'runF'] } }
   isReadyForSubMesh () { return !!this.o.wav?.isReady() && (this.kind !== 'floor' || this.o.up.isReady()) }
   hardBindForSubMesh (_u, scene, engine, sub) {
     const e = sub.effect, m = sub.getRenderingMesh(), p = m.look; if (!e) return
     e.setArray4('lamps', sky.lamps); e.setArray4('hues', sky.hues); e.setFloat('pTime', sky.time); e.setFloat3('pEye', ...sky.eye); e.setFloat3('pHero', ...sky.hero); e.setFloat3('moonDir', ...sky.moon); e.setFloat('floorY', sky.hero[1]); e.setFloat('darkF', sky.dark); e.setTexture('wav', this.o.wav); const A = sky.air; e.setFloat3('moonC', ...A.moon); e.setFloat3('ambC', ...A.amb); e.setFloat3('mistC', ...A.mist); e.setFloat3('rimC', ...A.rim); e.setFloat4('airF', A.thick, A.sat, A.ground, 0)
     e.setFloat3('tintC', ...(p?.tint ?? this.o.tint ?? [1, 1, 1]))
     if (this.kind === 'char' || this.kind === 'ghost') { const f = p?.flash; e.setFloat4('flash', f?.[0] ?? 0, f?.[1] ?? 0, f?.[2] ?? 0, f?.[3] ?? 0); e.setFloat('gone', p?.gone ?? 0); e.setFloat4('look', this.o.hero ? 1 : 0, p?.glow ?? this.o.glow ?? 0, this.o.grim ?? 0, this.o.half ?? .5); const g = p?.gait; e.setFloat4('gait', g?.[0] ?? 0, g?.[1] ?? 0, g?.[2] ?? 0, g?.[3] ?? 0) }
-    if (this.kind === 'floor') { e.setTexture('upTex', this.o.up); const on = sky.mirrorOn && m.hall === sky.hall && sky.mirror && !sky.inMirror; e.setTexture('mirTex', on ? sky.mirror : this.o.wav); e.setFloat('mirOn', on ? 1 : 0); e.setFloat2('screenF', engine.getRenderWidth(), engine.getRenderHeight()); e.setArray4('rips', sky.rips); e.setFloat4('wave', ...sky.wave); e.setFloat3('waveHue', ...sky.waveHue); e.setFloat2('midF', m.mid?.[0] ?? 0, m.mid?.[1] ?? 0); e.setFloat('litF', sky.lit); e.setFloat3('rimF', ...sky.rim); e.setFloat('midW', m.wide ?? 16) }
+    if (this.kind === 'floor') { e.setTexture('upTex', this.o.up); const on = sky.mirrorOn && m.hall === sky.hall && sky.mirror && !sky.inMirror; e.setTexture('mirTex', on ? sky.mirror : this.o.wav); e.setFloat('mirOn', on ? 1 : 0); e.setFloat2('screenF', engine.getRenderWidth(), engine.getRenderHeight()); e.setArray4('rips', sky.rips); e.setFloat4('wave', ...sky.wave); e.setFloat3('waveHue', ...sky.waveHue); e.setFloat2('midF', m.mid?.[0] ?? 0, m.mid?.[1] ?? 0); e.setFloat('litF', sky.lit); e.setFloat3('rimF', ...sky.rim); e.setFloat('midW', m.wide ?? 16)
+      e.setTexture('stTex', sky.state ?? this.o.wav); e.setFloat3('dryC', ...sky.dry); e.setFloat4('howF', ...sky.how); e.setFloat3('carpC', ...sky.carpet); e.setFloat4('footF', ...sky.foot); e.setArray4('panes', sky.panes); e.setFloat3('stF', ...(sky.state ? sky.stateAt : [0, 0, 0])); e.setFloat4('runF', ...(m.runs ?? [0, 0, 0, 0])) }
   }
   getCustomCode (type) {
     if (type === 'vertex') return { CUSTOM_VERTEX_DEFINITIONS: 'uniform vec4 gait; uniform vec4 look; varying vec3 vLocal;', CUSTOM_VERTEX_UPDATE_POSITION: `vLocal = positionUpdated;
@@ -50,7 +53,7 @@ positionUpdated = p; }
 uniform vec4 lamps[${LAMPS}]; uniform vec4 hues[${LAMPS}]; uniform float pTime; uniform vec3 pEye; uniform vec3 pHero; uniform float floorY; uniform float darkF; uniform vec3 moonDir; uniform vec4 flash; uniform float gone; uniform vec4 look; uniform vec3 tintC; uniform sampler2D wav; uniform vec3 moonC; uniform vec3 ambC; uniform vec3 mistC; uniform vec3 rimC; uniform vec4 airF; varying vec3 vLocal;
 ${LIGHT}
 #ifdef PAINT_FLOOR
-uniform sampler2D upTex; uniform sampler2D mirTex; uniform float mirOn; uniform vec2 screenF; uniform vec4 rips[${RIPS}]; uniform vec4 wave; uniform vec3 waveHue; uniform vec2 midF; uniform float litF; uniform vec3 rimF; uniform float midW;
+uniform sampler2D upTex; uniform sampler2D mirTex; uniform float mirOn; uniform vec2 screenF; uniform vec4 rips[${RIPS}]; uniform vec4 wave; uniform vec3 waveHue; uniform vec2 midF; uniform float litF; uniform vec3 rimF; uniform float midW; uniform sampler2D stTex; uniform vec3 dryC; uniform vec4 howF; uniform vec3 carpC; uniform vec4 footF; uniform vec4 panes[6]; uniform vec3 stF; uniform vec4 runF;
 vec2 h2(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
 vec3 stars(vec2 p, float dens) { vec2 i = floor(p), f = fract(p) - .5, h = h2(i); float r = length(f - (h - .5) * .7), tw = .6 + .4 * sin(pTime * (1. + h.x * 3.) + h.y * 40.); return step(1. - dens, h.x) * smoothstep(.09 * h.y + .02, 0., r) * tw * mix(vec3(.6, .8, 1.), vec3(1., .75, .55), h.y) * 2.4; }
 vec3 vor(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; vec2 w = vec2(0.); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), h = h2(i + g); float d = length(g + h - f); if (d < a) { b = a; a = d; w = i + g; } else if (d < b) b = d; } return vec3(b - a, h2(w)); }
@@ -71,11 +74,14 @@ vec3 P = vPositionW, V = normalize(pEye - P), N = normalW; float moon = shadow;
 if (dot(N, V) < 0.) N = -N;
 #endif
 vec3 base = deep3(baseColor.rgb) * tintC, L = vec3(0.), shine = vec3(0.), glow = vec3(0.);
+#ifdef PAINT_GRAIN
+{ vec3 w = abs(N); vec2 q = w.y > .6 ? vec2(P.x * .7, P.z * .09) : vec2((w.x > w.z ? P.z : P.x) * .7, P.y * .09); base *= .62 + .55 * texture2D(wav, q).x + .3 * texture2D(wav, q * 5.3).y; } // worn, along its length
+#endif
 #ifdef PAINT_CHAR
 { float l = dot(base, vec3(.3, .59, .11)); base = max(mix(vec3(l), base, 1.3), 0.) * mix(.6, 1.08, smoothstep(.0, .2, l)); }
 #endif
 #ifdef PAINT_FLOOR
-vec2 p2 = P.xz, sl = slopeOf(p2, pTime) * .2; float crest = 0., deepW = vColorW;
+vec2 p2 = P.xz, sl = slopeOf(p2, pTime) * .2; float crest = 0., deepW = airF.z > 2.5 ? -1. : vColorW;
 if (deepW > -.15) for (int i = 0; i < ${RIPS}; i++) { vec4 q = rips[i]; if (q.w <= 0.) continue; vec2 d = p2 - q.xy; float r = length(d) + .001, x = r - q.z * 1.5, k = exp(-x * x * 26.) * q.w * (1. - q.z / 1.4); sl += d / r * sin(x * 21.) * k * 1.5; crest += k * smoothstep(.3, 1., cos(x * 21.)); }
 float wet = smoothstep(.02, .1, deepW + sl.x * .05 + sl.y * .04), dd = clamp(deepW, 0., 1.);
 base = mix(base * vec3(.62, .68, .67) * mix(1., .5, smoothstep(-.3, .05, deepW)), mix(base * vec3(.22, .34, .33), vec3(.008, .026, .030), smoothstep(0., .75, dd)), wet);
@@ -87,10 +93,23 @@ if (airF.z > .5 && airF.z < 1.5) { // glass over the stars, with a dial of gold 
   float M = midW, an = atan(q2.y, q2.x), g = lineF(R2 - M * .28, .035) + lineF(R2 - M * .30, .015) + lineF(R2 - M * .62, .03) + lineF(R2 - M * .9, .06) + lineF(R2 - M * .92, .02) + lineF(abs(fract(an / 6.28318 * 24.) - .5) / 24. * 6.28318 * R2, .014) * step(M * .62, R2) * step(R2, M * .9) + lineF(abs(fract(an / 6.28318 * 12. + .5 + pTime * .004) - .5) / 12. * 6.28318 * R2, .02) * step(M * .3, R2) * step(R2, M * .62) * .6; g = min(g, 1.);
   float crack = smoothstep(.05, .0, v.x) * smoothstep(.4, .7, n1); base = mix(vec3(.009, .010, .018) * (.6 + .8 * v.y), vec3(.55, .38, .16), g); glow += c * (1. - g) * .2 + vec3(1., .72, .32) * g * (.10 + litF * .22) + crack * vec3(.35, .75, 1.) * .10 + vec3(.5, .8, 1.) * smoothstep(-.35, 0., lost) * step(rimF.z, 90.) * .6;
 }
-if (airF.z > 1.5) { // black stone over fire
+if (airF.z > 1.5 && airF.z < 2.5) { // black stone over fire
   vec3 v = vor(p2 * .62), w = vor(p2 * .16 + 5.); float heat = smoothstep(.58, .86, n1 + .12 * sin(pTime * .5 + n2 * 9.)), pulse = .75 + .25 * sin(pTime * 1.7 + n1 * 22.), hot = clamp(smoothstep(.065, .0, v.x) * smoothstep(.35, .6, n2) * heat + smoothstep(.030, .0, w.x + (n3 - .5) * .03) * smoothstep(.35, .55, n1), 0., 1.);
   float gone2 = smoothstep(-.1, .5, lost); hot = max(hot * .9, gone2); float flow = texture2D(wav, p2 * .21 + vec2(pTime * .03 * (1. + gone2 * 2.), 0.)).x; vec3 fire = mix(vec3(1., .10, .015), vec3(1., .45, .08), smoothstep(.35, .8, flow));
   base = mix(vec3(.017, .014, .015) * (.5 + v.y * .7 + n3 * .55), vec3(.09, .025, .012), heat * .3) * (1. - hot); glow += fire * hot * pulse * mix(.8, .05 + flow * .34, gone2) + vec3(1., .2, .04) * (heat * .02 + smoothstep(-1.2, 0., lost) * .25 * step(rimF.z, 90.));
+}
+if (airF.z > 2.5) { // dry: a picture of its own, and what has been done to it
+  if (lost > 0.) discard; float edge = smoothstep(midW, midW - 3., R2); vec4 st = stF.z > 0. ? texture2D(stTex, (p2 - stF.xy) * stF.z) : vec4(0.); vec3 pict = deep3(baseColor.rgb) * tintC;
+  base = mix(dryC * (.62 + .75 * n1), pict * (.62 + .6 * n1), howF.x > .5 ? 0. : baseColor.a) * mix(.62, 1., edge) * (.88 + .24 * n3); if (howF.y > .5) glow += pict * (.55 + .5 * litF) * edge * (.7 + .6 * n2);
+  if (howF.z > .5) { float u = R2 / midW, d = max(max(min(u - .13, .17 - u), min(u - .36, .42 - u)), min(u - .7, .755 - u)) * midW; for (int i = 0; i < 2; i++) { vec2 c = i == 0 ? runF.xy : runF.zw; if (dot(c, c) > .5) d = max(d, min(1.75 - abs(q2.x * c.y - q2.y * c.x), dot(q2, c) - midW * .15)); }
+    vec3 rug = carpC * (.75 + .5 * n3) * (.8 + .2 * sin(p2.x * 40.) * sin(p2.y * 40.)); rug = mix(rug, vec3(.50, .30, .08), lineF(d - .24, .045) + .7 * lineF(d - .36, .015)); base = mix(base, rug, smoothstep(0., .05, d)); }
+  if (howF.w > .5) { // paper, with panes that wait for their colour
+    float line = lineF(R2 - midW * .93, .035) + .5 * lineF(R2 - midW * .95, .012) + .25 * lineF(R2 - midW * .5 + (n2 - .5) * .3, .012); vec3 v = vor(p2 * .95);
+    for (int i = 0; i < 6; i++) { vec4 q = panes[i]; if (q.z <= 0.) continue; float d = length(p2 - q.xy) - q.z + (n2 - .5) * .22, in_ = smoothstep(.02, -.02, d), k = floor(q.w), a = fract(q.w); vec3 hue = k < 1.5 ? vec3(.72, .03, .03) : k < 2.5 ? vec3(.02, .16, .62) : vec3(.85, .42, .02); line += lineF(d, .055) + .5 * lineF(d + .16, .015) + in_ * lineF(v.x, .03); base = mix(base, hue * (.55 + .9 * v.y), in_ * a * (.75 + .25 * n3)); glow += hue * in_ * a * .28; }
+    base = mix(base, vec3(.018, .016, .022), min(line, 1.) * (.72 + .28 * n3)); }
+  float burnt = smoothstep(.3, .62, st.r + (n3 - .5) * .5), ink = smoothstep(.35, .55, st.g + (n2 - .5) * .35), hot = smoothstep(.12, .6, st.a + (n3 - .5) * .4); base = mix(base, vec3(.012, .009, .008) * (.5 + n3), burnt); base = mix(base, howF.w > .5 ? vec3(.016, .015, .020) : vec3(.010, .008, .030), ink); N = normalize(N + vec3(sl.x, 0., sl.y) * ink * .6); shine += ink * vec3(.05) * pow(max(dot(N, normalize(moonDir + V)), 0.), 30.);
+  glow += mix(vec3(1., .12, .01), vec3(1., .55, .12), hot * n2 * 1.6) * hot * (.55 + .35 * sin(pTime * 9. + n1 * 40.)) + vec3(1., .22, .03) * smoothstep(.1, .3, st.r + (n3 - .5) * .5) * (1. - burnt) * step(.02, st.a) * .8;
+  vec2 fd = (p2 - footF.xy) / footF.z; base *= 1. - footF.w * smoothstep(1.1, .5, length(fd)) * .92;
 }
 #endif
 float nm = dot(N, moonDir); L += moonC * lay(nm) * moon * .74 + ambC * (.42 + .3 * N.y) * (1. - .45 * darkF);
