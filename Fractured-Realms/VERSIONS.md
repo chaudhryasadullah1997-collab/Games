@@ -23,7 +23,8 @@ These are the files the game is made from. The finished game for Windows and And
 
 | Version | Made on | What was new | Its files |
 |---|---|---|---|
-| **2.9**, second step | 28 December | Eight more realms, so twelve in all | [Look](../../../tree/9f46cb9cfa41b6a1d8add8d8cde48d5dfc83d45c/Fractured-Realms-Babylon) · [Play](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html) |
+| **2.9** | 28 December | Playing together with up to four, everything of 2.6 | [Look](../../../tree/aee3d2e176bcff86bf49f5b04ddf234891cc273a/Fractured-Realms-Babylon) · [Play](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html) |
+| **2.9**, second step | 28 December | Eight more realms, so twelve in all | [Look](../../../tree/9f46cb9cfa41b6a1d8add8d8cde48d5dfc83d45c/Fractured-Realms-Babylon) · [Play](../../../blob/1dc7ee76dc9b95b66c842f7c463951b5bc9df219/Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html) |
 | **2.9**, first step | 28 December | The workshop, choosing your way, loot, traps, the story, all settings | [Look](../../../tree/8a107c4465a2786a2c31a2cfad2604231eb7cc46/Fractured-Realms-Babylon) · [Play](../../../blob/1ff2e5feefcfe9f6e095e41accfc68c2ac9324c4/Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html) |
 | **2.8** | 27 December | Four realms, ten heroes with three weapons each, thirteen spells | [Look](../../../tree/5811f2e09e3d304d67681a5ec3ea3629edf07b6f/Fractured-Realms-Babylon) · [Play](../../../blob/983bac35ddefbb30b24daf4fddfcf3009a060dc1/Fractured-Realms-Babylon/play/Fractured-Realms-2.8.html) |
 | **2.7** | 27 December | The Drowned Cathedral, made with Babylon.js | [Look](../../../tree/d07f841e5aab9fb05a40051cbd00292a4e720f7f/Fractured-Realms-2.7) · [Play](../../../blob/d07f841e5aab9fb05a40051cbd00292a4e720f7f/Fractured-Realms-2.7/play/Fractured-Realms-2.7.html) |

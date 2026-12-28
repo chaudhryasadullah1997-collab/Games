@@ -66,6 +66,7 @@ The licence texts are in [licences](licences).
 | [Recast Navigation](https://github.com/recastnavigation/recastnavigation), through [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | Monsters find their way around things | zlib and MIT |
 | [Jolt Physics](https://github.com/jrouwe/JoltPhysics), through [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | Broken pieces fall and roll | MIT |
 | [Effekseer](https://github.com/effekseer/Effekseer), as [built for Akashic Engine](https://github.com/akashic-games/effekseer-for-akashic-engine) | Bursts, lightning, frost and fire | MIT |
+| [pixelfx](https://github.com/patch-gg/pixelfx) | Blows and spells in The Flat Page | MIT |
 
 Its models, movement, sounds and pictures come from the full game.
 

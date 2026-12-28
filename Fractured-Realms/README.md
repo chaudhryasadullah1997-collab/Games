@@ -2,7 +2,7 @@
 
 <p align="center">
 <b>A window broke, and every piece of it became a world.</b><br>
-A 3D action roguelike for Windows and Android, for one to four players on one screen.
+A 3D action roguelike for Windows, Android and the browser, for one to four players on one screen.
 </p>
 
 <p align="center">
@@ -18,11 +18,11 @@ A 3D action roguelike for Windows and Android, for one to four players on one sc
 
 ## Play it
 
-The finished game will be on the **[downloads page](../../../releases)**, starting with version 2.6. It is empty until then.
-
-**Want to play now?** Version 2.9 has twelve realms, ten heroes and a workshop between runs, and runs in your browser. Open [this file](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html), press the download button, and double-click the file you get.
+**Want to play now?** Version 2.9 runs in your browser. It has twelve realms, ten heroes, a workshop between runs, and up to four players on one screen. Open [this file](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html), press the download button, and double-click the file you get.
 
 [![Version 2.9 in the browser](pictures/progress/2.8-snuffer.jpg)](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html)
+
+**Windows and Android apps:** version 2.6 will be on the **[downloads page](../../../releases)**. The page is empty until then.
 
 | Your device | Take the file that ends in | Then |
 |---|---|---|

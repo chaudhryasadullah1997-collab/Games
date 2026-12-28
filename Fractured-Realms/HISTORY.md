@@ -12,9 +12,17 @@ The newest version is at the top. For each one you can read what Asad asked for,
 
 ## In the browser again, with Babylon.js (27 December to now)
 
+### 2.9 · 28 December
+**Asked:** everything of 2.6 in the browser version. This is the last part.  
+**Built:** two to four people play together on one screen, with controllers or two on one keyboard. Each has their own hero and upgrades. In The Flat Page, blows and spells are drawn dot by dot with pixelfx. Two faults that could stop the game are repaired, and the file is smaller.
+
+![Four players in version 2.9](pictures/progress/2.9-together.jpg)
+
+![The Flat Page in version 2.9](pictures/progress/2.9-flat-page.jpg)
+
 ### 2.9, second step · 28 December
 **Asked:** the rest of 2.6 in the browser version, and use the repos.  
-**Built:** eight more realms, so twelve in all. Each has its own rules, monsters and boss, and two are seen from the side, with jumping and a hook. Monsters block, call each other and punish drinking. Recast helps them find their way, Jolt lets broken pieces fall and roll, and Effekseer draws bursts and lightning. Playing together comes next.
+**Built:** eight more realms, so twelve in all. Each has its own rules, monsters and boss, and two are seen from the side, with jumping and a hook. Monsters block, call each other and punish drinking. Recast helps them find their way, Jolt lets broken pieces fall and roll, and Effekseer draws bursts and lightning.
 
 ![The Real World in version 2.9](pictures/progress/2.9-city.jpg)
 
