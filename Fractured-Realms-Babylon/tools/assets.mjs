@@ -6,8 +6,9 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
 import { HEROES, REALMS } from '../src/data.js'
+import { LAND, LINES } from '../src/tale.js'
 const SRC = process.env.GODOT || '../Fractured-Realms/godot/game', OUT = 'public/a'
 // name folders to make only those again: node tools/assets.mjs guest
 const only = process.argv.slice(2), want = p => !only.length || only.includes(p.split('/')[0]); if (!only.length) rmSync(OUT, { recursive: true, force: true }); await MeshoptSimplifier.ready
@@ -44,6 +45,10 @@ await weapon('knight', 'blade'); await weapon('knight', 'spear'); await weapon('
 await model('core/statue', 'hero/watcher', 2600); for (const [g, n, f, t] of [['r-forge', 'crucible', 'prop/crucible', 3000], ['r-quiet', 'bigbell', 'prop/bigbell', 2600], ['r-quiet', 'tree', 'kit/tree_dead_large', 900], ['r-quiet', 'grave', 'kit/grave_A', 700], ['r-space', 'arch', 'kit/arch', 900], ['r-space', 'scope', 'prop/scope', 2600]]) await model(`${g}/${n}`, f, t)
 // ---- realms ----
 for (const r of Object.keys(REALMS)) { await pic(`r-${r}/far`, `tex/far-${r}`, 3072, 82); await pic(`core/r-${r}`, `ui/r-${r}`, 480, 80); mp3(`r-${r}/music_boss`, `snd/music_boss_${r}.ogg`, '96k'); if (r !== 'drowned') mp3(`r-${r}/music`, `snd/music_${r}.ogg`, '96k'); mp3(`r-${r}/roar`, `snd/roar_${r}.wav`, '80k', true); mp3(`r-${r}/v_boss`, `vo/b_${r}.ogg`, '96k') }
+// ---- the story: landmarks and voices with their realm, the glazier with the workshop, the film by itself ----
+for (const r of Object.keys(REALMS)) { for (const n of new Set((LAND[r] ?? []).flatMap(q => q[1] === 'coat' ? ['coat', 'redcoat'] : [q[1]]))) { await model(`r-${r}/l-${n}`, `prop/${n}`, 3000); if (existsSync(`${SRC}/prop/t-${n}.webp`)) await pic(`r-${r}/l-${n}`, `prop/t-${n}`, 512, 80) } for (const k of [`e_${r}0`, `e_${r}1`, `m_${r}`]) if (LINES[k]) mp3(`r-${r}/${k}`, `vo/${k}.ogg`, '64k', true) }
+for (const k of Object.keys(LINES)) if (/^(g_|i\d|end_)/.test(k)) mp3(`home/${k}`, `vo/${k}.ogg`, '64k', true); mp3('home/music_hub', 'snd/music_hub.ogg', '96k'); await pic('core/r-window', 'ui/r-window', 480, 80)
+if (want('film')) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${SRC}/vid/intro.ogv`, '-an', '-vf', 'scale=960:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', to('film/intro.mp4')])
 // ---- always there ----
 for (const [n, f, w, q, h] of [['floor', 'tex/floor', 2048, 78], ['floor_n', 'tex/floor_n', 1024, 80], ['block', 'tex/block', 1024, 80], ['block_n', 'tex/block_n', 1024, 78], ['up_nave', 'tex/up_nave', 1024, 80], ['flame', 'fire/flame', 1024, 76], ['burst', 'fire/burst', 1024, 76], ['logo', 'ui/logo', 1000, 86]]) await pic(`core/${n}`, f, w, q, h)
 for (let i = 0; i < 38; i++) await pic(`core/i${i}`, `ui/i${i}`, 168, 84); for (const f of ['grenze', 'a5', 'a8']) copyFileSync(`${SRC}/ui/${f}.ttf`, to(`core/${f}.ttf`))

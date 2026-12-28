@@ -9,7 +9,7 @@ const shuffle = L => L.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).
 // w: which weapon. r: how well it is made. m: what it is better at
 export const plain = w => ({ w, r: 0, m: {} })
 export function make (w, r) { const far = ['gun', 'bow'].includes(WEAPONS[w].k) && w !== 'bell', K = shuffle(Object.keys(MODS).filter(k => !(far && k === 'reach'))), m = {}; for (const k of K.slice(0, [0, 1, 3, 2][r])) m[k] = MODS[k][1] < 1 ? Math.round(rand(MODS[k][1], MODS[k][2]) * 100) / 100 : Math.round(rand(MODS[k][1], MODS[k][2])); return { w, r, m } }
-export function rarity (G, good = 0) { const x = Math.random() + .04 * (G.has?.('luck') ? 1 : 0) + .06 * G.run.n; return x > 1.02 - .16 * good ? 3 : x > .84 - .3 * good ? 2 : x > .4 - .4 * good ? 1 : 0 }
+export function rarity (G, good = 0) { const x = Math.random() + .04 * G.has('luck') + .06 * G.run.n; return x > 1.02 - .16 * good ? 3 : x > .84 - .3 * good ? 2 : x > .4 - .4 * good ? 1 : 0 }
 export const nameOf = g => g.r === 3 ? NAMED[g.w].n : `${QUAL[g.r][0]} ${WEAPONS[g.w].n}`.trim()
 export const wordsOf = g => [...Object.entries(g.m).map(([k, v]) => MODS[k][0].replace('%d', Math.round(v * (MODS[k][1] < 1 ? 100 : 1))).replace('%%', '%')), ...(g.r === 3 ? [NAMED[g.w].t] : [])]
 // what it adds to you while you hold it. s: 1 on, -1 off
@@ -32,10 +32,10 @@ export function drop (G, p, g, mine) {
 }
 export const weapon = (G, p, good = 0) => drop(G, p, make(pick(HEROES[G.hero.cls].arms), Math.max(1, rarity(G, good))))
 export function facet (G, p, k = pick(Object.keys(FACETS).filter(f => !Object.values(G.facets).includes(f)))) { const F = FACETS[k], s = put(G, { ...p, n: F.n, t: 'A facet. Set it in your strike, your special or your spell.', act: 'Set it', i: F.i, c: F.c }); s.f = () => { G.state = 'choose'; G.hud.cards(`Where do you set ${F.n}?`, Object.entries(SLOTS).map(([q, n]) => ({ i: F.i, n, t: q === 'hit' ? F.t : F.s, small: G.facets[q] ? `Instead of ${FACETS[G.facets[q]].n}` : '', f: () => { G.facets[q] = k; gone(G, s); G.state = 'play'; G.sound.play('power'); G.hud.dressed() } })), () => { G.state = 'play' }) }; G.fx.ring(p, 1.6, F.c, .5); return s }
-export function gain (G, n, p = G.hero) { n = Math.round(n * (1 + (G.gear.m.glass ?? 0)) * (1 + .2 * (G.run.vows?.length ?? 0)) * (G.has?.('purse') ? 1.25 : 1)); G.glass += n; G.save.glass = (G.save.glass ?? 0) + n; G.fx.sparksAt(p.x, p.y + 1, p.z, 12, [.7, .95, 1], 5, .1, { shard: true }); G.hud.number(p, `+${n} glass`, 'mend') }
+export function gain (G, n, p = G.hero) { n = Math.round(n * (1 + (G.gear.m.glass ?? 0)) * (1 + .2 * (G.run.vows?.length ?? 0)) * G.hero.up.glass); G.glass += n; G.save.glass = (G.save.glass ?? 0) + n; G.fx.sparksAt(p.x, p.y + 1, p.z, 12, [.7, .95, 1], 5, .1, { shard: true }); G.hud.number(p, `+${n} glass`, 'mend') }
 // a chest. One in three is cold to the touch: better inside, and a curse with it
 export function chest (G, p) {
-  const cold = Math.random() < .34 - (G.has?.('luck') ? .08 : 0) && !G.taken.key, s = put(G, { ...p, r: 2, n: cold ? 'A cold chest' : 'A chest', t: cold ? 'Something good lies in it. Something else holds the lid shut.' : 'Nobody has been here before you.', act: cold ? 'Open it, curse and all' : 'Open it', c: cold ? [1, .3, .25] : [1, .8, .4], low: 1 }); s.o = G.prop('chest', s, .95, rand(-.5, .5))
+  const cold = Math.random() < .34 - .07 * G.has('luck') && !G.taken.key, s = put(G, { ...p, r: 2, n: cold ? 'A cold chest' : 'A chest', t: cold ? 'Something good lies in it. Something else holds the lid shut.' : 'Nobody has been here before you.', act: cold ? 'Open it, curse and all' : 'Open it', c: cold ? [1, .3, .25] : [1, .8, .4], low: 1 }); s.o = G.prop('chest', s, .95, rand(-.5, .5))
   s.f = () => { gone(G, s); G.sound.play('shatter', { p: s, rate: .7 }); G.sound.play('pickup'); G.fx.sparksAt(s.x, s.y + .6, s.z, 24, s.c, 7, .13, { shard: true }); const x = Math.random(); if (x < .4 || cold) weapon(G, s, cold ? .8 : .15); else if (x < .58) facet(G, s); else if (x < .74) { G.hero.flasks++; G.hud.toast('A full flask', '') } else { gain(G, rand(14, 26), s); G.hero.heal(20) } if (cold) { const C = Object.keys(CURSES).filter(c => !G.hero.curse[c]); if (C.length) { const c = pick(C); G.bane(c, true); G.sound.play('growl', { rate: .6 }); G.hud.toast(CURSES[c].n, `A curse: ${CURSES[c].t}.`) } } }; return s
 }
 export function fountain (G, p) { const gold = Math.random() < .25, s = put(G, { ...p, r: 2.6, n: gold ? 'The golden fountain' : 'A fountain', t: gold ? 'Fills your light, and makes room for 20 more.' : 'Fills your light and your flasks.', act: 'Drink', c: gold ? [1, .8, .35] : [.4, .95, .9], low: 1 }); s.o = G.prop('fountain', s, 1.9, 0); G.realm.halls[G.k].blocks.push(s.block = { x: s.x, z: s.z, r: .9 }); s.f = () => { const o = s.o; s.o = null; gone(G, s); s.o = o; const H = G.hero; if (gold) H.mhp += 20; H.heal(999); H.flasks = Math.max(H.flasks, 3); G.sound.play('mend'); G.fx.ring(H, 3, s.c, .6) }; return s }
@@ -71,7 +71,7 @@ export function struck (G, e, src, dm, o) {
     case 'frost': if (!hit || n % 2 === 0) G.chill(e, hit ? 1 : 3); break
     case 'storm': if (hit ? n % 8 === 0 : n % 6 < 2) bolt(G, e, 3, 20); break
     case 'hook': if (!e.K.boss) { const a = dirTo(e, H), v = hit ? 3 : 12; e.kx = Math.sin(a) * v; e.kz = Math.cos(a) * v } break
-    case 'ribbon': H.big = Math.min(100, H.big + (hit ? 1.2 : 4))
+    case 'ribbon': H.fill(hit ? 1.2 : 4)
   }
   if (!hit) return; const m = G.gear.m; if (Math.random() < (m.fire ?? 0)) light(e); if (Math.random() < (m.frost ?? 0)) G.chill(e, 1); if (Math.random() < (m.storm ?? 0)) bolt(G, e, 2, 18); if (G.gear.r === 3) { const N = NAMED[G.gear.w]; if (N.on === 'hit' && n % N.k === 0) wonder(G, e); if (N.on === 'climb') { H.climb = Math.min(15, (H.climb ?? 0) + 1) } }
 }

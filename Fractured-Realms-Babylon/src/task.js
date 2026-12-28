@@ -9,7 +9,7 @@ const KINDS = ['nests', 'vigil', 'lamps', 'dark', 'hunter', 'keeper', 'duel'], L
 // which two hang before the gate: an easy one, and a hard one that pays better
 export function draw (G) {
   const n = G.run.n, fresh = k => !G.did.includes(k), hard = mix(KINDS.filter(k => fresh(k) && !(k === 'hunter' && !n) && !(k === 'lamps' && G.R.thing !== 'lamp'))), soft = mix(EASY.filter(fresh)), P = mix(Object.keys(PAY).filter(k => !SOFT.includes(k))), T = mix(Object.keys(TWIST)), E = mix(SOFT); if (!hard.length) hard.push('duel', 'dark'); if (G.hero.flasks < 1 || G.hero.hp < G.hero.mhp * .5) E.unshift('wine')
-  const L = [{ k: soft[0] ?? 'hunt', pay: E[0] }, { k: hard[0], pay: P[0], tw: Math.random() < .25 + .15 * n ? T[0] : '' }]; if (G.has?.('choice')) L.push({ k: hard[1] ?? 'duel', pay: P[1], tw: T[1] }); return L
+  const L = [{ k: soft[0] ?? 'hunt', pay: E[0] }, { k: hard[0], pay: P[0], tw: Math.random() < .25 + .15 * n ? T[0] : '' }]; if (G.has('choice')) L.push({ k: hard[1] ?? 'duel', pay: P[1], tw: T[1] }); return L
 }
 export function ways (G) {
   const L = draw(G), H = G.hall(), a = G.realm.dir(G.k, G.k + 1), all = []; L.forEach((q, i) => {
