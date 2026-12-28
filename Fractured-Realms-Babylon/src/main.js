@@ -169,6 +169,8 @@ class Game extends Fight {
     this.take(k, curse); if (k === 'mirror') this.reflect(); this.sound.play('power'); this.input.press = {}; this.state = 'play'; const T = this.done; this.done = null; if (this.k === this.end) { this.hero.flasks = Math.max(2, this.hero.flasks); this.mirror(); return }
     T?.reward(); Loot.furnish(this); Story.tend(this); if (this.k + 1 < this.end) ways(this); if (this.realm.id === 'drowned' && this.k === 1) mirrors(this); if (this.realm.id === 'quiet' && this.k === 0) bells(this); if (this.k + 1 === this.end) this.openWay('The gate is open', this.R.bn + ' waits behind it.')
   }
+  // whoever drinks in a fight is seen drinking
+  smell (H) { const e = this.foes.filter(f => f.live() && f.state === 'go' && !f.K.boss && !f.K.guest && dist(f, H) < 8).sort((a, b) => dist(a, H) - dist(b, H))[0]; if (e && this.mode.turns > 1) { e.cd = 0; this.fx.glint(e.x, e.y + e.size, e.z, 1.2, [1, .3, .2], .3) } }
   openWay (a, b) { this.realm.links[this.k].open = true; this.sound.play('heavy', { rate: .6 }); this.hud.toast(a, b) }
   // behind a keeper stands a mirror, and in it all the realms you have not seen yet
   mirror () {

@@ -7,15 +7,15 @@ import { TAU, clamp, ease, turn, dist, rand, pick, lerp } from './math.js'
 // from: where its files lie. size: its longest side in metres. hp, sp: speed, r: how thick, po: how much breaks its stance, dm: how hard it hits.
 // iron: a blow does not stop it. far: it keeps away and shoots. still: it stays put. bend: 0 four legs, 1 jelly, 2 wings; without it a stiff body only leans. kn: how easily it is thrown
 export const KINDS = {
-  knight: { n: 'Rusted Knight', from: 'knight', size: 2.1, hp: 135, sp: 2.7, r: .42, po: 7, iron: 1, c: [.9, .45, .2], arm: 'blade', dm: 13, reach: 2.3 },
-  halberd: { n: 'Halberdier', from: 'knight', size: 2.25, hp: 190, sp: 2.4, r: .45, po: 9, iron: 1, c: [.9, .5, .25], arm: 'spear', dm: 17, reach: 3.6 },
+  knight: { n: 'Rusted Knight', block: 1, from: 'knight', size: 2.1, hp: 135, sp: 2.7, r: .42, po: 7, iron: 1, c: [.9, .45, .2], arm: 'blade', dm: 13, reach: 2.3 },
+  halberd: { n: 'Halberdier', block: 1, from: 'knight', size: 2.25, hp: 190, sp: 2.4, r: .45, po: 9, iron: 1, c: [.9, .5, .25], arm: 'spear', dm: 17, reach: 3.6 },
   wickless: { n: 'Wickless', from: 'r-drowned', size: 2.35, hp: 115, sp: 3.1, r: .4, po: 6, c: [.6, .8, .85], dm: 13, reach: 2.3, grim: .7 },
   lampeater: { n: 'Lamp-eater', from: 'r-drowned', size: 1.55, hp: 82, sp: 3.9, r: .5, po: 5, c: [.95, .5, .15], dm: 12, reach: 5, bend: 0, glow: .35 },
   jelly: { n: 'Drowned Light', from: 'r-drowned', size: 1.7, hp: 50, sp: 1.8, r: .42, po: 3, c: [.35, 1, .92], dm: 9, fly: .9, far: 6.2, bend: 1, ghost: 1 },
   mite: { n: 'Pane-mite', from: 'r-drowned', file: 'spider', size: 1.15, hp: 26, sp: 4.3, r: .4, po: 2, c: [.5, .85, .8], dm: 7, reach: 3.2, bend: 0, small: 1 },
   ant: { n: 'Coal Ant', from: 'r-forge', size: 1.75, hp: 98, sp: 3.5, r: .55, po: 5, c: [1, .45, .15], dm: 12, reach: 2.2, bend: 0, glow: .2, tint: [.62, .2, .12] },
   spark: { n: 'Live Spark', from: 'r-forge', size: .95, hp: 24, sp: 4.5, r: .35, po: 2, c: [1, .6, .2], dm: 12, reach: 1.5, bend: 2, fly: .5, glow: .9, small: 1 },
-  cinder: { n: 'Cinder Knight', from: 'knight', file: 'knight', size: 2.2, hp: 145, sp: 2.9, r: .44, po: 8, iron: 1, c: [1, .4, .1], arm: 'blade', dm: 14, reach: 2.4, tint: [1.5, .62, .42], glow: .25 },
+  cinder: { n: 'Cinder Knight', block: 1, from: 'knight', file: 'knight', size: 2.2, hp: 145, sp: 2.9, r: .44, po: 8, iron: 1, c: [1, .4, .1], arm: 'blade', dm: 14, reach: 2.4, tint: [1.5, .62, .42], glow: .25 },
   ram: { n: 'Furnace Ram', from: 'r-forge', size: 2.6, hp: 225, sp: 2.7, r: .7, po: 10, iron: 1, c: [1, .5, .2], dm: 18, reach: 7.5, bend: 0, glow: .25, kn: .6 },
   listener: { n: 'Listener', from: 'r-quiet', size: 2.35, hp: 105, sp: 3.6, r: .38, po: 5, c: [.9, .88, .85], dm: 12, reach: 2.3 },
   gazer: { n: 'Gazer', from: 'r-quiet', size: 2.45, hp: 92, sp: 2.3, r: .4, po: 5, c: [1, .16, .12], dm: 10, far: 7 },
@@ -30,8 +30,8 @@ export const KINDS = {
   scarecrow: { n: 'The Scarecrow', from: 'guest', size: 3, hp: 1e7, sp: 3, r: .5, po: 1e6, c: [1, .78, .4], dm: 12, guest: 1, stone: 1, kn: 0, reach: 3 },
   keeper: { n: 'The Lighthouse Keeper', from: 'guest', size: 5, hp: 1e7, sp: 0, r: .9, po: 1e6, c: [.65, .9, 1], dm: 11, guest: 1, stone: 1, still: 1, kn: 0 },
   sentry: { n: 'Dial Sentry', from: 'r-space', size: 2.6, hp: 175, sp: 0, r: .6, po: 8, c: [1, .75, .3], dm: 11, still: 1, kn: .3, glow: .2, far: 99 },
-  guard: { n: 'Brass Guard', from: 'r-clock', size: 2.2, hp: 130, sp: 2.8, r: .43, po: 8, iron: 1, c: [1, .72, .3], arm: 'blade', dm: 14, reach: 2.4, glow: .1 },
-  pike: { n: 'Hour Pike', from: 'r-clock', size: 2.35, hp: 175, sp: 2.5, r: .45, po: 9, iron: 1, c: [1, .72, .3], arm: 'spear', dm: 16, reach: 3.7, glow: .1 },
+  guard: { n: 'Brass Guard', block: 1, from: 'r-clock', size: 2.2, hp: 130, sp: 2.8, r: .43, po: 8, iron: 1, c: [1, .72, .3], arm: 'blade', dm: 14, reach: 2.4, glow: .1 },
+  pike: { n: 'Hour Pike', block: 1, from: 'r-clock', size: 2.35, hp: 175, sp: 2.5, r: .45, po: 9, iron: 1, c: [1, .72, .3], arm: 'spear', dm: 16, reach: 3.7, glow: .1 },
   cog: { n: 'Loose Cog', from: 'r-clock', file: 'beetle', size: 1, hp: 26, sp: 4.6, r: .36, po: 2, c: [1, .8, .35], dm: 7, reach: 3.3, bend: 0, small: 1, glow: .15 },
   beetle: { n: 'Wound Beetle', from: 'r-clock', size: 2.4, hp: 220, sp: 2.6, r: .65, po: 11, iron: 1, c: [1, .75, .3], dm: 17, reach: 7.5, bend: 0, glow: .12, kn: .6 },
   panther: { n: 'Pendulum Panther', from: 'r-clock', size: 2.5, hp: 115, sp: 3.9, r: .5, po: 6, c: [1, .7, .3], dm: 13, reach: 6.4, bend: 0, glow: .12 },
@@ -48,7 +48,7 @@ export const KINDS = {
   bigblot: { n: 'Great Blot', from: 'r-arena', file: 'blot', size: 2.3, hp: 215, sp: 2.2, r: .75, po: 11, iron: 1, c: [.05, .045, .06], dm: 14, reach: 6, bend: 1, kn: .5 },
   scribble: { n: 'Scribbled Wolf', from: 'r-arena', size: 2.2, hp: 92, sp: 4.6, r: .48, po: 5, c: [.05, .045, .06], dm: 12, reach: 6, bend: 0 },
   papercrane: { n: 'Paper Crane', from: 'r-arena', size: 1.7, hp: 58, sp: 2.8, r: .42, po: 4, c: [.95, .95, .92], dm: 11, fly: 1.2, reach: 7, bend: 2, tint: [1.4, 1.5, 1.7], paper: 1 },
-  compass: { n: 'The Compass', from: 'r-arena', size: 2.9, hp: 190, sp: 2.4, r: .48, po: 9, iron: 1, c: [1, .72, .25], dm: 15, reach: 3.6 },
+  compass: { n: 'The Compass', block: 1, from: 'r-arena', size: 2.9, hp: 190, sp: 2.4, r: .48, po: 9, iron: 1, c: [1, .72, .25], dm: 15, reach: 3.6 },
   stray: { n: 'Stray', from: 'r-city', size: 1.7, hp: 40, sp: 4.5, r: .4, po: 3, c: [1, .75, .4], dm: 8, reach: 3.6, bend: 0, small: 1, glow: .2 },
   walker: { n: 'Night Walker', from: 'r-city', size: 2.6, hp: 120, sp: 2.5, r: .45, po: 7, c: [.9, .9, 1], dm: 15, reach: 2.6, glow: .12 },
   runner: { n: 'Courier', from: 'r-city', size: 2.3, hp: 100, sp: 3.9, r: .42, po: 6, c: [.4, .95, .85], dm: 13, reach: 6, glow: .15 },
@@ -64,10 +64,18 @@ export class Foe extends Body {
   born (p, tough = 1, elite, { lead = false, small = false } = {}) {
     // lead: one who leads the others. Bigger, harder, with two powers, and it always leaves something behind
     const G = this.G, k0 = this.K0, big = lead ? 1.3 : small ? .75 : 1; this.lead = lead; this.odd = Math.random() < .5; this.powers = new Set(lead ? Object.keys(ELITE).sort(() => Math.random() - .5).slice(0, 2) : elite ? [elite] : []); if (lead) tough *= 2.6; if (small) tough *= .4; if (this.powers.size && !lead) tough *= 1.3; this.K = lead ? { ...k0, po: k0.po * 2, dm: k0.dm * 1.15, kn: (k0.kn ?? 1) * .5, iron: 1 } : k0; this.size = k0.size * big; this.r = k0.r * big; this.root.scaling.setAll(this.size); this.stormT = 2.5; this.graspT = 3
-    const K = this.K; this.at(p); this.dead = this.over = false; this.show(true); this.mhp = this.hp = K.hp * tough * G.mode.hp; this.po = 0; this.state = 'born'; this.st = K.boss ? .1 : .75; this.cd = rand(.5, 1.5); for (const k of ['vx', 'vz', 'kx', 'kz', 'vy', 'burnT', 'cold', 'stunT', 'floatT', 'iceT', 'chillN', 'stuck', 'dazed', 'bleedT', 'venomT', 'dotT', 'thrown', 'hand', 'sideT', 'seared', 'lean', 'leanTo', 'twist']) this[k] = 0
+    const K = this.K; this.at(p); this.dead = this.over = false; this.show(true); this.mhp = this.hp = K.hp * tough * G.mode.hp; this.po = 0; this.state = 'born'; this.st = K.boss ? .1 : .75; this.cd = rand(.5, 1.5); for (const k of ['vx', 'vz', 'kx', 'kz', 'vy', 'burnT', 'cold', 'stunT', 'floatT', 'iceT', 'chillN', 'stuck', 'dazed', 'bleedT', 'venomT', 'dotT', 'thrown', 'hand', 'sideT', 'seared', 'lean', 'leanTo', 'twist', 'blockT', 'freeT', 'heldT']) this[k] = 0; this.blocks = G.mode.turns; this.horn = rand(7, 12)
     this.lift = K.fly ?? 0; this.look.gone = .95; this.look.flash[3] = 0; this.look.glow = K.glow ?? 0; this.warns = []; this.token = false; this.side = pick([-1, 1]); this.T = rand(0, 9); this.face = this.yaw = dirTo(this, G.hero); if (this.rig) this.rig.acts = []; this.root.rotation.x = this.root.rotation.z = 0
     const w = [...this.powers]; this.fast = (w.includes('Swift') ? 1.35 : 1) * (G.task?.tw === 'swift' ? 1.25 : 1) * G.mode.fast; this.shield = w.includes('Shielded') ? this.mhp * .45 : 0; this.hue = w.length ? ELITE[w[0]] : null; if (w.length) G.hud.number(this, (lead ? 'Leader: ' : '') + w.join(', '), 'open')
     if (!K.boss) { G.fx.ring(this, 1.5, K.c, .6); G.fx.puff(this.x, this.y + .3, this.z, 5, G.realm.dust, .9, 1.2, .6); G.realm.ripple(this, 1.5) } return this
+  }
+  // the leader calls, and they all come at once. Break its stance before the ring is full
+  rally () { const G = this.G, w = G.fx.warn('gold', this, { r: 5.5, col: [1, .7, .3] }); this.horn = 11; G.sound.play('growl', { p: this, rate: 1.25 }); G.hud.number(this, 'To me!', 'open'); G.hud.teach('horn', 'It calls the others', 'Break its stance or stun it before the ring is full, or be ready to dash.'); this.wind(this.rig ? 'breath' : null, 1.1, () => { G.rallyT = G.t + 1.8; G.sound.play('bell', { p: this, rate: .7 }); for (const e of G.foes) if (e !== this && e.live() && dist(e, this) < 11) { e.cd = rand(0, .5); G.fx.ring(e, 1, [1, .7, .3], .4) } }, { warn: w, rest: 1 }) }
+  // it holds its weapon before it. true: the blow does not get through
+  guards (o) {
+    const G = this.G; if (!this.K.block || this.stunT > 0 || this.state !== 'go' || Math.abs(turn(this.yaw, (o.dir ?? 0) + Math.PI)) > 1.1) return false; if (G.t > this.blockT) this.blocks = G.mode.turns; if (this.blocks <= 0) return false
+    this.blockT = G.t + 5; const p = { x: this.x + Math.sin(this.yaw) * .6, y: this.y + 1.2, z: this.z + Math.cos(this.yaw) * .6 }; if (o.heavy) { this.blocks = 0; G.sound.play('shatter', { p: this, v: .6 }); G.fx.sparksAt(p.x, p.y, p.z, 14, [1, .8, .45], 7, .12, { shard: true }); G.hud.number(this, 'Guard broken', 'open'); G.stun(this, 1); return false }
+    if (--this.blocks <= 0) this.cd = 0; G.sound.play('parry', { p: this, v: .7 }); G.fx.sparksAt(p.x, p.y, p.z, 10, [1, .85, .5], 7, .1); G.fx.glint(p.x, p.y, p.z, 1.1, [1, .9, .6], .16); G.hud.number(this, 'Blocked', 'dot'); G.hud.teach('guard', 'It blocks', 'Come from behind, or break its guard with a heavy blow.'); return true
   }
   drop () { for (const w of this.warns) w.done(); this.warns = []; this.token = false; this.hop = null; this.leanTo = 0; this.clean?.(); this.clean = null }
   // it draws back for t seconds while the floor warns, then strikes. name: which of its movements
@@ -116,7 +124,7 @@ export class Foe extends Body {
   // near you it goes round you, and waits for its turn
   think (dt, d, slow) {
     if (this.G.task?.leads(this, dt, slow) || this.K.guest) return
-    const G = this.G, H = G.hero, a = dirTo(this, H), K = this.K, act = ACTS[this.kind]; this.face = a; if ((this.sideT -= dt) < 0) { this.sideT = rand(1.2, 3); this.side = pick([-1, 1, 1, 0]) * this.side || 1 }
+    const G = this.G, H = G.hero, a = dirTo(this, H), K = this.K, act = ACTS[this.kind]; this.face = a; if (this.lead && !K.guest && this.cd <= 0 && (this.horn -= dt) < 0 && G.foes.length > 2) { this.rally(); return } if ((this.sideT -= dt) < 0) { this.sideT = rand(1.2, 3); this.side = pick([-1, 1, 1, 0]) * this.side || 1 }
     if (K.still) { if (this.cd <= 0 && d < 14 && G.turnFor(this)) act(this, d, G); return }
     if (K.far) { const want = K.far; this.go(dt, a + (d < want - 1 ? Math.PI : d < want + 1.4 ? this.side * 1.5 : 0), K.sp, slow); if (this.cd <= 0 && d < want + 5 && G.turnFor(this)) act(this, d, G); return }
     if (this.kind === 'lampeater' && this.eat(dt, slow)) return
