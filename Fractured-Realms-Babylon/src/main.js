@@ -32,6 +32,7 @@ import { Hud } from './hud.js'
 import * as Loot from './loot.js'
 import * as Traps from './traps.js'
 import { Task, ways, GUESTS } from './task.js'
+import { mirrors, bells } from './riddles.js'
 import * as Keep from './keep.js'
 import * as Story from './story.js'
 import { LAND } from './tale.js'
@@ -149,7 +150,7 @@ class Game extends Fight {
   stand (k) { const H = this.realm.halls[k], a = k ? this.realm.dir(k, k - 1) : Math.PI / 2, p = this.realm.fit({ x: H.c[0] + Math.cos(a) * H.r * .55, z: H.c[2] + Math.sin(a) * H.r * .55 }, .4, k); this.hero.at(p); this.hero.face = this.hero.yaw = Math.PI; this.hero.vx = this.hero.vz = 0; this.look(true) }
   clear () { const F = this.fx; this.task?.end(); this.lesson = null; for (const f of [...this.bodies, this.boss]) { if (!f) continue; f.drop(); f.ring?.done(); f.ring = null; f.dead = true; f.show(false) } this.foes = []; this.tides.forEach(t => F.give(t.o)); F.later.forEach(o => { if (o.f) { o.f(1, 0); o.end?.() } }); F.later = []; this.bleak = false; if (this.rule?.H) { this.rule.leave?.(); this.rule.k = -1 } F.rays = []; F.blazes = []; for (const w of F.warns) F.give(w); for (const s of F.slashes) F.give(s); this.nothing(); if (this.hero) this.hero.lances = [] }
   wave0 () {
-    const D = this.R, boss = this.k === this.end, H = this.hero; for (const s of this.spots) if (!s.gear || s.way) { s.o?.dispose() } this.spots = []; this.task = null; this.lost = null; this.fight = true; this.waveN = 0; this.realm.lock = this.k; for (const L of this.realm.links) if (L.b === this.k) L.open = false; if (this.taken.key) H.flasks++; this.song = boss ? this.own('music_boss') : 'music_battle'; this.sound.music(this.song)
+    const D = this.R, boss = this.k === this.end, H = this.hero; for (const s of this.spots) if (!s.gear || s.way) { s.o?.dispose() } this.spots = []; this.task = null; this.riddle = null; this.lost = null; this.fight = true; this.waveN = 0; this.realm.lock = this.k; for (const L of this.realm.links) if (L.b === this.k) L.open = false; if (this.taken.key) H.flasks++; this.song = boss ? this.own('music_boss') : 'music_battle'; this.sound.music(this.song)
     if (boss) { this.sound.play(this.own('v_boss')); this.hud.boss(D.bn, `“${D.bt}”`) } else if (this.k === (D.thing === 'lamp' ? 1 : 0)) this.hud.toast(this.realm.halls[this.k].name, D.how, 6); else this.hud.toast(this.realm.halls[this.k].name, ''); this.due = 0; if (this.way && !boss) { this.task = new Task(this, this.way); if (this.task.holds) { this.waveN = 99; return } } this.next()
   }
   waves () { return this.k === this.end ? [[this.R.boss]] : this.R.waves[this.k] }
@@ -166,7 +167,7 @@ class Game extends Fight {
   }
   chosen (k, curse) {
     this.take(k, curse); if (k === 'mirror') this.reflect(); this.sound.play('power'); this.input.press = {}; this.state = 'play'; const T = this.done; this.done = null; if (this.k === this.end) { this.hero.flasks = Math.max(2, this.hero.flasks); this.mirror(); return }
-    T?.reward(); Loot.furnish(this); Story.tend(this); if (this.k + 1 < this.end) ways(this); else this.openWay('The gate is open', this.R.bn + ' waits behind it.')
+    T?.reward(); Loot.furnish(this); Story.tend(this); if (this.k + 1 < this.end) ways(this); if (this.realm.id === 'drowned' && this.k === 1) mirrors(this); if (this.realm.id === 'quiet' && this.k === 0) bells(this); if (this.k + 1 === this.end) this.openWay('The gate is open', this.R.bn + ' waits behind it.')
   }
   openWay (a, b) { this.realm.links[this.k].open = true; this.sound.play('heavy', { rate: .6 }); this.hud.toast(a, b) }
   // behind a keeper stands a mirror, and in it all the realms you have not seen yet
@@ -193,7 +194,7 @@ class Game extends Fight {
     H.look.gone = H.hidden > 0 ? .42 : 0; if (this.frozen > 0) this.frozen -= dt; else for (const f of [...this.bodies, this.boss]) if (f.on) f.tick(dt)
     if (this.state === 'play') {
       const near = this.spots.filter(s => !s.off && dist(s, H) < s.r).sort((a, b) => dist(a, H) - dist(b, H))[0] ?? null; this.near_ = near; if (I.press.use && near && !H.dead) near.f(); if (I.press.hit && this.R.thing === 'lamp') for (const l of this.hall().lamps) if (!l.on && dist(l.p, H) < 2.2) this.touch(l, H.face) /* whoever stands near must not steal the blow from the lamp */; if (I.press.swap) Loot.swap(this); if (I.press.toss) Loot.toss(this, I)
-      if (Loot.daring(this, dt)) { } else if (this.task && this.fight && (this.task.tick(dt), !this.task || this.task.holds)) { } else if (this.fight) { if (!this.due && !this.foes.length) { if (this.waveN < this.waves().length) this.next(); else this.cleared() } } else { const k = R.hallAt(H.x, H.z); if (k > this.won && k > this.k && Math.hypot(H.x - R.halls[k].c[0], H.z - R.halls[k].c[2]) < R.halls[k].r - 2.2) { this.k = k; this.mark(); this.wave0() } }
+      this.riddle?.tick(dt); if (Loot.daring(this, dt)) { } else if (this.task && this.fight && (this.task.tick(dt), !this.task || this.task.holds)) { } else if (this.fight) { if (!this.due && !this.foes.length) { if (this.waveN < this.waves().length) this.next(); else this.cleared() } } else { const k = R.hallAt(H.x, H.z); if (k > this.won && k > this.k && Math.hypot(H.x - R.halls[k].c[0], H.z - R.halls[k].c[2]) < R.halls[k].r - 2.2) { this.k = k; this.mark(); this.wave0() } }
     }
     this.lesson?.(dt); Story.haunting(this, dt); this.cape?.tick(dt); this.world(dt); Traps.tick(this, dt); R.tick(dt); Extra.tick(this, dt); this.fx.tick(dt)
   }
