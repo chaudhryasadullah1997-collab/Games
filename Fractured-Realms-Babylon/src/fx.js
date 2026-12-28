@@ -3,7 +3,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
 import '@babylonjs/core/Meshes/thinInstanceMesh.js'
 import { shader, tex, noise, sky, LAMPS } from './art.js'
-import { clamp, TAU, rand, qrot } from './math.js'
+import { SIDE, clamp, TAU, rand, qrot } from './math.js'
 
 const flat = (n = 1) => { const d = new VertexData(); d.positions = [-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]; d.uvs = [0, 0, 1, 0, 1, 1, 0, 1]; d.indices = [0, 1, 2, 0, 2, 3]; return d }
 const upright = () => { const d = new VertexData(); d.positions = [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]; d.uvs = [0, 0, 1, 0, 1, 1, 0, 1]; d.indices = [0, 1, 2, 0, 2, 3]; return d }
@@ -64,18 +64,18 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
   give (o) { if (!o) return; o.free = true; o.m.setEnabled(false) }
   crowd (name, mat, n, order) { const m = this.mesh(upright(), mat, { order }), data = new Float32Array(n * 16); m.thinInstanceSetBuffer('matrix', data, 16, false); m.thinInstanceCount = 0; m.setEnabled(false); return { m, data, n, i: 0 } }
   start () { for (const c of [this.sparks, this.puffs, this.flames, this.bursts, this.halos, this.orbs]) c.i = 0 }
-  one (c, x, y, z, s, col, a, o = {}) { if (c.i >= c.n) return; const d = c.data, j = c.i++ * 16; d[j] = x; d[j + 1] = y; d[j + 2] = z; d[j + 3] = s; d[j + 4] = col[0]; d[j + 5] = col[1]; d[j + 6] = col[2]; d[j + 7] = a; d[j + 8] = o.vx ?? 0; d[j + 9] = o.vy ?? 0; d[j + 10] = o.vz ?? 0; d[j + 11] = o.long ?? 0; d[j + 12] = o.f ?? 0; d[j + 13] = o.turn ?? 0; d[j + 14] = o.tall ?? 0; d[j + 15] = o.near ?? 0 }
+  one (c, x, y, z, s, col, a, o = {}) { if (c.i >= c.n) return; if (SIDE.on) { z += 1 - y; y = .95; if (o.vy) o = { ...o, vz: (o.vz ?? 0) - o.vy, vy: 0 } } const d = c.data, j = c.i++ * 16; d[j] = x; d[j + 1] = y; d[j + 2] = z; d[j + 3] = s; d[j + 4] = col[0]; d[j + 5] = col[1]; d[j + 6] = col[2]; d[j + 7] = a; d[j + 8] = o.vx ?? 0; d[j + 9] = o.vy ?? 0; d[j + 10] = o.vz ?? 0; d[j + 11] = o.long ?? 0; d[j + 12] = o.f ?? 0; d[j + 13] = o.turn ?? 0; d[j + 14] = o.tall ?? 0; d[j + 15] = o.near ?? 0 }
   end () { for (const c of [this.sparks, this.puffs, this.flames, this.bursts, this.halos, this.orbs]) { c.m.setEnabled(c.i > 0); c.m.thinInstanceCount = c.i; if (c.i) c.m.thinInstanceBufferUpdated('matrix') } }
 
   // a warning on the floor. shape: circle, strip, fan, gold
   warn (shape, p, o) { return this.shape(this.take(this.warns), shape, p, o) }
   shape (o, shape, p, { r = 1, dir = 0, wide = .5, col = [1, .20, .13] } = {}) {
-    const M = o.m.material, kind = { circle: 0, strip: 1, ring: 2, sound: 3, fan: 4, gold: 5 }[shape]; o.y = (p.y ?? 0) + .1; M.setFloat('kind', kind); M.setFloat('p', 0); M.setFloat('wide', wide); M.setVector4("col", { x: col[0], y: col[1], z: col[2], w: 1 })
+    const M = o.m.material, kind = { circle: 0, strip: 1, ring: 2, sound: 3, fan: 4, gold: 5 }[shape]; o.y = SIDE.on ? .9 : (p.y ?? 0) + .1; M.setFloat('kind', kind); M.setFloat('p', 0); M.setFloat('wide', wide); M.setVector4("col", { x: col[0], y: col[1], z: col[2], w: 1 })
     o.m.rotation.set(0, dir - Math.PI / 2, 0); if (shape === 'strip') { o.m.scaling.set(r / 2, 1, wide); o.m.position.set(p.x + Math.sin(dir) * r / 2, o.y, p.z + Math.cos(dir) * r / 2) } else { o.m.scaling.set(r, 1, r); o.m.position.set(p.x, o.y, p.z) }
     o.set = v => M.setFloat('p', clamp(v, 0, 1)); o.done = () => { if (!o.free) this.give(o); o.done = () => {} }; return o
   }
   slash (p, dir, { r = 2, wide = 2.4, col = [1, .62, .26], t = .26, flip = false, y = 1, tilt = 0, inn = .25 } = {}) {
-    const o = this.take(this.slashes), M = o.m.material; M.setFloat('reach', r); M.setFloat('wide', wide * (flip ? -1 : 1)); M.setFloat('inn', inn); M.setVector4('col', { x: col[0], y: col[1], z: col[2], w: 1 }); o.m.position.set(p.x, (p.y ?? 0) + y, p.z); o.m.rotation.set(0, dir, tilt); M.setFloat('p', 0); this.run(t, v => M.setFloat('p', v), () => this.give(o))
+    const o = this.take(this.slashes), M = o.m.material; M.setFloat('reach', r); M.setFloat('wide', wide * (flip ? -1 : 1)); M.setFloat('inn', inn); M.setVector4('col', { x: col[0], y: col[1], z: col[2], w: 1 }); o.m.position.set(p.x, SIDE.on ? .95 : (p.y ?? 0) + y, p.z); o.m.rotation.set(0, dir, SIDE.on ? 0 : tilt); M.setFloat('p', 0); this.run(t, v => M.setFloat('p', v), () => this.give(o))
   }
   ring (p, r, col = [1, .7, .35], t = .45) { const o = this.warn('ring', p, { r: .1, col }); this.run(t, v => { const s = r * (1 - (1 - v) ** 3); o.m.scaling.set(s, 1, s); o.set(v * v) }, () => o.done()) }
   sparksAt (x, y, z, n, col, speed = 6, size = .09, { up = .5, dir = null, shard = false, life = .5, grav = 14 } = {}) {
@@ -112,7 +112,7 @@ export class Trail {
   }
   dispose () { this.m.dispose() }
   tick (dt, node, o) { // o: the shoulder; between two pictures the ribbon goes round it, not straight
-    this.on -= dt; for (const q of this.L) q.t += dt; this.L = this.L.filter(q => q.t < .2)
+    if (SIDE.on) o = { x: o.x, y: 0, z: o.z - .2 }; this.on -= dt; for (const q of this.L) q.t += dt; this.L = this.L.filter(q => q.t < .2)
     if (this.on > 0) { const w = node.computeWorldMatrix(true).m, at = l => [w[0] * l + w[12] - o.x, w[1] * l + w[13] - o.y, w[2] * l + w[14] - o.z]; this.L.unshift({ a: at(this.from), b: at(this.to), t: 0, o }) }
     const n = this.L.length; if (n < 2) { if (this.m.isEnabled()) this.m.setEnabled(false); return }
     this.m.setEnabled(true); for (let i = 0; i <= this.n; i++) {

@@ -2,6 +2,7 @@
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
 import { paint } from './art.js'
+import { SIDE } from './math.js'
 
 let cloth // one paint for every coat
 const W = 7, H = 8, GAP = .142, N = W * H

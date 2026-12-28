@@ -1,5 +1,7 @@
 // Small sums on plain arrays: a quaternion is [x, y, z, w], a vector [x, y, z]. Right-handed, y up, z towards you.
 export const TAU = Math.PI * 2
+// a realm seen from the side. on: we are in one. page: whatever is upright hangs on it. flat: something that stands at x, z with its feet y above the floor
+export const SIDE = { on: 0, page: null, flat (o, x, y, z, d = 0) { if (SIDE.on) { o.parent = SIDE.page; o.position.set(x, y - z - 1, d) } else o.position.set(x, y, z) } }
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v
 export const lerp = (a, b, k) => a + (b - a) * k
 export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }

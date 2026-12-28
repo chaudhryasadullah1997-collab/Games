@@ -7,7 +7,7 @@ import { Stones, ID } from './shapes.js'
 import { paint } from './art.js'
 import { bytes, file, need } from './files.js'
 import { dirTo } from './body.js'
-import { dist, ease, pick, turn } from './math.js'
+import { SIDE, dist, ease, pick, turn } from './math.js'
 
 // where the sound of a line lies: with its realm, with its hero, or with the workshop
 const where = (G, k) => k[0] === 'h' ? `h-${k.slice(2)}/voice` : /^[em]_/.test(k) ? `r-${G.realm.id}/${k}` : 'home/' + k
@@ -22,7 +22,7 @@ export function glazier (G, asked) {
 // ---- in the halls ----
 let mist
 export function haunt (G) { // two of them in every realm, in the first hall and in the third. They come close, speak once, and go
-  G.ghosts = (GHOSTS[G.realm.id] ?? []).map(([body, big], n) => { const H = G.realm.halls[n * 2]; if (!H || !LINES[`e_${G.realm.id}${n}`]) return null; const S = new Stones(1); S.put(G.statue.L, G.statue.N, ID); const m = S.mesh('ghost', G.scene, mist ??= paint('mist', 'ghost', { color: [150, 200, 210] })), a = n ? 2.2 : .5, p = G.realm.fit({ x: H.c[0] + Math.cos(a) * H.r * .5, z: H.c[2] + Math.sin(a) * H.r * .5 }, .6, H.k), red = body === 'redcoat'; m.unfreezeWorldMatrix(); m.doNotSyncBoundingInfo = false; m.scaling.setAll(1.85 * big); m.position.set(p.x, p.y + .93 * big, p.z); m.receiveShadows = false; m.look = { flash: red ? [.8, .1, .05, .45] : [0, 0, 0, 0], gone: 1, glow: 0 }; m.setEnabled(false); G.realm.all.push(m); return { ...p, m, big, k: H.k, key: `e_${G.realm.id}${n}`, t: -1, here: 0 } }).filter(Boolean)
+  G.ghosts = (GHOSTS[G.realm.id] ?? []).map(([body, big], n) => { const H = G.realm.halls[n * 2]; if (!H || !LINES[`e_${G.realm.id}${n}`]) return null; const S = new Stones(1); S.put(G.statue.L, G.statue.N, ID); const m = S.mesh('ghost', G.scene, mist ??= paint('mist', 'ghost', { color: [150, 200, 210] })), a = n ? 2.2 : .5, p = G.realm.fit({ x: H.c[0] + Math.cos(a) * H.r * .5, z: H.c[2] + Math.sin(a) * H.r * .5 }, .6, H.k), red = body === 'redcoat'; m.unfreezeWorldMatrix(); m.doNotSyncBoundingInfo = false; m.scaling.setAll(1.85 * big); if (SIDE.on) p.y -= p.z + 1; SIDE.flat(m, p.x, .93 * big + (SIDE.on ? 0 : p.y), p.z, -1.4); m.receiveShadows = false; m.look = { flash: red ? [.8, .1, .05, .45] : [0, 0, 0, 0], gone: 1, glow: 0 }; m.setEnabled(false); G.realm.all.push(m); return { ...p, m, big, k: H.k, key: `e_${G.realm.id}${n}`, t: -1, here: 0 } }).filter(Boolean)
 }
 export function haunting (G, dt) {
   const H = G.hero; for (const g of G.ghosts ?? []) { const near = G.k === g.k && g.t !== 0 && !G.fight; g.here += ((near ? 1 : 0) - g.here) * ease(dt, near ? 1.5 : 3); const on = g.here > .03; if (g.m.isEnabled() !== on) g.m.setEnabled(on); if (!on) continue; g.m.look.gone = 1 - g.here; g.m.rotation.y += turn(g.m.rotation.y, dirTo(g, H)) * ease(dt, 2); g.m.position.y = g.y + (.93 + .05 * Math.sin(G.t * 1.4 + g.k)) * g.big

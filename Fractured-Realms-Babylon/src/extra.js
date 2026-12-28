@@ -2,7 +2,7 @@
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { Stones, at, box, rock, lay } from './shapes.js'
 import { bytes, code, need } from './files.js'
-import { seeded, dist, rand, TAU, qaxis } from './math.js'
+import { SIDE, seeded, dist, rand, TAU, qaxis } from './math.js'
 
 // file, how much of its own size, seconds it takes, how high above the feet it stands
 const KIT = { holy: ['ef_holy01', .55, 1.6], volt: ['ef_lightning01', .5, 1.2], bolt: ['ef_lightning02', .45, 1.2], storm: ['ef_lightning03', .6, 2], rays: ['ef_parts_hit02', .8, .7], light: ['Light', .5, 2], burst: ['ToonHit', .5, 1.2] }
@@ -33,13 +33,13 @@ function shapes (G) {
 }
 // kind: 'stone' or 'wood'. d: which way the blow went
 export function crumble (G, p, n, kind = 'stone', d = null, k = 1) {
-  if (!X.wreck || !rich(G)) return; shapes(G); const H = G.hall(), key = G.realm.id + H.k + H.blocks.length; if (key !== floor) { floor = key; X.wreck.lay(H, things(H)) }
+  if (!X.wreck || !rich(G) || SIDE.on) return; shapes(G); const H = G.hall(), key = G.realm.id + H.k + H.blocks.length; if (key !== floor) { floor = key; X.wreck.lay(H, things(H)) }
   for (let i = 0; i < n; i++) { while (bits.length >= 24 * G.level) X.wreck.drop(bits.shift().b); const j = (kind === 'wood' ? 2 : 0) + i % 2, a = rand(0, TAU), v = rand(1, 4); bits.push({ j, t: 0, m: rand(6.5, 9), b: X.wreck.add(SIZE[j], [p.x + Math.sin(a) * .3, p.y + rand(.4, 1.3), p.z + Math.cos(a) * .3], qaxis([Math.sin(a), 0, Math.cos(a)], rand(0, 6)), [(Math.sin(a) * v + (d === null ? 0 : Math.sin(d) * 4)) * k, rand(2.5, 6) * k, (Math.cos(a) * v + (d === null ? 0 : Math.cos(d) * 4)) * k], [rand(-9, 9), rand(-9, 9), rand(-9, 9)]) }) }
 }
 export function shove (p, r, k = 1) { for (const q of bits) { const w = q.at; if (!w) continue; const x = w[0] - p.x, z = w[2] - p.z, l = Math.hypot(x, z) || 1; if (l < r) X.wreck.push(q.b, [x / l * 5 * k * (1 - l / r * .6), 4.5 * k * (1 - l / r * .6), z / l * 5 * k * (1 - l / r * .6)]) } }
 const M = new Matrix(), P = new Vector3(), Q = new Quaternion(), S3 = new Vector3()
 // ---- an artist's effect ----
-export function play (G, name, p, size = 1) { if (!X.kit || !rich(G)) return false; const [f, k, t] = KIT[name], h = X.kit.C.play(X.kit.made[f], p.x, p.y ?? 0, p.z); if (!h) return false; h.setScale(k * size, k * size, k * size); plays.push({ h, t }); return true }
+export function play (G, name, p, size = 1) { if (!X.kit || !rich(G)) return false; const [f, k, t] = KIT[name], h = X.kit.C.play(X.kit.made[f], p.x, SIDE.on ? .9 : p.y ?? 0, p.z); if (!h) return false; h.setScale(k * size, k * size, k * size); plays.push({ h, t }); return true }
 export function tick (G, dt) {
   if (bits.length) {
     X.wreck.step(dt); const by = SIZE.map(() => []); for (let i = bits.length - 1; i >= 0; i--) { const q = bits[i]; q.t += dt; const w = q.at = X.wreck.where(q.b); if (q.t > q.m || w[1] < -30) { X.wreck.drop(q.b); bits.splice(i, 1); continue } const s = Math.min(1, (q.m - q.t) * 2); S3.setAll(s); P.set(w[0], w[1], w[2]); Q.set(w[3], w[4], w[5], w[6]); Matrix.ComposeToRef(S3, Q, P, M); by[q.j].push(...M.m) }

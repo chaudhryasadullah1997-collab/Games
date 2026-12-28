@@ -2,7 +2,7 @@
 import { Body, dirTo } from './body.js'
 import { Trail } from './fx.js'
 import { way } from './extra.js'
-import { TAU, clamp, ease, turn, dist, rand, pick, lerp } from './math.js'
+import { SIDE, TAU, clamp, ease, turn, dist, rand, pick, lerp } from './math.js'
 
 // from: where its files lie. size: its longest side in metres. hp, sp: speed, r: how thick, po: how much breaks its stance, dm: how hard it hits.
 // iron: a blow does not stop it. far: it keeps away and shoots. still: it stays put. bend: 0 four legs, 1 jelly, 2 wings; without it a stiff body only leans. kn: how easily it is thrown
@@ -52,7 +52,13 @@ export const KINDS = {
   stray: { n: 'Stray', from: 'r-city', size: 1.7, hp: 40, sp: 4.5, r: .4, po: 3, c: [1, .75, .4], dm: 8, reach: 3.6, bend: 0, small: 1, glow: .2 },
   walker: { n: 'Night Walker', from: 'r-city', size: 2.6, hp: 120, sp: 2.5, r: .45, po: 7, c: [.9, .9, 1], dm: 15, reach: 2.6, glow: .12 },
   runner: { n: 'Courier', from: 'r-city', size: 2.3, hp: 100, sp: 3.9, r: .42, po: 6, c: [.4, .95, .85], dm: 13, reach: 6, glow: .15 },
-  buzz: { n: 'Sign Moth', from: 'r-city', size: 1.4, hp: 58, sp: 3, r: .4, po: 3, c: [.4, .9, 1], dm: 10, fly: 1, far: 6, bend: 2, glow: .35 }
+  buzz: { n: 'Sign Moth', from: 'r-city', size: 1.4, hp: 58, sp: 3, r: .4, po: 3, c: [.4, .9, 1], dm: 10, fly: 1, far: 6, bend: 2, glow: .35 },
+  imp: { n: 'Ink Imp', from: 'r-page', size: 1.6, hp: 66, sp: 4, r: .4, po: 4, c: [.5, .4, .8], dm: 10, reach: 5 },
+  bat: { n: 'Ink Bat', from: 'r-page', size: 1.4, hp: 36, sp: 3.6, r: .42, po: 3, c: [.5, .4, .8], dm: 9, fly: 1, reach: 6, bend: 2, small: 1 },
+  crane: { n: 'Folded Crane', from: 'r-page', size: 1.9, hp: 72, sp: 2.8, r: .46, po: 5, c: [1, .92, .72], dm: 10, fly: 1, far: 6.4, bend: 2, paper: 1 },
+  moth: { n: 'Wick Moth', from: 'r-fall', size: 1.7, hp: 48, sp: 3.2, r: .46, po: 4, c: [1, .66, .34], dm: 9, fly: 1, reach: 6, bend: 2, glow: .2 },
+  wasp: { n: 'Lantern Wasp', from: 'r-fall', size: 1.6, hp: 62, sp: 3.6, r: .42, po: 5, c: [1, .7, .3], dm: 12, fly: 1, reach: 7.5, bend: 2, glow: .3 },
+  crow: { n: 'Candle Cage', from: 'r-fall', size: 2, hp: 88, sp: 2.4, r: .46, po: 6, c: [1, .72, .35], dm: 11, fly: 1, far: 6.4, glow: .4 }
 }
 export const ELITE = { Swift: [.5, 1, .8], Shielded: [.6, .75, 1], Volatile: [1, .4, .15], Many: [.8, .6, 1], Stormbound: [.55, .75, 1], Warding: [1, .9, .55], Grasping: [1, .3, .4] }
 
@@ -64,8 +70,8 @@ export class Foe extends Body {
   born (p, tough = 1, elite, { lead = false, small = false } = {}) {
     // lead: one who leads the others. Bigger, harder, with two powers, and it always leaves something behind
     const G = this.G, k0 = this.K0, big = lead ? 1.3 : small ? .75 : 1; this.lead = lead; this.odd = Math.random() < .5; this.powers = new Set(lead ? Object.keys(ELITE).sort(() => Math.random() - .5).slice(0, 2) : elite ? [elite] : []); if (lead) tough *= 2.6; if (small) tough *= .4; if (this.powers.size && !lead) tough *= 1.3; this.K = lead ? { ...k0, po: k0.po * 2, dm: k0.dm * 1.15, kn: (k0.kn ?? 1) * .5, iron: 1 } : k0; this.size = k0.size * big; this.r = k0.r * big; this.root.scaling.setAll(this.size); this.stormT = 2.5; this.graspT = 3
-    const K = this.K; this.at(p); this.dead = this.over = false; this.show(true); this.mhp = this.hp = K.hp * tough * G.mode.hp; this.po = 0; this.state = 'born'; this.st = K.boss ? .1 : .75; this.cd = rand(.5, 1.5); for (const k of ['vx', 'vz', 'kx', 'kz', 'vy', 'burnT', 'cold', 'stunT', 'floatT', 'iceT', 'chillN', 'stuck', 'dazed', 'bleedT', 'venomT', 'dotT', 'thrown', 'hand', 'sideT', 'seared', 'lean', 'leanTo', 'twist', 'blockT', 'freeT', 'heldT']) this[k] = 0; this.blocks = G.mode.turns; this.horn = rand(7, 12)
-    this.lift = K.fly ?? 0; this.look.gone = .95; this.look.flash[3] = 0; this.look.glow = K.glow ?? 0; this.warns = []; this.token = false; this.side = pick([-1, 1]); this.T = rand(0, 9); this.face = this.yaw = dirTo(this, G.hero); if (this.rig) this.rig.acts = []; this.root.rotation.x = this.root.rotation.z = 0
+    const K = this.K; this.at(p); this.sink = 0; if (SIDE.on) { this.y = 1 - this.mid; this.z += this.y - (K.fly ? rand(1.4, 3.4) : 0) } this.dead = this.over = false; this.show(true); this.mhp = this.hp = K.hp * tough * G.mode.hp; this.po = 0; this.state = 'born'; this.st = K.boss ? .1 : .75; this.cd = rand(.5, 1.5); for (const k of ['vx', 'vz', 'kx', 'kz', 'vy', 'burnT', 'cold', 'stunT', 'floatT', 'iceT', 'chillN', 'stuck', 'dazed', 'bleedT', 'venomT', 'dotT', 'thrown', 'hand', 'sideT', 'seared', 'lean', 'leanTo', 'twist', 'blockT', 'freeT', 'heldT']) this[k] = 0; this.blocks = G.mode.turns; this.horn = rand(7, 12)
+    this.lift = SIDE.on ? 0 : K.fly ?? 0; this.look.gone = .95; this.look.flash[3] = 0; this.look.glow = K.glow ?? 0; this.warns = []; this.token = false; this.side = pick([-1, 1]); this.T = rand(0, 9); this.face = this.yaw = dirTo(this, G.hero); if (this.rig) this.rig.acts = []; this.root.rotation.x = this.root.rotation.z = 0
     const w = [...this.powers]; this.fast = (w.includes('Swift') ? 1.35 : 1) * (G.task?.tw === 'swift' ? 1.25 : 1) * G.mode.fast; this.shield = w.includes('Shielded') ? this.mhp * .45 : 0; this.hue = w.length ? ELITE[w[0]] : null; if (w.length) G.hud.number(this, (lead ? 'Leader: ' : '') + w.join(', '), 'open')
     if (!K.boss) { G.fx.ring(this, 1.5, K.c, .6); G.fx.puff(this.x, this.y + .3, this.z, 5, G.realm.dust, .9, 1.2, .6); G.realm.ripple(this, 1.5) } return this
   }
@@ -86,7 +92,7 @@ export class Foe extends Body {
     if ((this.dotT += dt) < .5) return false; this.dotT = 0; let d = 0; if (this.burnT > 0) d += 5 * H.up.dmg; if (this.venomT > 0) d += this.mhp * (this.K.boss ? .0025 : .03) + 2; if (this.bled > 1) { d += Math.min(25, this.bled); this.bled = 0 } if (d) G.hit(this, d, { dot: true }); return this.dead
   }
   tick (dt) {
-    const G = this.G, H = G.hero, K = this.K; this.T += dt
+    const X0 = this.x, Z0 = this.z, G = this.G, H = G.hero, K = this.K, flat = G.realm.flat; this.T += dt
     if (this.dead) { this.look.gone = Math.min(1, this.look.gone + dt * (this.over ? .7 : 1.5)); this.x += this.kx * dt; this.z += this.kz * dt; const f = Math.exp(-(this.over ? 1 : 5) * dt); this.kx *= f; this.kz *= f; if (this.over) { this.vy -= 16 * dt; this.lift += this.vy * dt; this.root.rotation.x -= dt * 3 } else this.root.rotation.x = -Math.min(1.2, this.look.gone * 1.9) * (K.fly ? 0 : 1); this.rig?.update(dt * .5, 0, 0); this.place(dt); this.trail?.tick(dt, this.nodes.weapon, { x: this.x, y: this.y + 1.3, z: this.z }); if (this.look.gone >= 1) this.show(false); return }
     if (this.state === 'born') { this.st -= dt; this.look.gone = Math.max(0, this.st / .75); if (this.st <= 0) { this.state = 'go'; this.look.gone = 0 } }
     if (this.aches(dt)) return; if (this.powers.size && this.stunT <= 0 && this.state !== 'born' && G.state === 'play' && !H.dead) this.power(dt)
@@ -96,19 +102,19 @@ export class Foe extends Body {
       this.st -= dt * Math.min(1, slow); const u = 1 - this.st / this.wt; for (const w of this.warns) w.set(u); this.vx = this.vz = 0; this.winding?.(dt); if (!this.glinted && this.st < .24) { this.glinted = true; G.fx.glint(this.x + Math.sin(this.face) * .4, this.y + this.size * .72 * (this.rig ? 1 : .8) + this.lift, this.z + Math.cos(this.face) * .4, K.boss ? 1.5 : .8, [1, .75, .6]); if (this.trail) this.trail.on = .42 }
       if (this.st <= 0) { for (const w of this.warns) w.done(); this.warns = []; this.winding = null; this.state = 'rest'; this.st = this.after; this.leanTo = 0; this.lean = Math.max(this.lean, .5); this.fn() }
     } else if (this.state === 'rest') { this.st -= dt; this.vx *= Math.exp(-6 * dt); this.vz *= Math.exp(-6 * dt); if (this.st <= 0) { this.state = 'go'; this.token = false } } else if (this.state === 'dash') { this.st -= dt; this.dashing?.(dt); if (this.st <= 0) { this.state = 'rest'; this.st = this.after; this.vx = this.vz = 0; this.landed?.(); this.landed = null } }
-    if (this.hop) { const h = this.hop; h.t += dt / h.m; const u = Math.min(1, h.t); this.x = lerp(h.a.x, h.b.x, u); this.z = lerp(h.a.z, h.b.z, u); this.lift = (K.fly ?? 0) + Math.sin(u * Math.PI) * h.h; if (u >= 1) { this.hop = null; this.lift = K.fly ?? 0; h.f() } } else {
-      const low = K.fly ? K.fly + .15 * Math.sin(this.T * 2.2) : 0; if (this.floatT > 0) { this.vy = 0; this.lift += (1.7 + .15 * Math.sin(this.T * 3) - this.lift) * ease(dt, 6) } else if (this.lift > low + .02 || this.vy > 0) { this.vy -= 22 * dt; this.lift += this.vy * dt; if (this.lift <= low) { this.lift = low; this.vy = 0; G.realm.ripple(this, 1.4); G.fx.puff(this.x, this.y + .1, this.z, 3, G.realm.dust, .5, 1.4, .4) } } else this.lift = low
+    if (this.hop) { const h = this.hop; h.t += dt / h.m; const u = Math.min(1, h.t); const low = flat ? 0 : K.fly ?? 0; this.x = lerp(h.a.x, h.b.x, u); this.z = lerp(h.a.z, h.b.z + (flat && !K.fly ? this.y : 0), u) - (flat ? Math.sin(u * Math.PI) * h.h : 0); this.lift = low + (flat ? 0 : Math.sin(u * Math.PI) * h.h); if (u >= 1) { this.hop = null; this.lift = low; this.sink = 0; h.f() } } else {
+      const low = K.fly && !flat ? K.fly + .15 * Math.sin(this.T * 2.2) : 0; if (this.floatT > 0) { this.vy = 0; this.lift += (1.7 + .15 * Math.sin(this.T * 3) - this.lift) * ease(dt, 6) } else if (this.lift > low + .02 || this.vy > 0) { this.vy -= 22 * dt; this.lift += this.vy * dt; if (this.lift <= low) { this.lift = low; this.vy = 0; G.realm.ripple(this, 1.4); G.fx.puff(this.x, this.y + .1, this.z, 3, G.realm.dust, .5, 1.4, .4) } } else this.lift = low
       this.x += (this.vx + this.kx) * dt; this.z += (this.vz + this.kz) * dt
     }
     const speed = Math.hypot(this.kx, this.kz), q = Math.exp(-(K.boss ? 10 : 7) * dt); this.kx *= q; this.kz *= q; for (const e of G.foes) if (e !== this && e.live() && !this.hop) { const dx = this.x - e.x, dz = this.z - e.z, d = Math.hypot(dx, dz), m = this.r + e.r + .12; if (d < m && d > .001 && !K.boss) { const k = (m - d) * .5 / d; this.x += dx * k; this.z += dz * k } }
-    if (!this.hop) {
+    if (flat) { if (!this.hop) { G.realm.walk(this, X0, Z0, dt); if (this.dead || !K.boss && speed > 4 && G.thrown(this, speed, this)) return } } else if (!this.hop) {
       const P = G.realm.fit(this, this.r, G.realm.lock)
       if (!K.boss && speed > 4 && G.thrown(this, speed, P)) return
       this.x = P.x; this.z = P.z; this.y += (P.y - this.y) * ease(dt, 14)
     } else this.y += (G.realm.fit(this, this.r, G.realm.lock).y - this.y) * ease(dt, 14)
-    if (K.boss && !this.hop) { const dx = H.x - this.x, dz = H.z - this.z, d = Math.hypot(dx, dz), m = this.r + .35; if (d < m && d > .01 && H.dashT <= 0) { H.x = this.x + dx / d * m; H.z = this.z + dz / d * m } }
+    if (K.boss && !this.hop && !flat) { const dx = H.x - this.x, dz = H.z - this.z, d = Math.hypot(dx, dz), m = this.r + .35; if (d < m && d > .01 && H.dashT <= 0) { H.x = this.x + dx / d * m; H.z = this.z + dz / d * m } }
     const sp = Math.hypot(this.vx, this.vz); if (this.rig) this.rig.update(dt * Math.min(1.2, slow) * (this.iceT > 0 ? 0 : 1), this.state === 'go' ? sp : 0, turn(this.yaw, Math.atan2(this.vx, this.vz)) * (sp > .2 ? 1 : 0), this.size); else { const g = this.gait; g[0] += dt * (4 + sp * 3.4); g[1] += (clamp(sp / 2, 0, 1) - g[1]) * ease(dt, 9); const w = this.state === 'wind' ? -1 : this.state === 'dash' ? 1.2 : 0; g[2] += (w - g[2]) * ease(dt, 12) }
-    this.place(dt); if (!this.rig) { this.lean += (this.leanTo - this.lean) * ease(dt, this.leanTo ? 5 : 7); this.twist *= Math.exp(-5 * dt); const k = K.bend === 0 ? .35 : 1; this.root.rotation.set(this.lean * k, this.yaw + this.twist, K.still ? Math.sin(this.T * 3) * .06 : Math.sin(this.gait[0]) * .05 * this.gait[1]) } this.trail?.tick(dt, this.nodes.weapon, { x: this.x, y: this.y + this.size * .6, z: this.z })
+    this.place(dt); if (!this.rig) { this.lean += (this.leanTo - this.lean) * ease(dt, this.leanTo ? 5 : 7); this.twist *= Math.exp(-5 * dt); const k = K.bend === 0 ? .35 : 1; this.root.rotation.set(this.lean * k, this.shown + this.twist, K.still ? Math.sin(this.T * 3) * .06 : Math.sin(this.gait[0]) * .05 * this.gait[1]) } this.trail?.tick(dt, this.nodes.weapon, { x: this.x, y: this.y + this.size * .6, z: this.z })
   }
   // the two powers that act by themselves: lightning out of the sky, and a thread that drags you near
   power (dt) {
@@ -117,6 +123,7 @@ export class Foe extends Body {
   }
   idle () { this.vx = this.vz = 0 }
   go (dt, a, sp, slow) {
+    if (SIDE.on) { const k = ease(dt, 8); this.vx += (Math.sin(a) * sp * slow - this.vx) * k; this.vz = this.K.fly ? this.vz + (Math.cos(a) * sp * slow - this.vz) * k : 0; return }
     // something stands between you two: round it, when it wants to come nearer
     if ((this.wayT = (this.wayT ?? 0) - dt) < 0) { this.wayT = .25; this.round = way(this.G, this, this.G.hero, this.r) } if (this.round && sp > 0) { const b = dirTo(this, this.round); if (Math.abs(turn(a, dirTo(this, this.G.hero))) < .9) a = b }
     const k = ease(dt, 8); this.vx += (Math.sin(a) * sp * slow - this.vx) * k; this.vz += (Math.cos(a) * sp * slow - this.vz) * k
@@ -179,6 +186,13 @@ const ACTS = {
   runner: (e, d, G) => { e.cd = rand(1.5, 2.5); if (d > 2.6) e.leapAt(.45, 6.6, .34, { name: 'c', rest: .6 }); else claws(e, d, G); e.growl(1.2) },
   buzz: (e, d, G) => { e.cd = rand(2, 3.2); e.wind(null, .55, () => { for (let i = 0; i < 3; i++) G.fx.wait(i * .16, () => { if (e.live()) e.shots(2, .3, 7.6) }) }, { rest: .7 }) },
   starmoth: (e, d, G) => { e.cd = rand(1.8, 2.8); if (d < 6.5 && Math.random() < .5) e.leapAt(.5, 6, .4, { rest: .7 }); else e.wind(null, .6, () => e.shots(5, .2, 6.8), { rest: .6 }) },
+  imp: (e, d, G) => { if (d < 2.2) { claws(e, d, G); return } e.cd = rand(1.4, 2.4); e.leapAt(.5, 5.6, .4, { name: 'c', rest: .7 }); e.growl(1.5, .35) },
+  bat: dart(.45, 6.5), moth: (e, d, G) => { e.cd = rand(1.8, 2.8); e.leapAt(.55, 6.4, .42, { rest: .5, then: () => G.fire(G.realm.fit(e, .3), 2.4, { foe: e.K }) }); e.growl(1.5, .25) },
+  crane: (e, d, G) => { e.cd = rand(2, 3.2); e.wind(null, .65, () => { G.sound.play('shot', { p: e, v: .5, rate: 1.3 }); const a = dirTo(e, G.hero); for (let i = -1; i < 2; i++) G.shot({ x: e.x, z: e.z, d: a + i * .24, v: 7, r: .25, life: 3, dm: e.K.dm, c: e.K.c, kind: 'paper', by: e.K.n }) }, { rest: .6 }) },
+  // straight at you like a pin, and then it needs a moment
+  wasp: (e, d, G) => { e.cd = rand(1.8, 2.8); e.leapAt(.6, 8, .34, { rest: 1.3 }); e.growl(1.8, .3) },
+  // it tips over, and the wax falls on whoever stands below
+  crow: (e, d, G) => { e.cd = rand(2.2, 3.2); if (Math.random() < .5) e.wind(null, .7, () => { for (let i = 0; i < 3; i++) G.fx.wait(i * .22, () => { if (e.live()) G.lob(e, { x: G.hero.x + rand(-1.4, 1.4), z: G.hero.z }, 1.1, e.K.dm, { t: .8, by: 'the hot wax', c: e.K.c, quiet: 1, floor: i ? 0 : 2 }) }) }, { rest: .7 }); else e.wind(null, .6, () => { for (let i = 0; i < 8; i++) G.shot({ x: e.x, z: e.z, d: i * TAU / 8, v: 5, r: .24, life: 3, dm: e.K.dm, c: e.K.c, kind: 'candle', by: e.K.n }) }, { rest: .7 }) },
   // the eye drags you in, then bursts. Dash out
   pull: (e, d, G) => { e.cd = rand(2.6, 3.8); G.sound.play('power', { p: e, rate: .7, v: .7 }); const w = G.fx.warn('circle', e, { r: 3.4 }); e.wind(null, 1.7, () => { G.fx.boom(e.x, e.y + .8, e.z, 3, e.K.c, .6); G.sound.play('boom', { p: e }); G.shake(.4); if (dist(e, G.hero) < 3.6) G.hero.hurt(e.K.dm, e, e.K.n) }, { rest: 1.3, warn: w }); e.winding = dt => { const H = G.hero, q = dist(e, H); if (q < 9 && q > .6 && H.dashT <= 0) { const a = dirTo(H, e), k = 3.3 * dt; H.x += Math.sin(a) * k; H.z += Math.cos(a) * k } if (Math.random() < .5) { const b = rand(0, TAU); G.fx.beam({ x: e.x + Math.sin(b) * 3.4, y: e.y + .5, z: e.z + Math.cos(b) * 3.4 }, { x: e.x + Math.sin(b) * 1.6, y: e.y + 1, z: e.z + Math.cos(b) * 1.6 }, .06, e.K.c, .16) } } }
 }

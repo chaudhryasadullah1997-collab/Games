@@ -4,7 +4,7 @@ import { WEAPONS, BOONS, CURSES } from './data.js'
 import * as Loot from './loot.js'
 import { struck as keg } from './traps.js'
 import * as Extra from './extra.js'
-import { TAU, clamp, dist, ease, pick, rand, turn } from './math.js'
+import { SIDE, TAU, clamp, dist, ease, pick, rand, turn } from './math.js'
 
 const FIRE = [1, .46, .14], INK = [.6, .4, 1], WAIT = { brazier: 6, bell: 9, crystal: 8, hourglass: 9, pot: 13 }
 export class Fight {
@@ -23,7 +23,7 @@ export class Fight {
   fall (p, r, dm, c, t, o = {}) { const w = this.fx.warn('ring', p, { r, col: c }), y = p.y ?? 0; this.fx.run(t, u => { w.set(.75 - u * .7); const k = 1 - u, q = { x: p.x + k * 2.5, y: y + .5 + k * 9, z: p.z - k * 2 }; this.fx.beam({ x: q.x + .5, y: q.y + 1.9, z: q.z - .4 }, q, o.big ? .9 : .28, c, .07) }, () => { w.done(); if (r > 2.2) Extra.play(this, 'burst', { ...p, y: y + .4 }, r * .55); this.blast(p, r, dm, { ...o, c }); o.end?.(p) }) }
   // a ring that grows. mine: it hurts them. by: it hurts you, unless you dash through it
   ring (p, R, v, dm, o = {}) { const w = this.fx.take(this.fx.warns), q = { x: p.x, y: p.y ?? 0, z: p.z }; this.fx.shape(w, 'sound', q, { r: .3, col: o.c }); if (!o.by && o.weapon) this.arc(p, 0, .5, 9, 0, { ghost: true }); this.rings.push({ src: this.fx.src, ...o, ...q, w, r: .4, R, v, dm, seen: new Set() }) }
-  shot (s) { if (this.shots.length < 90) this.shots.push({ t: 0, y: 1, src: this.fx.src, ...s }) }
+  shot (s) { if (this.shots.length < 90) this.shots.push({ t: 0, y: 1, src: this.fx.src, ...s, ...(SIDE.on && { y: 1 }) }) }
   clearShots (p, r) { this.shots = this.shots.filter(s => s.mine || dist(s, p) > r); for (const w of this.rings) if (w.by && dist(w, p) < r) w.r = w.R }
   // the floor burns there for t seconds. foe: it burns you
   fire (p, t, o = {}) { const q = this.realm.fit(p, .1, this.k); if (dist(q, p) > .8) return; const L = this.fires, near = L.find(f => !!f.foe === !!o.foe && dist(f, q) < .5); if (near) { near.t = Math.max(near.t, t); return } if (L.length > 17) L.shift(); L.push({ x: q.x, y: q.y, z: q.z, t, m: t, c: o.c ?? FIRE, ink: o.c === INK || o.c?.[2] === 1, dm: o.dm ?? 6 * this.hero.up.dmg, foe: o.foe, n: 0, s: rand(0, 9) }) }
@@ -114,7 +114,7 @@ export class Fight {
     const H = this.hero, R = this.realm, hall = this.hall(); this.colour = Math.max(0, this.colour - dt * (this.realm.id === 'quiet' || this.bleak ? .035 : this.fight ? .05 : .02))
     const pace = this.rule?.pace ?? 1; for (const s of this.shots) {
       if (!s.mine && this.frozen > 0) continue; const all = dt; if (!s.mine) dt *= pace; s.t += dt; if (s.home) { const e = this.near(s, 9); if (e) s.d += clamp(turn(s.d, dirTo(s, e)), -7 * dt, 7 * dt) } if (s.turn && s.t > s.turn) { if (!s.back1) { s.back1 = true; s.seen = null } s.d = dirTo(s, H); s.v = Math.max(s.v, 15); if (dist(s, H) < .7) { s.dead = true; s.end?.(); dt = all; continue } }
-      s.x += Math.sin(s.d) * s.v * dt; s.z += Math.cos(s.d) * s.v * dt; dt = all; const g = R.height(s.x, s.z); if (g != null) s.y += (g + 1.05 - s.y) * ease(dt, 4); else if (this.fight && !s.turn && dist(s, { x: hall.c[0], z: hall.c[2] }) > hall.r + 5) s.dead = true
+      s.x += Math.sin(s.d) * s.v * dt; s.z += Math.cos(s.d) * s.v * dt; dt = all; if (R.flat && s.t > .05 && !s.turn && R.solid(s)) s.dead = true; const g = R.height(s.x, s.z); if (g != null) s.y += (g + 1.05 - s.y) * ease(dt, 4); else if (this.fight && !s.turn && dist(s, { x: hall.c[0], z: hall.c[2] }) > hall.r + 5) s.dead = true
       if (!s.mine) { if (s.t > s.life) s.dead = true; else if (dist(s, H) < s.r + .3 && !H.dead && H.hurt(s.dm, s, s.by)) s.dead = true; continue }
       if (s.kind === 'fire' && Math.random() < .5) this.fx.sparksAt(s.x, s.y, s.z, 1, [1, .55, .2], 1.5, .09, { grav: 1 }); if (s.every && (s.n = (s.n ?? 0) + dt) > s.every) { s.n = 0; s.seen = null }
       this.fx.src = s.src; for (const e of this.foes) { if (!e.live() || s.seen?.has(e) || dist(e, s) > e.r + s.r + .15) continue; (s.seen ??= new Set()).add(e); if (s.R) { s.dead = true; break } const o = { ...s, dir: s.d, crit: s.crit, heavy: s.heavy ?? s.dm > 30, burn: s.burn, back: s.back }; if (s.stick) e.stuck = Math.min(14, e.stuck + 1); this.hit(e, s.dm, o); if (!s.soft) this.felt({ small: true }); if (!s.pierce) { s.dead = true; break } }
