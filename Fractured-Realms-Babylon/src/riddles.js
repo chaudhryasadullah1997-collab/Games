@@ -7,7 +7,7 @@ import { TAU, pick } from './math.js'
 const MOON = [.65, 1, 1], TONES = [[.8, [.35, .6, 1]], [1, [.4, 1, .6]], [1.2, [1, .8, .3]], [1.5, [1, .4, .5]]]
 // something built of simple shapes that stands by itself, and stands in your way
 export function piece (G, S, p, r = 0, mat = G.realm.trim) { const R = G.realm, m = S.mesh('piece', G.scene, mat); m.unfreezeWorldMatrix(); m.doNotSyncBoundingInfo = false; m.position.set(p.x, p.y, p.z); m.receiveShadows = true; R.all.push(m); R.casters.push(m); G.casters.push(m); const H = G.hall(), b = { x: p.x, z: p.z, r }; if (r) H.blocks.push(b); return { m, off () { m.setEnabled(false); H.blocks = H.blocks.filter(q => q !== b) } } }
-const prize = (G, a, b) => { G.spots = G.spots.filter(s => !s.riddle); G.sound.play('power'); gain(G, 10, G.hero); G.hud.toast(a, b); G.fx.wait(1.6, () => { if (G.state !== 'play') return; G.state = 'choose'; G.hud.cards('A rare light. Choose one', rare(G)) }) }
+const prize = (G, a, b) => { G.spots = G.spots.filter(s => !s.riddle); G.sound.play('power'); gain(G, 10, G.hero); G.hud.toast(a, b); G.fx.wait(1.6, () => { if (G.state !== 'play') return; G.turns('A rare light. Choose one', rare) }) }
 
 // a mirror stands right when its number is 0. Every turn is an eighth
 export function mirrors (G) {

@@ -39,7 +39,8 @@ export function crumble (G, p, n, kind = 'stone', d = null, k = 1) {
 export function shove (p, r, k = 1) { for (const q of bits) { const w = q.at; if (!w) continue; const x = w[0] - p.x, z = w[2] - p.z, l = Math.hypot(x, z) || 1; if (l < r) X.wreck.push(q.b, [x / l * 5 * k * (1 - l / r * .6), 4.5 * k * (1 - l / r * .6), z / l * 5 * k * (1 - l / r * .6)]) } }
 const M = new Matrix(), P = new Vector3(), Q = new Quaternion(), S3 = new Vector3()
 // ---- an artist's effect ----
-export function play (G, name, p, size = 1) { if (!X.kit || !rich(G)) return false; const [f, k, t] = KIT[name], h = X.kit.C.play(X.kit.made[f], p.x, SIDE.on ? .9 : p.y ?? 0, p.z); if (!h) return false; h.setScale(k * size, k * size, k * size); plays.push({ h, t }); return true }
+const DOTS = { volt: 'bolt', storm: 'bolt', bolt: 'bolt', holy: 'heal', light: 'heal', burst: 'slam' }
+export function play (G, name, p, size = 1) { if (G.fx.dots) return G.fx.px(DOTS[name] ?? 'parry', p, Math.max(.5, size * .45)); if (!X.kit || !rich(G)) return false; const [f, k, t] = KIT[name], h = X.kit.C.play(X.kit.made[f], p.x, SIDE.on ? .9 : p.y ?? 0, p.z); if (!h) return false; h.setScale(k * size, k * size, k * size); plays.push({ h, t }); return true }
 export function tick (G, dt) {
   if (bits.length) {
     X.wreck.step(dt); const by = SIZE.map(() => []); for (let i = bits.length - 1; i >= 0; i--) { const q = bits[i]; q.t += dt; const w = q.at = X.wreck.where(q.b); if (q.t > q.m || w[1] < -30) { X.wreck.drop(q.b); bits.splice(i, 1); continue } const s = Math.min(1, (q.m - q.t) * 2); S3.setAll(s); P.set(w[0], w[1], w[2]); Q.set(w[3], w[4], w[5], w[6]); Matrix.ComposeToRef(S3, Q, P, M); by[q.j].push(...M.m) }

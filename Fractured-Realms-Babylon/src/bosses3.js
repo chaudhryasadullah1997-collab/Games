@@ -15,7 +15,7 @@ class Seen extends Boss {
   // the floor turns red, and then it is no longer a floor
   rise () {
     const G = this.G, K = G.hall(), h = this.floor, w = G.fx.warn('strip', { x: K.x0, z: -h - .3 }, { r: K.r * 2, dir: Math.PI / 2, wide: .55 }), wax = this.kind === 'chandelier', c = wax ? [1, .5, .15] : [.35, .22, .6]; this.cd = 1.1; this.growl(.6, .9); this.wind('cast', 1.25, () => {
-      G.sound.play(wax ? 'fire' : 'slam', { rate: .7 }); G.shake(.4); let hit = false; G.fx.run(.7, () => { const H = G.hero; for (let i = 0; i < 2; i++) { const x = clamp(H.x + rand(-9, 9), K.x0, K.x1); wax ? G.fx.blaze(x, rand(.2, .9), -h - 1, 1, [1, .46, .14], .3) : G.fx.puff(x, rand(.1, .7), -h - 1, 1, [.06, .04, .1], .9, 1, .8) } if (!hit && !this.dead && -H.z - 1 < h + .75) hit = H.hurt(this.K.dm, null, wax ? 'the burning wax' : 'the rising ink') || H.inv > 0 }); G.fx.beam({ x: K.x0, y: 0, z: -h - 1 }, { x: K.x1, y: 0, z: -h - 1 }, .6, c, .6)
+      G.sound.play(wax ? 'fire' : 'slam', { rate: .7 }); G.shake(.4); let hit = false; G.fx.run(.7, () => { const H = G.hero; for (let i = 0; i < 2; i++) { const x = clamp(H.x + rand(-9, 9), K.x0, K.x1); wax ? G.fx.blaze(x, rand(.2, .9), -h - 1, 1, [1, .46, .14], .3) : G.fx.puff(x, rand(.1, .7), -h - 1, 1, [.06, .04, .1], .9, 1, .8) } if (!hit && !this.dead) hit = G.each(H => -H.z - 1 < h + .75 && (H.hurt(this.K.dm, null, wax ? 'the burning wax' : 'the rising ink') || H.inv > 0)) }); G.fx.beam({ x: K.x0, y: 0, z: -h - 1 }, { x: K.x1, y: 0, z: -h - 1 }, .6, c, .6)
     }, { rest: .6, warn: w })
   }
 }
@@ -36,7 +36,7 @@ export class Chandelier extends Seen {
   // it hangs above you, and then the chain breaks
   crash () {
     const G = this.G, H = G.hero, top = -this.floor - 8; this.cd = 1; this.state = 'air'; this.hopTo({ x: H.x + H.vx * .4, z: top }, .5, 0, () => {
-      const f = G.realm.fit({ x: this.x, z: H.z }, 1), to = { x: f.x, z: f.z + 1 - this.mid }, w = G.fx.warn('strip', { x: f.x, z: top }, { r: f.z + 1 - top, dir: 0, wide: 1.7 }); G.sound.play('needle', { p: this, rate: .6 }); this.wind(null, .7, () => { this.hopTo(to, .22, 0, () => { G.sound.play('slam', { p: this }); G.sound.play('shatter', { p: this }); G.shake(.8); G.fx.ring({ x: to.x, z: f.z }, 3.4, this.D.col, .4); G.fx.sparksAt(to.x, .2, f.z, 24, [1, .7, .3], 9, .15, { shard: true, life: .8 }); for (const s of [-1, 1]) G.fire({ x: to.x + s * 1.8, z: f.z }, 3.4, { foe: { n: 'the burning wax' } }); if (Math.abs(H.x - to.x) < 2.1 && Math.abs(H.z - f.z) < 2.4) H.hurt(this.K.dm * 1.3, { x: to.x, z: f.z }, this.by); this.open() }) }, { rest: 9, warn: w })
+      const f = G.realm.fit({ x: this.x, z: H.z }, 1), to = { x: f.x, z: f.z + 1 - this.mid }, w = G.fx.warn('strip', { x: f.x, z: top }, { r: f.z + 1 - top, dir: 0, wide: 1.7 }); G.sound.play('needle', { p: this, rate: .6 }); this.wind(null, .7, () => { this.hopTo(to, .22, 0, () => { G.sound.play('slam', { p: this }); G.sound.play('shatter', { p: this }); G.shake(.8); G.fx.ring({ x: to.x, z: f.z }, 3.4, this.D.col, .4); G.fx.sparksAt(to.x, .2, f.z, 24, [1, .7, .3], 9, .15, { shard: true, life: .8 }); for (const s of [-1, 1]) G.fire({ x: to.x + s * 1.8, z: f.z }, 3.4, { foe: { n: 'the burning wax' } }); G.each(H => Math.abs(H.x - to.x) < 2.1 && Math.abs(H.z - f.z) < 2.4 && H.hurt(this.K.dm * 1.3, { x: to.x, z: f.z }, this.by)); this.open() }) }, { rest: 9, warn: w })
     })
   }
 }

@@ -2,9 +2,13 @@
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
 import '@babylonjs/core/Meshes/thinInstanceMesh.js'
+import { Texture } from '@babylonjs/core/Materials/Textures/texture.js'
 import { shader, tex, noise, sky, LAMPS } from './art.js'
 import { SIDE, clamp, TAU, rand, qrot } from './math.js'
 
+// pixelfx by Hugo Duprez, MIT. columns, rows, pictures, pictures a second, how far the middle is from the feet
+const PX = { slash: [12, 1, 12, 30, 22, 38.5], spin: [11, 2, 16, 30, 12.5, 31.5], crit: [11, 2, 18, 30, 10, 36.5], spark: [13, 1, 13, 30, 25.5, 20.5], boom: [9, 5, 38, 15, 4, 66], heal: [24, 1, 24, 15, 0, 30.5], parry: [12, 2, 20, 30, -1, 35], slam: [8, 5, 33, 15, 0, 42], bolt: [8, 3, 22, 15, .5, 96] }
+const soft = (c, k) => c.map(v => v + (1 - v) * k)
 const flat = (n = 1) => { const d = new VertexData(); d.positions = [-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]; d.uvs = [0, 0, 1, 0, 1, 1, 0, 1]; d.indices = [0, 1, 2, 0, 2, 3]; return d }
 const upright = () => { const d = new VertexData(); d.positions = [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]; d.uvs = [0, 0, 1, 0, 1, 1, 0, 1]; d.indices = [0, 1, 2, 0, 2, 3]; return d }
 const strip = (n, rows = 1) => { const d = new VertexData(), P = [], U = [], I = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= rows; j++) { P.push(i / n, j / rows, 0); U.push(i / n, j / rows) } for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { const a = i * (rows + 1) + j, b = a + rows + 1; I.push(a, b, b + 1, a, b + 1, a + 1) } d.positions = P; d.uvs = U; d.indices = I; return d }
@@ -74,7 +78,21 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
     o.m.rotation.set(0, dir - Math.PI / 2, 0); if (shape === 'strip') { o.m.scaling.set(r / 2, 1, wide); o.m.position.set(p.x + Math.sin(dir) * r / 2, o.y, p.z + Math.cos(dir) * r / 2) } else { o.m.scaling.set(r, 1, r); o.m.position.set(p.x, o.y, p.z) }
     o.set = v => M.setFloat('p', clamp(v, 0, 1)); o.done = () => { if (!o.free) this.give(o); o.done = () => {} }; return o
   }
+  // drawn dot by dot, only in The Flat Page. p: between the feet. k: how big
+  get dots () { return this.G?.realm?.id === 'page' }
+  // before the first blow: the pictures and the places for them
+  async dotted () {
+    if (!this.dots) return []; const L = Object.keys(PX).map(n => tex('r-page/px-' + n, { mips: false })); await Promise.all(L.map(t => t.isReady() || new Promise(ok => t.onLoadObservable.addOnce(ok))))
+    if (!this.pixels) { const px = shader('px', `uniform sampler2D pic; uniform vec2 grid; uniform float f; uniform float flip; uniform vec4 col; void main() { vec4 c = texture2D(pic, (vec2(abs(flip - vUV.x), vUV.y) + vec2(mod(f, grid.x), floor(f / grid.x))) / grid); if (c.a < .01) discard; gl_FragColor = vec4(c.rgb * col.rgb, c.a); }`, { blend: 'mix', uniforms: ['grid', 'f', 'flip', 'col'], samplers: ['pic'] }); this.pixels = this.pool(24, () => this.mesh(flat(), px(), { order: 6 })) }
+    for (const o of this.pixels) o.m.material.setTexture('pic', L[0]); return this.pixels
+  }
+  px (n, p, k = 1, flip = false, col = [1, 1, 1]) {
+    const [cols, rows, count, per, ox, oy] = PX[n], pic = tex('r-page/px-' + n, { mips: false }); if (!this.pixels || !pic.isReady()) return true
+    const o = this.take(this.pixels), M = o.m.material, z = pic.getSize(), s = .042 * k; pic.updateSamplingMode(Texture.NEAREST_SAMPLINGMODE); M.setTexture('pic', pic); M.setVector2('grid', { x: cols, y: rows }); M.setFloat('flip', flip ? 1 : 0); M.setVector4('col', { x: col[0], y: col[1], z: col[2], w: 1 })
+    o.m.scaling.set(z.width / cols * s / 2, 1, z.height / rows * s / 2); o.m.position.set(p.x + ox * s * (flip ? -1 : 1), 1.05, p.z + 1 - oy * s); const id = o.id = (o.id ?? 0) + 1; this.run(count / per, v => { if (o.id === id) M.setFloat('f', Math.min(count - 1, Math.floor(v * count))) }, () => { if (o.id === id) this.give(o) }); return true
+  }
   slash (p, dir, { r = 2, wide = 2.4, col = [1, .62, .26], t = .26, flip = false, y = 1, tilt = 0, inn = .25 } = {}) {
+    if (this.dots) return this.px(wide > 5 ? 'spin' : 'slash', p, r * (wide > 5 ? .5 : .62), Math.sin(dir) < 0, soft(col, .55))
     const o = this.take(this.slashes), M = o.m.material; M.setFloat('reach', r); M.setFloat('wide', wide * (flip ? -1 : 1)); M.setFloat('inn', inn); M.setVector4('col', { x: col[0], y: col[1], z: col[2], w: 1 }); o.m.position.set(p.x, SIDE.on ? .95 : (p.y ?? 0) + y, p.z); o.m.rotation.set(0, dir, SIDE.on ? 0 : tilt); M.setFloat('p', 0); this.run(t, v => M.setFloat('p', v), () => this.give(o))
   }
   ring (p, r, col = [1, .7, .35], t = .45) { const o = this.warn('ring', p, { r: .1, col }); this.run(t, v => { const s = r * (1 - (1 - v) ** 3); o.m.scaling.set(s, 1, s); o.set(v * v) }, () => o.done()) }
@@ -82,15 +100,15 @@ void main() { vec3 a = mix(cell(vUV, more.x), cell(vUV, more.x + 1.), fract(more
     for (let i = 0; i < n && this.bits.length < this.max.sparks; i++) { const a = dir == null ? rand(0, TAU) : dir + rand(-.8, .8), s = speed * rand(.35, 1); this.bits.push({ x, y, z, vx: Math.sin(a) * s, vz: Math.cos(a) * s, vy: speed * rand(.1, 1) * up, s: size * rand(.6, 1.3), c: col, t: 0, m: life * rand(.6, 1.3), k: shard ? 1 : 0, turn: rand(0, 6), g: grav }) }
   }
   puff (x, y, z, n, col, r = .6, speed = 1.5, a = .5) { for (let i = 0; i < n && this.clouds.length < 40; i++) { const q = rand(0, TAU), s = speed * rand(.3, 1); this.clouds.push({ x, y, z, vx: Math.sin(q) * s, vy: rand(.1, .6), vz: Math.cos(q) * s, s: r * rand(.6, 1.2), c: col, a, t: 0, m: rand(.5, 1), k: rand(0, 9) }) } }
-  boom (x, y, z, r, col = [1, .45, .14], t = .7) { this.booms.push({ x, y, z, r, c: col, t: 0, m: t }); this.flash(x, y, z, col, r * 3.4, 3.2, .35); this.sparksAt(x, y, z, 14, [1, .7, .3], 8, .1) }
+  boom (x, y, z, r, col = [1, .45, .14], t = .7) { if (this.dots) { this.px('boom', { x, z: z + .6 }, Math.max(.4, r * .4), false, soft(col, .6)); this.flash(x, y, z, col, r * 3.4, 3.2, .35); return }; this.booms.push({ x, y, z, r, c: col, t: 0, m: t }); this.flash(x, y, z, col, r * 3.4, 3.2, .35); this.sparksAt(x, y, z, 14, [1, .7, .3], 8, .1) }
   flash (x, y, z, col, r = 7, k = 3, t = .3) { this.lights.push({ x, y, z, c: col, r, k, t: 0, m: t }) }
-  glint (x, y, z, s = 1.2, col = [1, .95, .85], t = .22) { this.glows.push({ x, y, z, s, c: col, t: 0, m: t }) }
+  glint (x, y, z, s = 1.2, col = [1, .95, .85], t = .22) { if (this.dots) { this.px(s > 1.7 ? 'crit' : 'spark', { x, z: z + 1 - y + .9 - 1 }, .8, this.G.hero.face < 0, soft(col, .5)); return }; this.glows.push({ x, y, z, s, c: col, t: 0, m: t }) }
   beam (a, b, wide, col, t = .15) { if (this.rays.length < 60) this.rays.push({ a: { ...a }, b: { ...b }, w: wide, c: col, t: 0, m: t }) } // a straight ray of light from a to b
   blaze (x, y, z, s, col, t = .3) { if (this.blazes.length < 30) this.blazes.push({ x, y, z, s, c: col, t: 0, m: t, k: rand(0, 36) }) }
-  run (t, f, end) { f(0, 0); this.later.push({ t: 0, m: t, f, end, src: this.src }) }
-  wait (t, f) { this.later.push({ t: 0, m: t, end: f, src: this.src }) }
+  run (t, f, end) { f(0, 0); this.later.push({ t: 0, m: t, f, end, src: this.src, me: this.G?.me }) }
+  wait (t, f) { this.later.push({ t: 0, m: t, end: f, src: this.src, me: this.G?.me }) }
   tick (dt) {
-    this.t += dt; const L = this.later; for (let i = 0; i < L.length; i++) { const o = L[i]; o.t += dt; this.src = o.src; if (o.f) o.f(Math.min(1, o.t / o.m), dt); if (o.t >= o.m) { L.splice(i--, 1); o.end?.() } } this.src = null // src: which of your blows it came from: strike, special or spell
+    this.t += dt; const L = this.later; for (let i = 0; i < L.length; i++) { const o = L[i]; o.t += dt; this.src = o.src; this.G.as(o.me, () => { if (o.f) o.f(Math.min(1, o.t / o.m), dt); if (o.t >= o.m) { L.splice(i--, 1); o.end?.() } }) } this.src = null // src: which of your blows it came from: strike, special or spell
     const old = q => q.t < q.m; for (const b of this.bits) { b.t += dt; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt } this.bits = this.bits.filter(old)
     for (const c of this.clouds) { c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt } this.clouds = this.clouds.filter(old); for (const b of this.booms) b.t += dt; this.booms = this.booms.filter(old); for (const b of this.glows) b.t += dt; this.glows = this.glows.filter(old); for (const b of this.lights) b.t += dt; this.lights = this.lights.filter(old); for (const b of this.rays) b.t += dt; this.rays = this.rays.filter(old); for (const b of this.blazes) b.t += dt; this.blazes = this.blazes.filter(old)
   }

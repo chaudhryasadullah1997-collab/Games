@@ -73,3 +73,5 @@ if (want('efk')) {
   const take = f => { if (seen.has(f) || !existsSync(S + f)) return; seen.add(f); copyFileSync(S + f, to('efk/' + f.split('/').pop())); if (/efk(efc|mat)$/.test(f)) { const b = readFileSync(S + f); for (const o of [0, 1]) for (const [m] of b.subarray(o).toString('utf16le').matchAll(/[\w./\\ -]+\.(?:png|efkmodel|efkmat|efkcurve)/g)) take(f.replace(/[^/]*$/, '') + m.trim().replaceAll('\\', '/')) } }
   for (const f of use) take(f + '.efkefc'); copyFileSync('node_modules/@akashic-extension/effekseer-for-akashic-engine/Release/effekseer.wasm', to('efk/engine.wasm')); writeFileSync(to('efk/list.json'), JSON.stringify(readdirSync(OUT + '/efk').filter(f => f !== 'list.json')))
 }
+// drawn dot by dot (pixelfx by Hugo Duprez, MIT), for The Flat Page. Without loss, or the dots get blurred
+for (const n of ['slash', 'spin', 'crit', 'spark', 'boom', 'heal', 'parry', 'slam', 'bolt']) if (want(`r-page/px-${n}`)) await sharp(`${SRC}/px/${n}.png`).webp({ lossless: true, effort: 6 }).toFile(to(`r-page/px-${n}.webp`))

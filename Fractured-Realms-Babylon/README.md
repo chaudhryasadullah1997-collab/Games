@@ -1,6 +1,6 @@
 # Fractured Realms 2.9, the Babylon.js version
 
-Twelve realms in the browser, on a computer or a phone. Every run leads through a few of them, and through a mirror you choose which. From now on the game is made here. New in 2.9: eight more realms, a workshop between runs, a story, choices behind every hall, and settings for everything.
+Twelve realms in the browser, on a computer or a phone. Every run leads through a few of them, and through a mirror you choose which. From now on the game is made here. New in 2.9: eight more realms, playing together with up to four, a workshop between runs, a story, choices behind every hall, and settings for everything.
 
 **[Play it](play/Fractured-Realms-2.9.html)**: open this file, press the download button, and double-click the file you get. · **[The full game](../Fractured-Realms)**
 
@@ -31,7 +31,7 @@ Twelve realms in the browser, on a computer or a phone. Every run leads through 
 - Settings: three pictures and Auto, three cameras and zoom, every key and controller button, dead zone, button size, left-handed, aim help, shaking, small map and more.
 - The game remembers the run: close it, and go on where you were.
 
-Not in it yet: playing together. That is in the [Godot version](../Fractured-Realms).
+Playing together: two to four people in front of one screen, each with a hero, weapon and upgrades of their own. Press "Play together" on the title page. Everyone who presses a button joins: on a controller, or two on one keyboard. Who falls is helped up by standing beside them; when all have fallen, you begin the hall again.
 
 | | | |
 |---|---|---|
@@ -60,6 +60,8 @@ You run where you push, in every direction, also in the middle of a blow.
 
 In the two realms seen from the side Space or A jumps, Shift or the left trigger dashes, and in The Long Fall the special button is the hook. Every one of them can be changed in the settings.
 
+The second player on the keyboard: arrows to run, J strike, K special, L dash, U spell, O big move, P flask, I use. Two on one keyboard each keep to their own half.
+
 On a phone: the left thumb runs, the buttons are on the right.
 
 ## Made with
@@ -70,6 +72,7 @@ On a phone: the left thumb runs, the buttons are on the right.
 | [Recast Navigation](https://github.com/recastnavigation/recastnavigation), through [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | Monsters find their way around things | Zlib and MIT |
 | [Jolt Physics](https://github.com/jrouwe/JoltPhysics), through [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | Broken pieces fall, roll and lie | MIT |
 | [Effekseer](https://github.com/effekseer/Effekseer), as [built for Akashic Engine](https://github.com/akashic-games/effekseer-for-akashic-engine) | Bursts, lightning, frost and fire | MIT |
+| [pixelfx](https://github.com/patch-gg/pixelfx) by Hugo Duprez | Blows, bursts and spells in The Flat Page, drawn dot by dot | MIT |
 
 ## Build
 

@@ -38,7 +38,7 @@ export function chest (G, p) {
   const cold = Math.random() < .34 - .07 * G.has('luck') && !G.taken.key, s = put(G, { ...p, r: 2, n: cold ? 'A cold chest' : 'A chest', t: cold ? 'Something good lies in it. Something else holds the lid shut.' : 'Nobody has been here before you.', act: cold ? 'Open it, curse and all' : 'Open it', c: cold ? [1, .3, .25] : [1, .8, .4], low: 1 }); s.o = G.prop('chest', s, .95, rand(-.5, .5))
   s.f = () => { gone(G, s); G.sound.play('shatter', { p: s, rate: .7 }); G.sound.play('pickup'); G.fx.sparksAt(s.x, s.y + .6, s.z, 24, s.c, 7, .13, { shard: true }); const x = Math.random(); if (x < .4 || cold) weapon(G, s, cold ? .8 : .15); else if (x < .58) facet(G, s); else if (x < .74) { G.hero.flasks++; G.hud.toast('A full flask', '') } else { gain(G, rand(14, 26), s); G.hero.heal(20) } if (cold) { const C = Object.keys(CURSES).filter(c => !G.hero.curse[c]); if (C.length) { const c = pick(C); G.bane(c, true); G.sound.play('growl', { rate: .6 }); G.hud.toast(CURSES[c].n, `A curse: ${CURSES[c].t}.`) } } }; return s
 }
-export function fountain (G, p) { const gold = Math.random() < .25, s = put(G, { ...p, r: 2.6, n: gold ? 'The golden fountain' : 'A fountain', t: gold ? 'Fills your light, and makes room for 20 more.' : 'Fills your light and your flasks.', act: 'Drink', c: gold ? [1, .8, .35] : [.4, .95, .9], low: 1 }); s.o = G.prop('fountain', s, 1.9, 0); G.realm.halls[G.k].blocks.push(s.block = { x: s.x, z: s.z, r: .9 }); s.f = () => { const o = s.o; s.o = null; gone(G, s); s.o = o; const H = G.hero; if (gold) H.mhp += 20; H.heal(999); H.flasks = Math.max(H.flasks, 3); G.sound.play('mend'); G.fx.ring(H, 3, s.c, .6) }; return s }
+export function fountain (G, p) { const gold = Math.random() < .25, s = put(G, { ...p, r: 2.6, n: gold ? 'The golden fountain' : 'A fountain', t: gold ? 'Fills your light, and makes room for 20 more.' : 'Fills your light and your flasks.', act: 'Drink', c: gold ? [1, .8, .35] : [.4, .95, .9], low: 1 }); s.o = G.prop('fountain', s, 1.9, 0); G.realm.halls[G.k].blocks.push(s.block = { x: s.x, z: s.z, r: .9 }); s.f = () => { const o = s.o; s.o = null; gone(G, s); s.o = o; G.each(H => { if (gold) H.mhp += 20; H.heal(999); H.flasks = Math.max(H.flasks, 3); G.fx.ring(H, 3, s.c, .6) }); G.sound.play('mend') }; return s }
 // stay alive for a minute, or stop twelve of them. If you fall in it, the run is over
 export function dare (G, p) {
   const s = put(G, { ...p, r: 2, n: 'The hourglass', t: 'Turn it, and they come for a whole minute. Stay alive or stop twelve of them, and choose from the best there is. Fall, and there is no second try.', act: 'Turn it', i: 7, c: [1, .75, .35] })
@@ -46,7 +46,7 @@ export function dare (G, p) {
 }
 export function daring (G, dt) { // true while it runs
   if (!(G.dareT > 0)) return false; G.dareT -= dt; if ((G.dareAt -= dt) <= 0 && G.foes.length < 5) { G.dareAt = 1.6; G.spawn(pick(G.R.waves[G.k].flat())) }
-  if (G.dareT <= 0 || G.dareN <= 0) { G.dareT = 0; for (const f of [...G.foes]) G.kill(f, { self: true }); G.fight = false; G.realm.lock = -1; for (const q of G.spots) q.off = false; G.sound.music(G.song = G.tune()); G.sound.play('bell'); G.hero.heal(G.hero.mhp * .3); G.fx.wait(1, () => { G.state = 'choose'; G.hud.cards('The sand has run out. Choose one', rare(G)) }) } return true
+  if (G.dareT <= 0 || G.dareN <= 0) { G.dareT = 0; for (const f of [...G.foes]) G.kill(f, { self: true }); G.fight = false; G.realm.lock = -1; for (const q of G.spots) q.off = false; G.sound.music(G.song = G.tune()); G.sound.play('bell'); G.each(H => H.heal(H.mhp * .3)); G.fx.wait(1, () => G.turns('The sand has run out. Choose one', rare)) } return true
 }
 export const rare = (G, n = 3) => shuffle(RARE.filter(k => !G.taken[k])).slice(0, n).map(k => ({ i: BOONS[k].i, n: BOONS[k].n, t: BOONS[k].t, f: () => { G.take(k); if (k === 'mirror') G.reflect(); G.sound.play('power'); G.state = 'play' } }))
 export const spells = G => shuffle(Object.keys(SPELLS).filter(k => k !== G.hero.spell)).slice(0, 3).map(k => ({ i: SPELLS[k].i, n: SPELLS[k].n, t: SPELLS[k].t, f: () => { G.hero.spell = k; if (k === 'reflect') G.reflect(); G.sound.play('power'); G.state = 'play'; G.hud.play() } }))
@@ -55,7 +55,7 @@ export function furnish (G) {
   const H = G.hall(), k = G.k, a = k ? G.realm.dir(k, k - 1) : Math.PI / 2, at = (da, u) => G.realm.fit(G.realm.flat ? { x: H.c[0] - H.r * (da > 0 ? .2 : .55), z: H.c[2] } : { x: H.c[0] + Math.cos(a + da) * H.r * u, z: H.c[2] + Math.sin(a + da) * H.r * u }, 1, k), x = Math.random()
   if (k === 2) fountain(G, at(1.2, .5)); if (k === 0 || k === 3 || x < .3) chest(G, at(-1.1, .55)); else if (x < .65) dare(G, at(-1.1, .55))
 }
-export function spill (G, e) { const p = { x: e.x, y: e.y, z: e.z }; if (e.K.boss) { weapon(G, p, 1); gain(G, 25 + 20 * G.run.n, e) } else { Math.random() < .55 ? weapon(G, p, .3) : facet(G, p); gain(G, 6, e) } }
+export function spill (G, e) { const p = { x: e.x, y: e.y, z: e.z }; if (e.K.boss) { G.each(() => { weapon(G, p, 1) }); gain(G, 25 + 20 * G.run.n, e) } else { Math.random() < .55 ? weapon(G, p, .3) : facet(G, p); gain(G, 6, e) } }
 
 // ---- what a blow of yours does besides. src: strike, special or spell ----
 export function harder (G, src) { const f = G.facets[src]; return f === 'heavy' ? (src === 'hit' ? 1.35 : 1.7) : f === 'quick' ? (src === 'hit' ? .94 : .85) : 1 }
