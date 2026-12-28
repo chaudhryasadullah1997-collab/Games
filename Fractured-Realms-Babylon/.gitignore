@@ -1,4 +1,5 @@
 node_modules/
 dist/
 public/game.js
+public/engine-*.js
 public/index.html

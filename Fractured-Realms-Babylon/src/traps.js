@@ -3,6 +3,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Stones, at, box, cyl, ring, lay } from './shapes.js'
 import { dirTo } from './body.js'
 import { TRAPS, KEGS } from './data.js'
+import * as Extra from './extra.js'
 import { TAU, dist, pick, rand, qaxis, qyaw, qmul } from './math.js'
 
 const HOT = [1, .25, .08], N = { spikes: 'the spikes', jaws: 'the iron jaws', saw: 'the saw', flame: 'the fire in the floor', axe: 'the great axe' }
@@ -49,7 +50,7 @@ export function struck (G, p, r) { for (const q of G.kegs) if (q.on && q.hall ==
 function burst (G, q) {
   const id = G.realm.id, c = KEGS[id][0], p = { x: q.x, y: q.y, z: q.z }, d = 62 + 14 * (G.run?.n ?? 0), o = { jump: true, soft: true, c }, src = G.fx.src; G.fx.src = null
   if (id === 'quiet') { G.sound.play('bell', { p, rate: .6 }); G.ring(p, 7.4, 9, d * .5, { c, kn: 3, po: 2, stun: 1.7 }); G.fx.run(1.4, u => { q.m.rotation.z = Math.sin(u * 22) * .5 * (1 - u) }); G.fx.wait(7, () => { q.on = true }); G.fx.src = src; return }
-  q.m.setEnabled(false); const B = G.realm.halls[q.hall].blocks, i = B.indexOf(q.block); if (i >= 0) B.splice(i, 1); G.fx.sparksAt(p.x, p.y + .8, p.z, 18, c.map(v => v * .7), 8, .15, { shard: true, life: .9 })
+  q.m.setEnabled(false); const B = G.realm.halls[q.hall].blocks, i = B.indexOf(q.block); if (i >= 0) B.splice(i, 1); G.fx.sparksAt(p.x, p.y + .8, p.z, 18, c.map(v => v * .7), 8, .15, { shard: true, life: .9 }); Extra.crumble(G, p, 9, ['space', 'window'].includes(id) ? 'stone' : 'wood', null, 1.2)
   if (id === 'clock') { G.sound.play('power', { p, rate: 1.6 }); G.fx.ring(p, 6, c, .8); for (const e of G.foes) if (e.live() && dist(e, p) < 6) e.K.boss ? G.stun(e, 1) : G.stun(e, 3.2) } else if (id === 'space') { G.fx.ring(p, 7, c, .6); G.sound.play('power', { p, rate: .5 }); for (let j = 0; j < 5; j++) G.fx.wait(j * .11, () => G.pull(p, 7.5, 5)); G.fx.wait(.65, () => G.blast(p, 3.7, d, { ...o, kn: 6, po: 3, stun: .6 })) } else if (id === 'library' || id === 'arena') { G.blast(p, 3.4, d * .8, { ...o, kn: 2, po: 2 }); for (const e of G.foes) if (e.live() && dist(e, p) < 4.5) G.chill(e, 4) } else if (id === 'window') { G.blast(p, 2.4, d * .7, { ...o, kn: 3, po: 2 }); for (let j = 0; j < 8; j++) G.beam(p, j * TAU / 8, 6.8, d * .5, [.5 + .5 * Math.sin(j), .6, .5 + .5 * Math.cos(j)], o) } else if (id === 'city') { G.blast(p, 4.2, d * .45, { ...o, kn: 8, po: 2 }); for (const e of G.others(p, 7, 6)) { G.fx.beam({ ...p, y: p.y + 1 }, { x: e.x, y: e.y + 1, z: e.z }, .13, [.6, .85, 1], .2); G.hit(e, d * .6, { ...o, po: 1 }) } } else { G.blast(p, id === 'forge' ? 4.5 : 3.5, d * (id === 'forge' ? 1.35 : 1), { ...o, kn: 6, po: 3, burn: 3 }); G.fire(p, 3.5) }
   G.fx.src = src
 }

@@ -59,3 +59,9 @@ const all = JSON.parse(readFileSync(`${SRC}/hero/swings.json`)), use = 'Sword_Id
 for (const k of use) if (!all[k]) throw new Error('no blow called ' + k)
 writeFileSync(to('core/swings.json'), JSON.stringify(Object.fromEntries(use.map(k => [k, all[k].map(f => f.map(v => Math.round(v * 1000) / 1000))]))))
 for (const g of readdirSync(OUT)) console.log(g, Math.round(readdirSync(`${OUT}/${g}`).reduce((s, f) => s + statSync(`${OUT}/${g}/${f}`).size, 0) / 1024), 'KB')
+// the effects drawn with Effekseer, and the engine that plays them
+if (want('efk')) {
+  const S = SRC + '/fx/', use = ['effect-materials/ef_holy01', 'effect-materials/ef_lightning01', 'effect-materials/ef_lightning02', 'effect-materials/ef_lightning03', 'effect-materials/ef_parts_hit02', 'sample-material2/Light', 'sample-material2/ToonHit'], seen = new Set()
+  const take = f => { if (seen.has(f) || !existsSync(S + f)) return; seen.add(f); copyFileSync(S + f, to('efk/' + f.split('/').pop())); if (/efk(efc|mat)$/.test(f)) { const b = readFileSync(S + f); for (const o of [0, 1]) for (const [m] of b.subarray(o).toString('utf16le').matchAll(/[\w./\\ -]+\.(?:png|efkmodel|efkmat|efkcurve)/g)) take(f.replace(/[^/]*$/, '') + m.trim().replaceAll('\\', '/')) } }
+  for (const f of use) take(f + '.efkefc'); copyFileSync('node_modules/@akashic-extension/effekseer-for-akashic-engine/Release/effekseer.wasm', to('efk/engine.wasm')); writeFileSync(to('efk/list.json'), JSON.stringify(readdirSync(OUT + '/efk').filter(f => f !== 'list.json')))
+}

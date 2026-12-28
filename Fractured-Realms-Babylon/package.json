@@ -10,8 +10,12 @@
     "test": "node tools/test.mjs"
   },
   "dependencies": {
+    "@akashic-extension/effekseer-for-akashic-engine": "^1.0.0",
     "@babylonjs/core": "^9.40.0",
-    "@babylonjs/loaders": "^9.40.0"
+    "@babylonjs/loaders": "^9.40.0",
+    "@recast-navigation/core": "^0.44.0",
+    "@recast-navigation/generators": "^0.44.0",
+    "jolt-physics": "^1.1.2"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

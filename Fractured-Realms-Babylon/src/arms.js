@@ -1,5 +1,6 @@
 // What every weapon, special, spell and big move does. Numbers are in data.js.
 import { dirTo } from './body.js'
+import { play as kit } from './extra.js'
 import { SPELLS, U } from './data.js'
 import { dist, rand, turn, TAU } from './math.js'
 
@@ -112,13 +113,13 @@ function cast (H, n, a, part) {
   const G = H.G, w = H.power(false) * part, later = (t, f) => G.fx.wait(t, () => { if (!H.dead && G.hero === H) f() }), A = H.up.area
   ;({
     boot: () => G.fall(a, 2.5 * A, 120 * w, [1, .7, .35], .45, { kn: 7, po: 6, big: true }),
-    flare: () => { G.fx.flash(H.x, H.y + 3, H.z, [1, .8, .5], 18, 5, .9); G.clearShots(H, 7); G.blast(H, 5.3 * A, 24 * w, { kn: 3, po: 1.5, stun: 1.6, c: [1, .82, .5] }); for (const l of G.hall().lamps) if (dist(l.p, H) < 8) G.touch(l, 0) },
+    flare: () => { kit(G, 'holy', H, 1.5); G.fx.flash(H.x, H.y + 3, H.z, [1, .8, .5], 18, 5, .9); G.clearShots(H, 7); G.blast(H, 5.3 * A, 24 * w, { kn: 3, po: 1.5, stun: 1.6, c: [1, .82, .5] }); for (const l of G.hall().lamps) if (dist(l.p, H) < 8) G.touch(l, 0) },
     pyre: () => { for (let i = 0; i < 3; i++) later(i * .28, () => { G.sound.play('fire'); G.ring(H, 5.6 * A, 8.4, 20 * w, { c: FIRE, kn: 2.6, po: 1, burn: 3 }); for (let j = 0; j < 7; j++) { const e = j * TAU / 7 + i; G.fx.boom(H.x + Math.cos(e) * 1.8, H.y + .6, H.z + Math.sin(e) * 1.8, .8, FIRE, .5) } }) },
     snuff: () => { H.hidden = 3; H.triple = 1; H.inv = Math.max(H.inv, .4); G.fx.puff(H.x, H.y + .8, H.z, 9, [.05, .06, .09], 1, 2, .8); for (const f of G.foes) if (f.token && f.state !== 'wind') f.token = false },
     tilt: () => { G.shake(.6); G.sound.play('slam', { rate: .7 }); for (const e of G.foes) if (e.live()) { const k = e.K.boss ? 3 : 15; e.kx += Math.sin(H.face) * k; e.kz += Math.cos(H.face) * k; e.thrown = .8; G.stun(e, e.K.boss ? 0 : .7); G.hit(e, 16 * w, { po: 1.5, dir: H.face, kn: 0, soft: true }) } G.realm.wave(H, [.8, .7, 1], 2) },
     float: () => { G.fx.ring(a, 4, [.75, .8, 1], .7); for (const e of G.foes) if (e.live() && dist(e, a) < 4.2) G.float(e, e.K.boss ? .8 : 3) },
     leash: () => { const L = G.foes.filter(e => e.live() && dist(e, H) < 7); G.sound.play('needle'); for (const e of L) { G.fx.beam({ x: e.x, y: e.y + 1, z: e.z }, { x: a.x, y: a.y + .6, z: a.z }, .11, [1, .35, .4], .5); G.hit(e, 22 * w, { kn: 0, po: 2, stun: e.K.boss ? 0 : 1.3, soft: true, dir: dirTo(H, e) }); if (e.live() && !e.K.boss) G.draw(e, a, 5) } },
-    toll: () => { G.sound.play('bell'); G.blast(H, 4.7 * A, 28 * w, { kn: 10, po: 2, stun: 1.2, c: [1, .82, .5] }); G.realm.wave(H, [1, .8, .5], 1.6) },
+    toll: () => { kit(G, 'holy', H, 1.8); G.sound.play('bell'); G.blast(H, 4.7 * A, 28 * w, { kn: 10, po: 2, stun: 1.2, c: [1, .82, .5] }); G.realm.wave(H, [1, .8, .5], 1.6) },
     ink: () => { const p = { x: H.x, y: H.y, z: H.z }, d = H.face; for (let i = 0; i < 9; i++) later(i * .05, () => { const s = { x: p.x + Math.sin(d) * (1 + i * .85), y: p.y, z: p.z + Math.cos(d) * (1 + i * .85) }; G.fire(s, 3.2, { c: INK, dm: 7 * w }); G.arc(s, 0, .9, 9, 13 * w, { kn: 1, po: .5, soft: true, small: true }) }) },
     reflect: () => { H.twinT = 7 },
     frost: () => { for (let i = 0; i < 3; i++) later(i * .3, () => { G.fx.ring(H, 5, [.65, .92, 1], .5); G.sound.play('shatter', { v: .4, rate: 1.5 }); for (const e of [...G.foes]) if (e.live() && dist(e, H) < 5) { G.hit(e, 13 * w, { kn: .5, po: .8, soft: true, dir: dirTo(H, e) }); if (e.live()) G.chill(e, 3) } }) },
@@ -133,13 +134,13 @@ export function bigMove (H, I) {
   const jump = (e, i) => { const a = rand(0, TAU), p = G.realm.fit({ x: e.x + Math.sin(a) * (e.r + .8), z: e.z + Math.cos(a) * (e.r + .8) }, .32, G.k); G.fx.puff(H.x, H.y + .8, H.z, 2, c, .7, .5, .4); H.x = p.x; H.z = p.z; H.face = H.yaw = dirTo(H, e); H.rig.act('atk' + i % H.moves, { speed: 1.8 }); H.inv = Math.max(H.inv, .4) }
   const rain = (n, col, r, dm, o) => { for (let i = 0; i < n; i++) later(i * .13, () => { const L = near(), e = L[i % (L.length || 1)], p = e ? { x: e.x, y: e.y, z: e.z } : G.realm.fit({ x: H.x + rand(-4, 4), z: H.z + rand(-4, 4) }, .2, G.k); G.fall(p, r, dm * w, col, .35, o) }) }
   H.begin('big', { h: .45, d: .85, dir: q.dir, foe: null, reach: 0, big: true, whole: true, hit: {
-    lamplighter: () => { H.heal(25); G.sound.play('bell'); G.sound.play('boom'); G.shake(.7); G.flashScreen(.5); for (const l of G.hall().lamps) G.touch(l, 0, true); for (let i = 0; i < 3; i++) later(i * .22, () => { G.fx.ring(H, 9.5, [1, .82, .48], .55); G.sound.play('slam', { rate: 1.3 }); G.clearShots(H, 10); G.arc(H, 0, 9.5, 9, 58 * w, { kn: 6, po: 4, heavy: true, soft: true }) }); G.realm.wave(H, [1, .75, .4], 2.4) },
+    lamplighter: () => { kit(G, 'holy', H, 2.2); H.heal(25); G.sound.play('bell'); G.sound.play('boom'); G.shake(.7); G.flashScreen(.5); for (const l of G.hall().lamps) G.touch(l, 0, true); for (let i = 0; i < 3; i++) later(i * .22, () => { G.fx.ring(H, 9.5, [1, .82, .48], .55); G.sound.play('slam', { rate: 1.3 }); G.clearShots(H, 10); G.arc(H, 0, 9.5, 9, 58 * w, { kn: 6, po: 4, heavy: true, soft: true }) }); G.realm.wave(H, [1, .75, .4], 2.4) },
     kindler: () => rain(9, FIRE, 2.2, 56, { burn: 3, kn: 4, po: 2.4 }), leadsmith: () => rain(9, [.75, .7, .85], 2.4, 62, { kn: 5, po: 5, stun: .6 }), inkwright: () => rain(9, INK, 2.2, 50, { kn: 3, po: 2.4, end: p => G.fire(p, 5, { c: INK, dm: 8 * w }) }),
     cutter: () => { for (let i = 0; i < 14; i++) later(i * .08, () => { const L = near(), e = L[i % (L.length || 1)]; if (!e) return; jump(e, i); G.fx.slash(e, H.face, { r: 1.9, wide: 2.6, col: c, flip: i % 2, tilt: rand(-1, 1) }); G.hit(e, 27 * w, { crit: true, kn: 1, po: 1.4, dir: H.face }) }) },
-    watcher: () => { G.frozen = 3; G.sound.play('bell', { rate: .5 }); H.up.crit += 1; G.fx.wait(4.5, () => { H.up.crit = Math.max(.08, H.up.crit - 1) }) },
+    watcher: () => { kit(G, 'light', H, 1.6); G.frozen = 3; G.sound.play('bell', { rate: .5 }); H.up.crit += 1; G.fx.wait(4.5, () => { H.up.crit = Math.max(.08, H.up.crit - 1) }) },
     seamstress: () => { const p = G.realm.fit(ahead(H, 3), .5, G.k); for (const e of near()) { G.fx.beam({ x: e.x, y: e.y + 1, z: e.z }, { x: p.x, y: p.y + 1, z: p.z }, .14, c, .6); e.stuck = Math.min(14, (e.stuck ?? 0) + 6); G.stun(e, e.K.boss ? .6 : 1.7); if (!e.K.boss) G.draw(e, p, 5) } later(.55, () => { G.blast(p, 4 * H.up.area, 165 * w, { kn: 1, po: 6, c }); G.shake(.6) }) },
-    bellringer: () => { for (let i = 0; i < 4; i++) later(i * .45, () => { G.sound.play('bell'); G.shake(.4); G.clearShots(H, 30); G.ring(H, 16, 20, 62 * w, { c, kn: 4, po: 2.4, stun: 1.2 }) }) },
-    lensgrinder: () => { H.inv = 2; for (let i = 0; i < 14; i++) later(i * .09, () => { if (i % 3 === 0) G.sound.play('laser', { v: .6 }); for (let k = 0; k < 6; k++) G.beam(H, k * TAU / 6 + i * .1, 14, 14 * w, c, { kn: .5, po: .5, small: true, soft: true }) }) },
+    bellringer: () => { for (let i = 0; i < 4; i++) later(i * .45, () => { kit(G, 'holy', H, 2); G.sound.play('bell'); G.shake(.4); G.clearShots(H, 30); G.ring(H, 16, 20, 62 * w, { c, kn: 4, po: 2.4, stun: 1.2 }) }) },
+    lensgrinder: () => { kit(G, 'storm', H, 1); H.inv = 2; for (let i = 0; i < 14; i++) later(i * .09, () => { if (i % 3 === 0) G.sound.play('laser', { v: .6 }); for (let k = 0; k < 6; k++) G.beam(H, k * TAU / 6 + i * .1, 14, 14 * w, c, { kn: .5, po: .5, small: true, soft: true }) }) },
     glassblower: () => { const C = [[.72, .64, 1], [1, .7, .28], [.25, .88, .93], [.5, .7, 1], [.95, .93, .86], [1, .82, .48], [1, .42, .18]]; for (let i = 0; i < 7; i++) later(i * .2, () => { const e = near()[0], z = i === 6; if (e) jump(e, i); const p = ahead(H, 1); G.blast(p, z ? 4 : 2.3, (z ? 105 : 36) * w, { kn: z ? 8 : 1, po: z ? 5 : 1.5, burn: z ? 3 : 0, c: C[i] }); G.shake(z ? .6 : .2) }) }
   }[H.cls] })
 }

@@ -36,6 +36,7 @@ import * as Story from './story.js'
 import { LAND } from './tale.js'
 import { COATS } from './wares.js'
 import { Cape } from './cape.js'
+import * as Extra from './extra.js'
 import { Stones, at, box, frame, lay } from './shapes.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { bytes, need } from './files.js'
@@ -64,7 +65,7 @@ class Game extends Fight {
     this.fx = new Fx(S, null, { sparks: 320 }); await this.props(); await this.wear(save.hero); this.hud.load(.5); await this.enter(save.realm, k => this.hud.load(.5 + k * .5)); this.fine(save.fine); this.porch()
     this.sound.vol = { fx: save.fx, music: save.music, vo: save.vo }; for (const s of this.sound.names()) this.sound.load(s)
     this.state = 'title'; this.hud.title(); addEventListener('resize', () => E.resize()); const go = () => { this.sound.wake(); this.sound.music(this.song ??= this.tune()) }; for (const e of ['pointerdown', 'keydown']) addEventListener(e, go); addEventListener('visibilitychange', () => { if (document.hidden) { if (this.state === 'play') this.hud.menu(true); this.sound.c?.suspend() } else this.sound.c?.resume() })
-    this.last = performance.now(); if (!globalThis.HOLD) E.runRenderLoop(() => this.frame())
+    this.last = performance.now(); this.extra = Extra.wake(this, phone); this.kit = (n, p, s) => Extra.play(this, n, p, s); this.crumble = (...a) => Extra.crumble(this, ...a); this.wayTo = (...a) => Extra.way(this, ...a); if (!globalThis.HOLD) E.runRenderLoop(() => this.frame())
   }
   // ---- what is fetched ----
   async model (name) { return LoadAssetContainerAsync(new File([await bytes(name)], name.split('/').pop()), this.scene, { pluginExtension: '.glb' }) }
@@ -92,7 +93,7 @@ class Game extends Fight {
   // into a realm: the old one goes, the new one is built, with everyone who lives there
   async enter (id, step = () => {}) {
     const D = REALMS[id], from = 'r-' + id, S = this.scene; if (this.realm?.id === id) { step(1); return } await Promise.all([need(from), ...D.packs.map(need)]); step(.2)
-    if (this.realm) { this.clear(); const old = this.realm.id; for (const b of [...this.bodies, this.boss]) if (!b.K.guest) b.dispose(); this.casters = this.casters.filter(m => !this.realm.casters.includes(m)); this.realm.dispose(); for (const k in this.stock) if (!KINDS[k]?.guest) { this.drop(this.stock[k]); delete this.stock[k] } for (const b of this.beams) b.dispose(); for (const n in this.shapes) if (n.startsWith('l-')) { this.drop(this.shapes[n].s); this.shapes[n].m.dispose(); delete this.shapes[n] } forget('r-' + old); this.sound.forget('r-' + old) }
+    if (this.realm) { this.clear(); Extra.clear(); const old = this.realm.id; for (const b of [...this.bodies, this.boss]) if (!b.K.guest) b.dispose(); this.casters = this.casters.filter(m => !this.realm.casters.includes(m)); this.realm.dispose(); for (const k in this.stock) if (!KINDS[k]?.guest) { this.drop(this.stock[k]); delete this.stock[k] } for (const b of this.beams) b.dispose(); for (const n in this.shapes) if (n.startsWith('l-')) { this.drop(this.shapes[n].s); this.shapes[n].m.dispose(); delete this.shapes[n] } forget('r-' + old); this.sound.forget('r-' + old) }
     this.R = D; const B = BOSSES[D.boss], all = [...D.waves.flat(2), ...B.helps], kinds = [...new Set(all)], most = k => Math.max(B.helps.includes(k) ? 3 : 1, ...D.waves.flat().map(w => w.filter(q => q === k).length)) + 2
     const need_ = {}; for (const K of [...kinds.map(k => [k, KINDS[k]]), ...(this.guests.length ? [] : Object.values(GUESTS).map(k => [k, KINDS[k]])), [D.boss, B.K]].map(([k, K]) => ({ key: K.file ?? k, ...K }))) { need_[K.key] ??= K; if (K.arm) need_[K.arm] ??= { from: K.arm === 'anchor' ? K.from : 'knight', glow: .2 } }
     let n = 0; const L = Object.entries(need_); await Promise.all(L.map(async ([k, K]) => { const s = this.stock[k] = await this.thing(`${K.from}/${k}`, K.ghost ? 'ghost' : 'char', { grim: K.grim, glow: K.glow, bends: K.bend != null }); if (K.hp && !s.moves) s.moves = foeMoves(k, s, this.film); step(.2 + .5 * ++n / L.length) }))
@@ -193,7 +194,7 @@ class Game extends Fight {
       const near = this.spots.filter(s => !s.off && dist(s, H) < s.r).sort((a, b) => dist(a, H) - dist(b, H))[0] ?? null; this.near_ = near; if (I.press.use && near && !H.dead) near.f(); if (I.press.hit && this.R.thing === 'lamp') for (const l of this.hall().lamps) if (!l.on && dist(l.p, H) < 2.2) this.touch(l, H.face) /* whoever stands near must not steal the blow from the lamp */; if (I.press.swap) Loot.swap(this); if (I.press.toss) Loot.toss(this, I)
       if (Loot.daring(this, dt)) { } else if (this.task && this.fight && (this.task.tick(dt), !this.task || this.task.holds)) { } else if (this.fight) { if (!this.due && !this.foes.length) { if (this.waveN < this.waves().length) this.next(); else this.cleared() } } else { const k = R.hallAt(H.x, H.z); if (k > this.won && k > this.k && Math.hypot(H.x - R.halls[k].c[0], H.z - R.halls[k].c[2]) < R.halls[k].r - 2.2) { this.k = k; this.mark(); this.wave0() } }
     }
-    this.lesson?.(dt); Story.haunting(this, dt); this.cape?.tick(dt); this.world(dt); Traps.tick(this, dt); R.tick(dt); this.fx.tick(dt)
+    this.lesson?.(dt); Story.haunting(this, dt); this.cape?.tick(dt); this.world(dt); Traps.tick(this, dt); R.tick(dt); Extra.tick(this, dt); this.fx.tick(dt)
   }
   look (now) { // the eye follows, and looks a little ahead
     const H = this.hero, B = this.boss?.on ? this.boss : null; let x = H.x + H.vx * .22, z = H.z + H.vz * .22, y = H.y; if (B && !B.dead) { x += clamp(B.x - H.x, -11, 11) * .4; z += clamp(B.z - H.z, -13, 11) * .36 } const k = now ? 1 : ease(this.rdt, 5.5), e = this.eye; e.x += (x - e.x) * k; e.y += (y - e.y) * (now ? 1 : ease(this.rdt, 4)); e.z += (z - e.z) * k

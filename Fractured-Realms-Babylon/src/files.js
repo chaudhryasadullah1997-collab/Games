@@ -9,6 +9,10 @@ export function need (folder) {
     const s = document.createElement('script'); s.src = `pack-${folder}.js`; s.onload = ok; s.onerror = () => { delete got[folder]; s.remove(); no(new Error(`Could not load ${folder}. Check your connection.`)) }; document.head.append(s)
   })
 }
+// an engine: a script of its own beside the page, or inside the one page. Gives what starts it
+export async function code (name) {
+  await new Promise((ok, no) => { const e = document.getElementById('code-' + name), s = document.createElement('script'); if (e) { s.textContent = e.textContent; e.remove(); document.head.append(s); ok(); return } s.src = `engine-${name}.js`; s.onload = ok; s.onerror = () => no(new Error(name + ' did not load')); document.head.append(s) }); return globalThis.ENGINE[name]
+}
 export function file (name) {
   if (!globalThis.PACK) return `a/${full(name)}`
   return made[name] ??= URL.createObjectURL(new Blob([raw(name)], { type: { webp: 'image/webp', mp3: 'audio/mpeg', ttf: 'font/ttf' }[name.split('.').pop()] ?? 'application/octet-stream' }))

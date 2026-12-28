@@ -1,6 +1,7 @@
 // Everyone who wants the light out: what they are, how they move about, how they strike. The four bosses are in bosses.js.
 import { Body, dirTo } from './body.js'
 import { Trail } from './fx.js'
+import { way } from './extra.js'
 import { TAU, clamp, ease, turn, dist, rand, pick, lerp } from './math.js'
 
 // from: where its files lie. size: its longest side in metres. hp, sp: speed, r: how thick, po: how much breaks its stance, dm: how hard it hits.
@@ -84,7 +85,11 @@ export class Foe extends Body {
     if (this.powers.has('Grasping') && (this.graspT -= dt) < 0) { this.graspT = 5; if (d < 9 && d > 2.5) { const a = dirTo(H, this), p = { x: this.x, y: this.y + 1.2, z: this.z }; G.sound.play('growl', { p: this, rate: 1.5 }); G.fx.run(.5, u => { G.fx.beam(p, { x: H.x, y: H.y + 1.1, z: H.z }, .05 + .08 * u, ELITE.Grasping, .05) }, () => { if (this.live() && H.dashT <= 0 && H.inv <= 0) { H.kx += Math.sin(a) * 15; H.kz += Math.cos(a) * 15 } }) } }
   }
   idle () { this.vx = this.vz = 0 }
-  go (dt, a, sp, slow) { const k = ease(dt, 8); this.vx += (Math.sin(a) * sp * slow - this.vx) * k; this.vz += (Math.cos(a) * sp * slow - this.vz) * k }
+  go (dt, a, sp, slow) {
+    // something stands between you two: round it, when it wants to come nearer
+    if ((this.wayT = (this.wayT ?? 0) - dt) < 0) { this.wayT = .25; this.round = way(this.G, this, this.G.hero, this.r) } if (this.round && sp > 0) { const b = dirTo(this, this.round); if (Math.abs(turn(a, dirTo(this, this.G.hero))) < .9) a = b }
+    const k = ease(dt, 8); this.vx += (Math.sin(a) * sp * slow - this.vx) * k; this.vz += (Math.cos(a) * sp * slow - this.vz) * k
+  }
   // near you it goes round you, and waits for its turn
   think (dt, d, slow) {
     if (this.G.task?.leads(this, dt, slow) || this.K.guest) return

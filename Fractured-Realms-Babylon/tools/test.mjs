@@ -1,5 +1,5 @@
 // Plays the game without a screen and checks the rules that matter. Needs Playwright with Chromium. First: node tools/build.mjs
-// node tools/test.mjs [part ...]: move, arms, spells, boons, loss, shop, runs. Nothing named: all of them
+// node tools/test.mjs [part ...]: move, arms, spells, boons, loss, engines, shop, runs. Nothing named: all of them
 import { createRequire } from 'node:module'
 import { serve } from './serve.mjs'
 import assert from 'node:assert/strict'
@@ -45,6 +45,9 @@ if (does('boons')) { const r = await p.evaluate(async () => { await start('Easy'
 // 3. standing still loses, and "again" brings you back to the same hall
 if (does('loss')) { const r = await p.evaluate(async () => { await start('Normal', 'forge', 'lamplighter', 'blade'); const dead = run(120, null, () => G.state === 'lost'), t = G.took; run(3); const end = !document.getElementById('end').hidden; document.getElementById('again').click(); return { dead, t, end, st: G.state, hp: G.hero.hp, by: G.hero.by } }); console.log('standing still', JSON.stringify(r)); assert(r.dead && r.end && r.st === 'play' && r.hp > 0) }
 // what you buy and set between two runs, a broken save, and the first lesson
+if (does('engines')) { // a monster behind a lamp comes round it, debris falls and lies, the effects play and end
+  const r = await p.evaluate(async () => { const X = await G.extra; await start('Easy', 'drowned', 'cutter', 'cutters'); G.level = 1; run(1); const H = G.hall(), l = H.lamps[0].p, c = H.c, a = Math.atan2(l.x - c[0], l.z - c[2]), A = { x: l.x + Math.sin(a) * 1.6, z: l.z + Math.cos(a) * 1.6 }, B = { x: l.x - Math.sin(a) * 3, z: l.z - Math.cos(a) * 3 }, w = G.wayTo(A, B, .5); let t = performance.now(); for (let i = 0; i < 200; i++) G.wayTo(A, B, .5); t = (performance.now() - t) / 200; const free = G.wayTo({ x: c[0], z: c[2] }, { x: c[0] + 1, z: c[2] }, .5); G.crumble({ x: 0, y: 0, z: 0 }, 12); G.kit('volt', { x: 0, y: 0, z: 0 }); run(2); const n = G.scene.meshes.filter(m => /^wreck/.test(m.name) && m.isEnabled()).reduce((s, m) => s + m.thinInstanceCount, 0); G.hero.inv = 99; run(9); return { has: !!X.way && !!X.wreck && !!X.kit, off: w && Math.hypot(w.x - l.x, w.z - l.z), free, n, left: G.scene.meshes.filter(m => /^wreck/.test(m.name) && m.isEnabled()).length, ms: t } }); console.log('engines', JSON.stringify(r)); assert(r.has && r.off > .6 && r.free === null && r.n >= 12 && r.ms < 1)
+}
 if (does('shop')) {
   const K = await import('../src/keep.js'); globalThis.localStorage = { getItem: () => '{"glass":"many","arms":{"cutter":"scythe"},"hero":"nobody","best":77}' }; const S = K.load(); assert(S.glass === 0 && S.hero === 'lamplighter' && S.best === 77 && !S.arms.cutter)
   assert(!K.buy(S, 'hp') && S.glass === 0); S.glass = 60; assert(K.buy(S, 'hp') && S.glass === 40 && K.price(S, 'hp') === 36 && !K.wear(S, 'red') && K.unlock(S, 'scythe') && S.glass === 0 && K.owned(S, 'scythe') && !K.hasCoat(S, 'rose'))
