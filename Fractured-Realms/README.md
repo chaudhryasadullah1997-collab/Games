@@ -20,7 +20,7 @@ A 3D action roguelike for Windows and Android, for one to four players on one sc
 
 The finished game will be on the **[downloads page](../../../releases)**, starting with version 2.6. It is empty until then.
 
-**Want to play now?** Version 2.9 has four realms, ten heroes and a workshop between runs, and runs in your browser. Open [this file](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html), press the download button, and double-click the file you get.
+**Want to play now?** Version 2.9 has twelve realms, ten heroes and a workshop between runs, and runs in your browser. Open [this file](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html), press the download button, and double-click the file you get.
 
 [![Version 2.9 in the browser](pictures/progress/2.8-snuffer.jpg)](../Fractured-Realms-Babylon/play/Fractured-Realms-2.9.html)
 

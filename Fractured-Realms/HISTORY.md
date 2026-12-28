@@ -12,9 +12,19 @@ The newest version is at the top. For each one you can read what Asad asked for,
 
 ## In the browser again, with Babylon.js (27 December to now)
 
+### 2.9, second step · 28 December
+**Asked:** the rest of 2.6 in the browser version, and use the repos.  
+**Built:** eight more realms, so twelve in all. Each has its own rules, monsters and boss, and two are seen from the side, with jumping and a hook. Monsters block, call each other and punish drinking. Recast helps them find their way, Jolt lets broken pieces fall and roll, and Effekseer draws bursts and lightning. Playing together comes next.
+
+![The Real World in version 2.9](pictures/progress/2.9-city.jpg)
+
+![The Long Fall in version 2.9](pictures/progress/2.9-long-fall.jpg)
+
+![The Broken Window in version 2.9](pictures/progress/2.9-window.jpg)
+
 ### 2.9, first step · 28 December
 **Asked:** 2.8 was too simple. Put everything of 2.6 in the browser version, also the settings.  
-**Built:** a workshop between runs, where you buy upgrades, forge weapons and change your coat. After every hall you choose your way, and there are special halls with their own reward. Weapons come in four qualities, and there are chests, traps and barrels to blow up. The story is back, with its film and voices. You can set the picture, the camera, the sound and every button. The other realms and playing together come next, also as 2.9.
+**Built:** a workshop between runs, where you buy upgrades, forge weapons and change your coat. After every hall you choose your way, and there are special halls with their own reward. Weapons come in four qualities, and there are chests, traps and barrels to blow up. The story is back, with its film and voices. You can set the picture, the camera, the sound and every button. The other realms and playing together were still missing.
 
 ![The workshop in version 2.9](pictures/progress/2.9-workshop.jpg)
 
